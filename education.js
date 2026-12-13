@@ -54,7 +54,7 @@ function lesson(root,l,review=false){
  form.onsubmit=e=>{
  e.preventDefault();if(send.disabled)return;send.disabled=true;send.hidden=true;
  const answers=new FormData(form);let count=0;
- form.querySelectorAll('fieldset').forEach((el,i)=>{el.disabled=true;const q=qs[i],ok=+answers.get('q'+i)===q.correct;if(ok)count++;
+ form.querySelectorAll('fieldset').forEach((el,i)=>{el.disabled=true;const q=qs[i],ok=+answers.get('q'+i)===q.correct;if(ok)count++;Coach.record(l,q,+answers.get('q'+i));
  el.querySelector('.explain').innerHTML='<div class="learn-box '+(ok?'good':'retry')+'"><strong>'+(ok?'Верно':'Разберём ошибку')+'</strong><p>'+esc(q.options[q.correct])+'. '+esc(q.why)+'</p></div>'});
  const record=evidence(l,count===qs.length,review);
  form.querySelector('#result').innerHTML='<h3>'+count+' из '+qs.length+' · '+(record.passed?'Самостоятельная проверка пройдена':'Повторите сложный момент')+'</h3><p>'+(record.passed?'Вернитесь к теме '+new Date(record.due).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Повторение сразу не повышает оценку памяти.':'Прочитайте объяснения. Следующая попытка начнётся из урока.')+'</p><div class="flow-btns">'+(record.passed&&after?navBtn(after,'Следующий урок'):'')+'<a class="btn" href="#progress">Мои результаты</a></div>';

@@ -1,4 +1,6 @@
 node_modules/
+*.mljournal
+mechanic-case-*.txt
 mechanic-progress-*.json
 mechanic-report.txt
 mechanic-diary.txt

@@ -32,11 +32,12 @@ async function main(){
   });
   assert.deepEqual(check,[107,214,28,19,230,208,872,872,12,8,0]);
   const sections=await p.locator('a.nav-link').evaluateAll(links=>links.map(a=>a.dataset.key));
-  assert.equal(sections.length,12);
+  assert.equal(sections.length,15);
   for(const width of [360,768,1280]){
     await p.setViewportSize({width,height:900});
     for(const key of sections){
       await go(key);
+      if(key==="journal")await p.locator("#jr-query").waitFor();
       assert.ok(await p.evaluate(()=>document.querySelector('#root').innerText.trim().length>40),key);
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),key+' overflows at '+width);
     }
@@ -116,7 +117,7 @@ async function main(){
   assert.equal(await tab.locator('.sheet').count(),311);
   await tab.close();
   await go('progress');
-  assert.equal(await p.locator('.evidence button').count(),19);
+  assert.equal(await p.locator('.evidence button').count(),21);
   await click('.study-time summary');
   await p.locator('#study-pace').selectOption({label:'60'});
   assert.match(await p.locator('#pace-result').innerText(),/47–94/);
@@ -135,7 +136,7 @@ async function main(){
   await Promise.all([p.waitForEvent('load'),click('#restore-data')]);
   assert.deepEqual(await p.evaluate(()=>Lab.snapshot()),initial.data);
   assert.deepEqual(errors,[]);
-  console.log('Проверены автономные файлы, 12 разделов на трёх экранах, повторение, 5 опытов, 4 фрагмента, экспорт и восстановление.');
+  console.log('Проверены автономные файлы, 15 разделов на трёх экранах, повторение, 5 опытов, 4 фрагмента, экспорт и восстановление.');
  } finally {await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

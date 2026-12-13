@@ -1,0 +1,24 @@
+.ws-lookup{overflow-wrap:anywhere}
+.ws-filters,.ws-examples{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.ws-lookup [hidden]{display:none}
+.ws-filters .btn{padding:7px 11px;min-height:35px;font-size:14px;font-weight:600}
+.ws-filters .btn span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ws-filters .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.ws-filters .btn[aria-pressed=true] span{color:white}
+.ws-examples button{border-radius:7px;background:var(--soft);color:#5239b3;font-size:13px;padding:5px 9px}
+.ws-examples button:hover{text-decoration:underline}
+.ws-status:not(:empty){font-size:14px;line-height:1.42;color:#54496e;padding:10px 12px;background:#f4f2fa;border-radius:9px}
+.ws-lookup .search-items{grid-template-columns:minmax(0,1fr)}
+.ws-lookup .search-items button{min-width:0;border-radius:6px}
+.ws-lookup .search-items button:focus-visible{outline-offset:-2px;background:var(--soft)}
+.ws-lookup .search-items button span{min-width:0}
+.ws-lookup .search-items button strong,.ws-lookup .search-items button small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ws-lookup .search-items button strong{font-size:15px;font-weight:600}
+.ws-lookup .search-items button small{margin-top:2px;font-size:13px}
+.ws-lookup [data-section=guide] svg:first-child,.ws-lookup [data-section=journal] svg:first-child{color:var(--accent)}
+.ws-more{margin:16px auto 0;width:100%}
+@media(max-width:540px){
+ .ws-filters .btn{padding:6px 8px;font-size:13px;gap:5px}
+ .ws-lookup .search-items button{padding:11px 3px;gap:9px}
+ .ws-lookup .search-box{font-size:16px;padding-inline:10px}
+}

@@ -17,6 +17,9 @@
   }
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const paths={
+    journal:'M5 3H20V21H5Z M3 7H7 M3 12H7 M3 17H7 M10 8H16 M10 12H16 M10 16H14',
+    camera:'M3 7H7L9 4H15L17 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 0 1 16 13Z',
+    guide:'M4 4H20V16H10L5 21V16H4Z M9 8A3 2 0 1 1 12 10V11 M12 13V13.1',
     bookmark:'M5 3H19V21L12 16 5 21Z', garage:'M2 21V8L12 3 22 8V21 M6 21V10H18V21 M6 14H18 M6 18H18',
     home:'M3 10 12 3l9 7v10H3z M9 20v-7h6v7',
     book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',

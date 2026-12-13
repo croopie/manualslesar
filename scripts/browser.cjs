@@ -5,7 +5,8 @@ const path=require('node:path');
 const base=path.resolve(__dirname,'..');
 async function open(name='index.html', options={}) {
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:1440,height:960},...options});
+ const context=await browser.newContext({viewport:{width:1440,height:960},...options});
+ const page=await context.newPage();
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  // Route every request to local bytes, preserving a browser storage origin.

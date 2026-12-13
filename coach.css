@@ -1,0 +1,38 @@
+.coach .tabs{display:flex;flex-wrap:wrap;gap:6px}
+.coach .tabs button{padding:10px 15px}
+.co-content{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.co-content p{margin-top:8px}
+.co-content h3{margin:20px 0 10px}
+.co-content small{display:block;color:var(--muted);font-size:14px;line-height:1.5;margin-top:4px;font-weight:400}
+.co-task,.co-map a,.co-history button{display:flex;align-items:center;gap:16px;padding:15px 0;border-top:1px solid var(--line);text-align:left;color:var(--ink);text-decoration:none;justify-content:space-between;width:100%}
+.co-task:first-of-type,.co-history button:first-of-type,.co-content details:first-of-type{margin-top:15px}
+.co-task:last-child,.co-history button:last-child{padding-bottom:0}
+.co-task>b{border-radius:13px;display:grid;place-items:center;width:43px;height:43px;flex-shrink:0;background:var(--soft);color:var(--accent)}
+.co-task:nth-of-type(2)>b{background:#e7f7ef;color:#157659}
+.co-task:nth-of-type(3)>b{background:#fff3df;color:#904917}
+.co-task span{flex-grow:1}
+.co-task strong{font-size:16px}
+.co-task svg{color:var(--accent)}
+.coach .co-content a:hover,.co-history button:hover{color:var(--accent)}
+.co-content details{border-top:1px solid var(--line);padding:15px 0}
+.co-content details:last-child{padding-bottom:0}
+.co-content summary{font-size:16px;line-height:1.5;font-weight:600;cursor:pointer}
+.co-content summary progress{display:block;margin:8px 0 6px;width:100%;height:8px}
+.co-map details[open] summary{margin-bottom:15px}
+.co-map a b{font-size:12px;white-space:nowrap;background:#f1f3f9;color:#596079;border-radius:8px;padding:4px 9px}
+.co-map a .co-gap{background:#fff0dc;color:#964611}
+.co-map a .co-due,.co-map a .co-started{background:var(--soft);color:var(--accent)}
+.co-map a .co-done{background:#e7f7ef;color:var(--green)}
+.co-log summary strong{display:block;margin-top:4px}
+.co-report article{border-top:1px solid var(--line);margin-top:15px}
+.co-report article .flow-btns{margin:12px 0 20px}
+.co-exam fieldset{min-width:0}
+@media(max-width:540px){
+  .coach .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .coach .tabs button{padding:10px 6px;font-size:14px}
+  .co-task,.co-map a{gap:10px}
+  .co-task>b{width:32px;height:32px;border-radius:9px;font-size:13px}
+  .co-task small{font-size:13px}
+  .co-map a{align-items:start;flex-direction:column;gap:6px}
+  .co-content .flow-btns .btn{white-space:normal}
+}

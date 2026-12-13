@@ -13,12 +13,12 @@ app=app.replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>{
  return '<script>\n'+src+'\n</script>';
 });
 const attachment=(file,type)=>'<script type="application/octet-stream" data-type="'+type+'" id="embedded-'+file+'">'+read(file,'base64')+'</script>';
-app=app.replace('</body>',()=>attachment('manual.html','text/html;charset=utf-8')+attachment('manual.pdf','application/pdf')+`
+app=app.replace('</body>',()=>attachment('manual.html','text/html;charset=utf-8')+attachment('manual.pdf','application/pdf')+attachment('field-guide.pdf','application/pdf')+`
 <script>
 (() => {
  const urls = {};
  document.addEventListener('click', e => {
-   const a=e.target.closest('a[href="manual.html"],a[href="manual.pdf"]');
+   const a=e.target.closest('a[href="manual.html"],a[href="manual.pdf"],a[href="field-guide.pdf"]');
    if (!a) return;
    e.preventDefault();
    const name=a.getAttribute('href');
@@ -28,7 +28,7 @@ app=app.replace('</body>',()=>attachment('manual.html','text/html;charset=utf-8'
      urls[name]=URL.createObjectURL(new Blob([bytes],{type:src.dataset.type}));
    }
    const link=document.createElement('a'); link.href=urls[name];
-   if(name==='manual.pdf')link.download=name;
+   if(name.endsWith('.pdf'))link.download=name;
    else{link.target='_blank';link.rel='noopener'}
    document.body.append(link);link.click();link.remove()
  });
