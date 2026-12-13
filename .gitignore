@@ -1,0 +1,8 @@
+node_modules/
+mechanic-progress-*.json
+mechanic-report.txt
+mechanic-diary.txt
+diagnostika-*.txt
+.DS_Store
+Thumbs.db
+*.log

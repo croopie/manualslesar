@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const {get,set,esc,shuffle,icon,route,day}=Lab;
-const partMap={l01:'engine',l03:'spring',l05:'hose',l06:'brake',l10:'spanner',l11:'cylinder',l12:'pump',l13:'spanner',l14:'bolt',l19:'nut',l20:'bolt',l21:'bearing',l23:'filter',l24:'gear'};
+const partMap={l01:'engine',l03:'spring',l05:'hose',l06:'brake',l10:'spanner',l11:'cylinder',l12:'pump',l13:'spanner',l14:'bolt',l19:'nut',l20:'bolt',l21:'bearing',l23:'filter',l24:'gear',l25:'piston',l26:'engine',l28:'injector',l29:'filter',l30:'radiator',l33:'driveshaft',l35:'spring',l36:'track',l37:'fuse',l38:'battery',l40:'starter',l41:'relay',l43:'brake',l45:'brake',l47:'brake',l48:'brake',l49:'pump',l50:'pump',l51:'cylinder',l52:'valve',l54:'pump'};
 const figureNames=[['порш','piston'],['шатун','rod'],['коленвал','crankshaft'],['наддув','turbo'],['турбин','turbo'],['охлажд','radiator'],['впрыск','injector'],['форсунк','injector'],['фильтр','filter'],['звена','track'],['гусен','track'],['батаре','battery'],['аккумулятор','battery'],['заряд','alternator'],['стартер','starter'],['предохранител','fuse'],['тормоз','brake'],['реле','relay'],['давлени','cylinder'],['насос','pump'],['клапан','valve'],['цилиндр','cylinder'],['шланг','hose'],['кардан','driveshaft'],['рессор','spring'],['двигател','engine']];
 window.figureFor=l=>partMap[l.id]||l.visual||figureNames.find(([s])=>l.title.toLowerCase().includes(s))?.[1];
 const groupSources=['hse','arithmetic','bennett','skf','cummins','bennett','ohm','brakes','pressure','cummins','volvoce','volvo','pressure'];
@@ -10,10 +10,10 @@ const mr=id=>get('lessons',{})[id];
 const badge=l=>{const item=mr(l.id);return !item?'':item.passed&&item.retained?'Вспомнил после перерыва':item.passed?'Решил сам':item.tried?'Разобрать ошибки':'Открыл'};
 const ids=l=>lessons.indexOf(l);
 const navBtn=(l,text)=>'<button class="btn primary" data-go="course" data-detail="'+l.id+'">'+text+icon('next',17)+'</button>';
-function evidence(l,good){
- const all=get('lessons',{}),old=all[l.id]||{},now=Date.now(),late=old.passed&&old.due<=now;
+function evidence(l,good,blind){
+ const all=get('lessons',{}),old=all[l.id]||{},now=Date.now(),late=blind&&old.passed&&old.due<=now;
  let retained=good?(old.retained||0)+(late?1:0):0;
- const due=good?(old.passed&&!late?old.due:now+day*[1,3,7,14,30][Math.min(4,retained)]):now+day;
+ const due=good?(old.passed&&!late?Math.max(old.due,old.due<=now?now+day:0):now+day*[1,3,7,14,30][Math.min(4,retained)]):now+day;
  all[l.id]={tried:(old.tried||0)+1,first:old.first??good,passed:good,retained,due,at:now};set('lessons',all);return all[l.id]
 }
 function lesson(root,l,review=false){
@@ -23,6 +23,7 @@ function lesson(root,l,review=false){
  const top='<div class="lesson-top"><a href="#course" class="text-link">'+icon('back',17)+' К маршруту</a><span class="muted">Урок '+(prev+2)+' / '+lessons.length+'</span></div>';
  document.querySelector('#heading').innerHTML='<div class="eyebrow" style="margin-bottom:9px">'+esc(l.group)+'</div><h1>'+esc(l.title)+'</h1>';
  function read(){
+ review=false;
  root.innerHTML=top+`<div class="lesson-columns"><article class="panel reading">
  <div class="learn-box"><h3>Простыми словами</h3><p>${esc(l.simple)}</p></div>
  <h2>Как это работает</h2><p>${esc(l.theory)}</p>
@@ -36,6 +37,7 @@ function lesson(root,l,review=false){
  <section class="panel"><h3>Закрепить на практике</h3><p>${esc(badge(l)||'Начните с разбора примера, затем попробуйте объяснить решение вслух.')}</p>
  <div class="flow-btns">${/гидравл/i.test(l.group)?'<a class="btn light" href="#hydraulics">На стенд</a>':''}<a class="btn" href="#math">Счёт и шкалы</a><a class="btn" href="#workshop">Диагностика</a></div></section>
  </aside></div>`;
+ mountCircuit(root,l.id);
  root.querySelector('#test-lesson').onclick=test;
  window.scrollTo(0,0)
  }
@@ -49,7 +51,7 @@ function lesson(root,l,review=false){
  const answers=new FormData(form);let count=0;
  form.querySelectorAll('fieldset').forEach((el,i)=>{el.disabled=true;const q=qs[i],ok=+answers.get('q'+i)===q.correct;if(ok)count++;
  el.querySelector('.explain').innerHTML='<div class="learn-box '+(ok?'good':'retry')+'"><strong>'+(ok?'Верно':'Разберём ошибку')+'</strong><p>'+esc(q.options[q.correct])+'. '+esc(q.why)+'</p></div>'});
- const record=evidence(l,count===qs.length);
+ const record=evidence(l,count===qs.length,review);
  form.querySelector('#result').innerHTML='<h3>'+count+' из '+qs.length+' · '+(record.passed?'Самостоятельная проверка пройдена':'Повторите сложный момент')+'</h3><p>'+(record.passed?'Вернитесь к теме '+new Date(record.due).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Повторение сразу не повышает оценку памяти.':'Прочитайте объяснения. Следующая попытка начнётся из урока.')+'</p><div class="flow-btns">'+(record.passed&&after?navBtn(after,'Следующий урок'):'')+'<a class="btn" href="#progress">Мои результаты</a></div>';
  form.querySelector('#result').scrollIntoView({block:'nearest'})
  };

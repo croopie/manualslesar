@@ -16,7 +16,7 @@ const skills=window.practicalSkills=[
  ['Объясниться с мастером на английском','Понять просьбу на слух и уточнить незнакомую часть команды.','Назвать узел, симптом, обстоятельства и результат проверки.','Отличить I think от I checked и попросить повторить важные числа.']
 ];
 const states=['Ещё не выполнял','Наблюдал работу','Выполнил с помощью','Выполнил самостоятельно под наблюдением'];
-const validKeys=['english','math','lessons','diagnostics','atlas','hydraulics','readings','practice'];
+const validKeys=['times','english','math','lessons','diagnostics','atlas','hydraulics','readings','practice'];
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const isInt=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
 const list=(v,ok)=>Array.isArray(v)&&v.every(ok);
@@ -28,6 +28,7 @@ function validData(d){
  if('readings'in d&&!list(d.readings,x=>readings.some(r=>r.id===x)))return false;
  for(const [key,item] of Object.entries(d.lessons||{}))if(!obj(item)||!lessons.some(l=>l.id===key)||item.passed!==undefined&&typeof item.passed!=='boolean'||item.due!==undefined&&!Number.isFinite(item.due))return false;
  for(const [key,v] of Object.entries(d.practice||{}))if(!isInt(+key,skills.length-1)||!obj(v)||!isInt(v.stage,3)||typeof v.note!=='string')return false;
+ if('times'in d&&!studyTime.valid(d.times))return false;
  const en=d.english;
  if(en){
  for(const key of ['grammar','build','write','listen','read','reports','requests','stars','cards'])if(key in en&&!obj(en[key]))return false;
@@ -64,20 +65,25 @@ window.renderProgress=(root,detail)=>{
  ['course',done.filter(l=>l.retained>0&&l.passed).length,'Уроки, которые удалось вспомнить после перерыва'],
  ['workshop',dx.reduce((s,x)=>s+x.passed.length,0)+' / '+diagnosticCases.reduce((s,c)=>s+c.variants.length,0),'Закрытые диагностические ситуации'],
  ['math',(d.math?.passed?.length||0)+' / '+mathTopics.length,'Темы математики с пройденным контролем'],
- ['atlas',(d.atlas?.best||0)+' %','Лучший результат распознавания узлов'],
+ ['atlas',(d.atlas?.best||0)+' %','Лучший полный тест на распознавание узлов'],
  ['hydraulics',(d.hydraulics?.length||0)+' / '+labExperiments.length,'Выполненные опыты на стенде'],
  ['english',cards.filter(c=>c.level>=4).length+' / '+vocabulary.length,'Слова с четырьмя успешными ответами'],
  ['english',count(en.listen)+' / '+count(en.write),'Понятые на слух фразы / написанные фразы'],
+ ['library',(d.readings?.length||0)+' / '+readings.length,'Задания по фрагментам книг'],
+ ['english',count(en.grammar)+' / '+englishPrint.topics.reduce((n,t)=>n+t.examples.length,0),'Задания по грамматике'],
+ ['english',count(en.requests)+' / '+englishPrint.dialogs.length,'Диалоги с мастером'],
  ['english',count(en.reports)+' / '+englishPrint.reports.length,'Учебные отчёты на английском']
  ];
- root.innerHTML='<div class="evidence">'+stats.map(([go,n,k])=>'<button class="panel" data-go="'+go+'"><strong>'+esc(n)+'</strong><span>'+esc(k)+'</span></button>').join('')+'</div><section class="panel progress-panel"><h2>Что пора повторить</h2><p>Слов на сегодня — '+cards.filter(c=>c.due<=Date.now()).length+'. Уроков — '+due.length+'. После успешной проверки следующая назначается через день. Досрочная попытка не заменяет отложенную проверку.</p><div class="flow-btns"><a class="btn light" href="#english/cards">К карточкам</a>'+due.slice(0,8).map(l=>'<button class="btn" data-go="course" data-detail="review-'+l.id+'">'+esc(l.title)+'</button>').join('')+'</div></section>'+
+ const time=studyTime.overview();
+ root.innerHTML=time.html+'<div class="evidence">'+stats.map(([go,n,k])=>'<button class="panel" data-go="'+go+'"><strong>'+esc(n)+'</strong><span>'+esc(k)+'</span></button>').join('')+'</div><section class="panel progress-panel"><h2>Что пора повторить</h2><p>Слов на сегодня — '+cards.filter(c=>c.due<=Date.now()).length+'. Уроков — '+due.length+'. Интервалы повторения уроков — 1, 3, 7, 14 и 30 дней. Чтобы проверить память, откройте назначенную попытку из этого списка до чтения теории.</p><div class="flow-btns"><a class="btn light" href="#english/cards">К карточкам</a>'+due.slice(0,8).map(l=>'<button class="btn" data-go="course" data-detail="review-'+l.id+'">'+esc(l.title)+'</button>').join('')+'</div></section>'+
  `<section class="panel progress-panel" id="backup"><h2>Копия для другого устройства</h2><p>Результаты хранятся в этом браузере. Перед обновлением, переименованием или переносом файла скачайте копию. На новом устройстве откройте тот же раздел и выберите сохранённый JSON.</p><div class="flow-btns"><button class="btn primary" id="export-progress">${icon('download',17)} Скачать копию</button><button class="btn" id="report-progress">Учебный отчёт TXT</button><label class="btn" for="import-progress" tabindex="0">Выбрать копию</label><input hidden type="file" accept=".json,application/json" id="import-progress"></div><div id="backup-info" role="status"></div></section>
  <section class="panel progress-panel"><h2>Дневник практики с наставником</h2><p>Для каждого навыка отметьте свою стадию и запишите наблюдаемый результат. Это ваши заметки. Приложение не проверяет реальную работу и не выдаёт допуск.</p><button class="btn light" id="log-download">Скачать дневник и критерии</button>
  ${skills.map(([name,...steps],i)=>`<details class="skill-item"><summary>${i+1}. ${esc(name)}</summary><ul>${steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><label>Этап практики<select data-stage="${i}">${states.map((stage,k)=>'<option value="'+k+'" '+(k===(pr[i]?.stage||0)?'selected':'')+'>'+stage+'</option>').join('')}</select></label><label>Условия, результат и замечания наставника<textarea data-note="${i}" maxlength="3500" rows="3" placeholder="Дата, модель, документ, измерения с единицами, что ещё отработать">${esc(pr[i]?.note||'')}</textarea></label></details>`).join('')}</section>`;
  const $=s=>root.querySelector(s);
+ time.bind(root);
  function log(){return ['Дневник практики · личные записи ученика','',...skills.flatMap(([title,...criteria],i)=>[title,...criteria.map(c=>'□ '+c),states[pr[i]?.stage||0],pr[i]?.note||'Запись пока не сделана',''])].join('\n')}
  root.querySelectorAll('[data-stage],[data-note]').forEach(el=>el.oninput=()=>{const i=el.dataset.stage??el.dataset.note;pr[i]={stage:+$('[data-stage="'+i+'"]').value,note:$('[data-note="'+i+'"]').value};set('practice',pr)});
- $('#report-progress').onclick=()=>download('mechanic-report.txt',['Механик.лаб · результаты учебных заданий',new Date().toLocaleDateString('ru-RU'),'',...stats.map(([,n,k])=>k+' — '+n),'','ПРОЙДЕННЫЕ УРОКИ',...lessons.filter(l=>d.lessons?.[l.id]?.passed).map(l=>l.title),'','ДИАГНОСТИКА',...diagnosticCases.map(c=>c.title+' — '+(d.diagnostics?.[c.id]?.passed?.length||0)+' из '+c.variants.length),'',log()].join('\n'));
+ $('#report-progress').onclick=()=>download('mechanic-report.txt',['Механик.лаб · результаты учебных заданий',new Date().toLocaleDateString('ru-RU'),'','Время в занятиях — '+time.total,...stats.map(([,n,k])=>k+' — '+n),'','ПРОЙДЕННЫЕ УРОКИ',...lessons.filter(l=>d.lessons?.[l.id]?.passed).map(l=>l.title),'','ДИАГНОСТИКА',...diagnosticCases.map(c=>c.title+' — '+(d.diagnostics?.[c.id]?.passed?.length||0)+' из '+c.variants.length),'',log()].join('\n'));
  $('#log-download').onclick=()=>download('mechanic-diary.txt',log());
  $('#export-progress').onclick=()=>download('mechanic-progress-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(backup(),null,2),'application/json');
  const pick=$('#import-progress'),info=$('#backup-info');

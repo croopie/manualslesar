@@ -435,7 +435,9 @@
       search.oninput=select.onchange=check.onchange=refresh;
       refresh();
     }
-    function begin(pool) {
+    let retryOnly=false;
+    function begin(pool,retry=false) {
+      retryOnly=retry;
       queue=shuffle(pool).slice(0,10);step=0;missed=[];
       question();
     }
@@ -476,7 +478,7 @@
       if(done){
         state.attempts++;
         state.last=Math.round(100*(queue.length-missed.length)/queue.length);
-        state.best=Math.max(state.best,state.last);
+        if(!retryOnly)state.best=Math.max(state.best,state.last);
       }
       save();update();
       body.querySelectorAll('[data-answer]').forEach(btn=>{
@@ -498,7 +500,7 @@
     function results(){
       const errors=state.errors.map(lookup).filter(p=>mode===1||p.photo);
       body.innerHTML=`<section class="panel at-summary">
-        <p class="eyebrow">Тест завершён</p>
+        <p class="eyebrow">${retryOnly?'Повторение ошибок · вне общего зачёта':'Тест завершён'}</p>
         <h2>${queue.length-missed.length} из ${queue.length} верно · ${state.last}%</h2>
         <p>${missed.length?'Откройте карточку, чтобы разобрать ошибку.':'Вы узнали все детали в этом тесте.'}</p>
         ${missed.length?`<div class="at-missed">${missed.map(p=>`<button data-view="${p.id}">${imageFor(p)} ${p.ru} ${icon('next',16)}</button>`).join('')}</div>`:''}
@@ -527,7 +529,7 @@
       if('forward' in d&&answered){step++;if(step===queue.length)results();else question()}
       if('restart' in d)switchMode(mode);
       if('catalog' in d)switchMode(0);
-      if('repeat' in d)begin(state.errors.map(lookup).filter(p=>mode===1||p.photo));
+      if('repeat' in d)begin(state.errors.map(lookup).filter(p=>mode===1||p.photo),true);
       if('reset' in d){query=category='';onlyPhoto=false;catalog()}
     };
     switchMode(detail==='quiz'?1:detail==='photo'?2:0);

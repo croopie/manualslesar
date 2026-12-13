@@ -55,16 +55,16 @@ window.renderHydraulics=root=>{
  const pause=()=>{motion=false;cancelAnimationFrame(frame)};
  window.stopLabMotion=pause;
  $('#hyd-run').onclick=()=>{if(motion)pause();else{motion=true;last=performance.now();frame=requestAnimationFrame(tick)}paint()};
- $('#hyd-reset').onclick=()=>{pause();pos=0;paint()};
+ $('#hyd-reset').onclick=()=>{pause();pos=0;paint();qualify()};
  for(const [id] of parameters)$('#h-'+id).oninput=()=>{pause();paint();qualify()};
  let reached=false;
- function qualify(){if(!run)return;const exp=labExperiments[index],goal=exp[6];reached=goal==='end'?pos>=300&&parameters.every(([id],i)=>vals()[id]===exp[5][i]):parameters.every(([id],i)=>vals()[id]===goal[i]);const box=$('#hyd-choice');if(box)box.hidden=!reached}
+ function qualify(){if(!run)return;const exp=labExperiments[index],goal=exp[6];reached=goal==='end'?pos>=300&&parameters.every(([id],i)=>vals()[id]===exp[5][i]):pos<300&&parameters.every(([id],i)=>vals()[id]===goal[i]);const box=$('#hyd-choice');if(box)box.hidden=!reached}
  function experiments(){
  const exp=labExperiments[index],done=get('hydraulics',[]);
  $('#hyd-experiments').innerHTML='<div class="tabs">'+labExperiments.map((x,i)=>'<button class="'+(i===index?'active':'')+'" data-exp="'+i+'">'+(done.includes(i)?'✓ ':'')+(i+1)+'. '+esc(x[0])+'</button>').join('')+'</div><h3>'+esc(exp[0])+'</h3><p style="margin:10px 0">'+esc(exp[1])+'</p><button class="btn light" id="hyd-prepare">Задать исходные условия</button><p id="hyd-note" class="fine muted" style="margin-top:10px">Измените указанный параметр на стенде. После опыта откроются ответы.</p><div class="flow-btns" id="hyd-choice" hidden>'+Lab.shuffle(exp[2].map((s,i)=>'<button class="btn" data-a="'+i+'">'+esc(s)+'</button>')).join('')+'</div><div id="hyd-fb" role="status"></div>';
  root.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{index=+b.dataset.exp;run=false;experiments()});
- $('#hyd-prepare').onclick=()=>{pause();pos=0;run=true;parameters.forEach(([id],i)=>$('#h-'+id).value=exp[5][i]);paint();qualify();$('#hyd-note').textContent='Исходные условия выставлены. '+exp[1];root.querySelector('.hydro-grid').scrollIntoView({block:'start'})};
- root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!reached)return;const ok=+b.dataset.a===exp[3];const completed=get('hydraulics',[]);if(ok&&!completed.includes(index))set('hydraulics',[...completed,index]);$('#hyd-fb').innerHTML='<div class="learn-box '+(ok?'good':'retry')+'" style="margin-top:14px"><strong>'+(ok?'Опыт засчитан':'Сверьте наблюдение')+'</strong><p>'+esc(exp[4])+'</p></div>';if(ok)root.querySelector('[data-exp="'+index+'"]').textContent='✓ '+(index+1)+'. '+exp[0];else {run=false;$('#hyd-choice').hidden=true}})
+ $('#hyd-prepare').onclick=()=>{pause();pos=0;run=true;reached=false;$('#hyd-fb').replaceChildren();parameters.forEach(([id],i)=>$('#h-'+id).value=exp[5][i]);paint();qualify();$('#hyd-note').textContent='Исходные условия выставлены. '+exp[1];root.querySelector('.hydro-grid').scrollIntoView({block:'start'})};
+ root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!run||!reached)return;const ok=+b.dataset.a===exp[3];const completed=get('hydraulics',[]);if(ok&&!completed.includes(index))set('hydraulics',[...completed,index]);$('#hyd-fb').innerHTML='<div class="learn-box '+(ok?'good':'retry')+'" style="margin-top:14px"><strong>'+(ok?'Опыт засчитан':'Сверьте наблюдение')+'</strong><p>'+esc(exp[4])+'</p></div>';if(ok)root.querySelector('[data-exp="'+index+'"]').textContent='✓ '+(index+1)+'. '+exp[0];run=false;reached=false;$('#hyd-choice').hidden=true;$('#hyd-prepare').textContent='Повторить опыт';$('#hyd-note').textContent=ok?'Выберите следующий опыт или повторите этот.':'Сверьте объяснение и повторите опыт с исходными условиями.'})
  }
  experiments();paint()
 };
