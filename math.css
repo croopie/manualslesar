@@ -1,0 +1,99 @@
+.math-wrap {container-type:inline-size}
+.math-tabs > span {display:flex;align-items:center;gap:7px;margin-left:auto;color:var(--muted);font-size:13px}
+.math-selector,.math-pick,.math-input,.math-status,.math-calc-row,.math-conv-line {display:flex;align-items:center;gap:10px}
+.math-selector,.math-wrap > .math-pick {margin-bottom:16px}
+.math-selector select {min-width:0;width:370px;font-weight:600;font-size:15px;padding:10px}
+.math-selector .btn {padding:10px 12px}
+.math-columns {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);align-items:start;gap:18px}
+.math-columns.math-exam {grid-template-columns:minmax(0,690px)}
+.math-lesson h2 {margin:12px 0}
+.math-lesson > p {line-height:1.68}
+.math-rule,.math-total {padding:14px 16px;background:var(--soft);color:#49369e;border-radius:12px;margin-top:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.math-study {display:grid;min-width:0;gap:16px}
+.math-check p {font-size:14px;color:var(--muted);margin:12px 0}
+.math-status {justify-content:space-between;flex-wrap:wrap}
+.math-status > span:not(.eyebrow),.math-status button {color:var(--muted);font-size:13px}
+.math-status button {color:var(--accent);font-weight:600;display:flex;gap:6px;align-items:center;min-height:28px}
+.math-status button:hover,.math-help .text-link:hover,.math-zoom:hover {text-decoration:underline}
+.math-bars {display:flex;gap:4px;margin-top:9px}
+.math-bars span {height:6px;flex:1;border-radius:4px;background:#e7e8f0}
+.math-bars .done {background:var(--green)}
+.math-practice h3 {margin:12px 0 18px;line-height:1.44;font-size:19px}
+.math-art {text-align:center;margin:0 auto 19px;overflow:hidden;border:1px solid #e6e7f0;padding:8px 4px;border-radius:14px;background:#f8f9fc}
+.math-art svg {max-width:430px;display:block;margin:auto;height:auto}
+.math-gauge svg {max-width:330px}
+.math-zoom {font-size:13px;color:var(--accent);font-weight:600;padding:5px 8px}
+.math-expanded {overflow:auto;margin-top:14px}
+.math-expanded svg {min-width:620px;display:block}
+.math-practice label,.math-conv-line label {font-size:14px;font-weight:600}
+.math-input {margin-top:6px}
+.math-input input {min-width:0;flex:1;width:100%;font-size:16px;line-height:1.35}
+.math-input .btn {min-height:46px}
+#math-error:not(:empty) {margin-top:8px;color:#9e412d;font-size:14px}
+.math-help ol {list-style:none;margin:0;padding:0;counter-reset:math-steps}
+.math-help li {position:relative;margin:15px 0;padding-left:35px;counter-increment:math-steps}
+.math-help li:before {content:counter(math-steps);position:absolute;left:0;border-radius:50%;display:grid;place-items:center;width:24px;height:24px;color:var(--accent);background:var(--soft);font-size:13px;font-weight:650}
+.math-pick {flex-wrap:wrap}
+.math-help .math-pick {justify-content:space-between}
+.math-pick:not(:empty) {margin-top:17px}
+.math-response {padding:13px 15px;border-radius:11px}
+.math-ok {background:#e7f7f0;color:var(--green)}
+.math-retry {background:#fff3e6;color:#90481c}
+.math-table {margin-top:16px;font-size:14px}
+.math-table summary {color:var(--accent)}
+.math-table p {margin:10px 0}
+.math-table table {font-size:clamp(11px,1.4cqw,14px);table-layout:fixed;text-align:center;width:100%;border-collapse:collapse}
+.math-table :is(td,th) {padding:4px 0;border:1px solid var(--line)}
+.math-table th {background:var(--soft);color:var(--accent)}
+.math-table tr:hover td {background:var(--wash)}
+.math-table td:hover {color:var(--accent);font-weight:bold}
+.math-catalogue {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));align-items:start;gap:16px}
+.math-catalogue h3 {margin:0 0 12px}
+.math-catalogue button {display:flex;gap:11px;align-items:center;text-align:left;width:100%;padding:11px 0;font-size:14px}
+.math-catalogue button + button {border-top:1px solid var(--line)}
+.math-catalogue button span:first-child {background:var(--soft);color:var(--accent);width:26px;height:26px;display:grid;place-items:center;flex-shrink:0;border-radius:8px;font-weight:600;font-size:12px}
+.math-catalogue button > svg,.math-mark {margin-left:auto;color:var(--muted)}
+.math-catalogue button:hover {color:var(--accent)}
+.math-mark {color:var(--green)}
+.math-converter {max-width:860px}
+.math-converter .math-pick {gap:7px}
+.math-conv-line {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto minmax(0,1fr);align-items:end;margin-top:22px}
+.math-conv-line label {min-width:0}
+.math-conv-line :is(input,select) {width:100%;display:block;margin-top:6px;font-size:16px;height:49px;font-weight:400}
+.math-conv-line button {height:49px;font-size:20px}
+.math-total {display:block;overflow-wrap:anywhere;margin-bottom:16px}
+.math-total strong {font-size:21px;display:block}
+.math-total span {display:block;font-size:14px;margin-top:4px;font-weight:400}
+.math-calc-row > input {min-width:0;width:100%;font-size:16px;flex:1}
+.math-calc-row > select {min-width:60px}
+.math-calc-row button {font-size:17px}
+@container (max-width:790px) {
+  .math-columns {grid-template-columns:1fr}
+  .math-tabs > span {margin:5px 0 0;width:100%}
+  .math-columns:not(.math-exam) {display:flex;flex-direction:column}
+  .math-columns .panel {width:100%}
+  .math-check p {margin:8px 0}
+  .math-art svg {max-width:375px}
+  .math-study {display:contents}
+  .math-check {order:3}
+  .math-conv-line {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .math-conv-line label:first-child {grid-column:1/-1}
+}
+@container (max-width:450px) {
+  .math-selector {gap:6px}
+  .math-selector select {font-size:14px;padding:10px 6px}
+  .math-selector .btn {padding:10px}
+  .math-practice h3 {font-size:17px}
+  .math-input {flex-wrap:wrap}
+  .math-input input {flex:1 0 135px}
+  .math-input .btn {flex:1}
+  .math-pick {gap:7px}
+  .math-pick .btn {padding:9px 11px;font-size:13px}
+  .math-tabs button {flex:1 0 42%;font-size:13px;min-height:44px}
+  .math-tabs {align-items:stretch}
+}
+@media(max-width:420px) {
+  .math-calc-row {display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+  .math-calc-row button {grid-column:1/-1}
+}
+
