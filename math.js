@@ -438,10 +438,13 @@
     const solved = new Set(Array.isArray(saved.solved) ? saved.solved : []);
     const current = { ...saved.current };
     const tests = { ...saved.tests };
+    const series = { ...saved.series };
+    const row = () => series[active.id] || [];
+    const needed = 3;
     let active = find(id) || (id === 'scales' && find('ruler')) || find(saved.topic) || topics[0];
     let tab = id === 'converter' ? 'converter' : byName(active.group);
     let shown = 0, response = null, exam = false;
-    const save = () => set('math',{topic:active.id, passed:[...passed], solved:[...solved], current, tests});
+    const save = () => set('math',{topic:active.id, passed:[...passed], solved:[...solved], current, tests, series});
     const training = () =>
       Number.isInteger(current[active.id]) && current[active.id]>=0 && current[active.id]<trainingSize ?
         current[active.id] : 0;
@@ -461,9 +464,9 @@
     };
     function startExam() {
       const pool = range(active.tasks.length-trainingSize).map(i => i+trainingSize);
-      const fresh = pool.filter(i => tests[active.id] !== i);
+      const fresh = pool.filter(i => tests[active.id] !== i && (row().length===needed || !row().includes(i)));
       const untried = fresh.filter(i => !solved.has(key(i)));
-      tests[active.id] = shuffle(untried.length ? untried : fresh)[0];
+      tests[active.id] = shuffle(untried.length ? untried : fresh.length ? fresh : pool)[0];
       response = null;
       exam = true;
       shown = 0;
@@ -509,7 +512,8 @@
         </section><div class="panel math-check">
           <div class="math-status"><strong>Практика</strong><span>${progress} из ${trainingSize} решено</span></div>
           <div class="math-bars" aria-hidden="true">${range(trainingSize).map(i=>`<span class="${solved.has(key(i))?'done':''}"></span>`).join('')}</div>
-          <p>${complete(active)?'Самостоятельная работа зачтена. Можно повторить её или выбрать следующую тему.':'Для зачёта решите новый пример с первой попытки без подсказок. Начать можно в любой момент.'}</p>
+          <p>${complete(active)?'Зачёт сохранён. Новый контроль состоит из трёх разных задач подряд.':'Для зачёта решите три разные задачи подряд без подсказок. После ошибки серия начинается заново.'}</p>
+          <p>Серия без ошибок · ${row().length} из 3</p>
           <button class="btn light" data-exam>${icon(complete(active)?'check':'flag',17)}${complete(active)?'Повторить контроль':'Контроль без подсказок'}</button>
         </div>
       </div>`;
@@ -520,25 +524,25 @@
       const instrument = active.group === tools;
       return `<section class="panel math-practice">
         <div class="math-status">
-          <span class="eyebrow">${exam?'Контроль · '+active.title:'Практика · Пример '+(exercise()+1)+' из '+trainingSize}</span>
+          <span class="eyebrow">${exam?'Контроль · '+active.title+' · '+row().length+'/3':'Практика · Пример '+(exercise()+1)+' из '+trainingSize}</span>
           ${exam?'<button data-return>К уроку</button>':done?'':`<button data-another>Другой пример ${icon('next',15)}</button>`}
         </div>
         <h3>${question.question}</h3>
         ${question.diagram ? `<figure class="math-art ${active.id === 'gauge'?'math-gauge':''}">${question.diagram}
           ${instrument?'<button type="button" class="math-zoom" data-zoom>Увеличить шкалу</button>':''}</figure>`:''}
         ${done ? `<div role="status" class="math-response ${response.correct?'math-ok':'math-retry'}">
-          <strong>${response.correct ? (exam?'Зачёт! ':'Верно! ') + unitText(question.answer,question.unit) :
+          <strong>${response.correct ? (exam&&row().length===needed?'Зачёт! ':'Верно! ') + unitText(question.answer,question.unit) :
             `Ответ ${unitText(response.value,question.unit)} не подошёл. Нужно ${unitText(question.answer,question.unit)}.`}</strong>
-          ${exam?`<p>${response.correct?'Самостоятельная работа сохранена.':'Пройдите разбор и попробуйте новый пример.'}</p>`:''}</div>` :
+          ${exam?`<p>${response.correct?(row().length===needed?'Три разных примера решены подряд. Зачёт сохранён.':'Без ошибок — '+row().length+' из 3. Решите следующий пример.'):'Серия обнулилась. Разберите решение и попробуйте другой пример.'}</p>`:''}</div>` :
           `<form novalidate>
             <label for="math-answer">Ваш ответ${question.unit?', '+question.unit:''}</label>
             <div class="math-input"><input type="text" id="math-answer" maxlength="22" inputmode="decimal" autocomplete="off" placeholder="Введите число" aria-describedby="math-error"><button type="submit" class="btn primary">Проверить</button></div>
             <p id="math-error" role="status"></p>
           </form>`}
         ${!exam || done ? '<div class="math-help"></div>':''}
-        ${done ? `<div class="math-pick">
-          ${exam && response.correct && number(active)<topics.length ? `<button class="btn primary" data-next>Следующая тема ${icon('next',17)}</button>`:''}
-          <button class="btn ${exam&&response.correct?'':'primary'}" data-another>${exam?(response.correct?'Ещё контроль':'Повторить на новом примере'):'Следующий пример'}</button>
+        ${done ? `<button class="text-link" data-math-card>Разобрать в карточках</button><div class="math-pick">
+          ${exam && response.correct && row().length===needed && number(active)<topics.length ? `<button class="btn primary" data-next>Следующая тема ${icon('next',17)}</button>`:''}
+          <button class="btn ${exam&&response.correct?'':'primary'}" data-another>${exam?(response.correct?(row().length===needed?'Новая серия':'Следующий пример'):'Начать заново'):'Следующий пример'}</button>
         </div>`:''}
       </section>`;
     }
@@ -619,6 +623,10 @@
       on('[data-previous]',()=>jump(topics[number(active)-2],'study'));
       on('[data-next]',()=>jump(topics[number(active)], tab==='study'?'study':undefined));
       on('[data-exam]',startExam);
+      on('[data-math-card]',()=>{
+        const q=active.tasks[exercise()];
+        Memo.open({context:'Математика · '+active.title,question:q.diagram?'Как решать задачи по теме «'+active.title+'»? Что проверить на шкале или рисунке?':q.question,answer:q.diagram?active.rule+' '+active.theory:q.steps.join(' ')+' Ответ — '+unitText(q.answer,q.unit),source:'#math/'+active.id});
+      });
       on('[data-return]',()=>jump(active,tab));
       on('[data-another]',nextExercise);
       on('[data-zoom]',()=>modal(active.title, `<p class="muted">На узком экране сдвигайте шкалу в сторону.</p>
@@ -640,9 +648,13 @@
         }
         const i = exercise();
         const correct = value === active.tasks[i].answer;
+        if(exam){
+          const prev=row().length===needed?[]:row();
+          series[active.id]=correct?[...new Set([...prev,i])]:[];
+        }
         if (correct) {
           solved.add(key(i));
-          if (exam) passed.add(active.id);
+          if (exam && row().length===needed) passed.add(active.id);
         } else if (!exam) {
           error.textContent = 'Пока не сходится. Попробуйте ещё раз или разберите решение по шагам.';
           input.select();

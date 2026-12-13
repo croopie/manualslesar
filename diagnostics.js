@@ -56,7 +56,7 @@
         test('Проверить прогрев входа радиатора','Термопара входа · запись','Холодный вход при горячей головке указывает на отсутствие потока.'),
         test('Сверить питание привода при команде','Вольтметр · запись под нагрузкой','Отсутствие напряжения направляет к цепи питания.'),
         test('Сверить ход термостата','Протокол термостенда','Проверяет сам клапан независимо от циркуляции на машине.'),
-        test('Сверить уровень после остывания','Снимок меток бачка','Уровень сравнивают только в состоянии, заданном изготовителем.')
+        test('Сверить уровень после остывания','Запись осмотра бачка','Уровень сравнивают только в состоянии, заданном изготовителем.')
       ],
       variants:[
         scenario('Температура головки достигла 102 °C. Скорость движения перед остановкой была минимальной.',
@@ -77,7 +77,7 @@
         test('Измерить потерю в плюсовой ветви','Вольтметр · плюс АКБ и вход стартера','Напряжение между концами одного участка под током — его потеря.'),
         test('Измерить потерю в обратной ветви','Вольтметр · корпус стартера и минус АКБ','Плохой обратный путь отнимает напряжение так же, как плохой плюс.'),
         test('Сверить напряжение до пуска','Вольтметр · покой','Без тока плохой контакт может никак себя не проявить.'),
-        test('Изучить кабели снаружи','Снимок изоляции','Внешний вид не показывает сопротивление внутри обжимки.')
+        test('Изучить кабели снаружи','Акт осмотра изоляции','Внешний вид не показывает сопротивление внутри обжимки.')
       ],
       variants:[
         scenario('После зарядки стартер крутит медленно. На самом стартере при прокрутке только 8,6 В.',
@@ -118,8 +118,8 @@
         test('Сверить условия измерения','Журнал частоты и температуры','При иных оборотах или температуре сравнивать с этой картой нельзя.'),
         test('Определить подачу насоса под нагрузкой','Расходомер Q1 · перед ответвлением','Давление само по себе не показывает, сколько масла проходит за минуту.'),
         test('Проверить сброс в бак','Расходомер Q2 · ветвь клапана','Если насос даёт нормальный поток, ищи, куда этот поток уходит.'),
-        test('Проверить уровень жидкости','Снимок указателя уровня','Недостаток масла потребовал бы проверки подачи на всасывании.'),
-        test('Оценить внешний вид масла','Фото контрольной пробы','Видимая пена важна, но прозрачность не доказывает исправность насоса.')
+        test('Проверить уровень жидкости','Запись показаний уровня','Недостаток масла потребовал бы проверки подачи на всасывании.'),
+        test('Оценить внешний вид масла','Схема контрольной пробы','Видимая пена важна, но прозрачность не доказывает исправность насоса.')
       ],
       variants:[
         scenario('При 100 бар к цилиндру поступает 22 л/мин. Наружных течей на стенде нет.',
@@ -164,10 +164,10 @@
         ['ЛТ-8D','5000–8999','C','М22×1,5','2,0','УФ-84']
       ],
       checks:[
-        test('Прочитать модель на шильдике','Фото блока · поле MODEL','Буквы в конце обозначения разделяют семейства двигателей.'),
-        test('Уточнить заводской номер двигателя','Фото блока · поле ENGINE S/N','Номер шасси и номер двигателя относятся к разным объектам.'),
+        test('Прочитать модель на шильдике','Табличка двигателя · поле MODEL','Буквы в конце обозначения разделяют семейства двигателей.'),
+        test('Уточнить заводской номер двигателя','Табличка двигателя · поле ENGINE S/N','Номер шасси и номер двигателя относятся к разным объектам.'),
         test('Сверить исполнение головки фильтра','Карточка маркировки узла HEAD','На одном двигателе бывают разные присоединительные узлы.'),
-        test('Сверить снятый фильтр','Фото прежней детали','Ранее могли установить неподходящую деталь. Старый номер только подсказка.'),
+        test('Сверить снятый фильтр','Запись о маркировке снятой детали','Ранее могли установить неподходящую деталь. Старый номер только подсказка.'),
         test('Уточнить год выпуска шасси','Паспорт машины','В таблице нет разбивки по году шасси. Двигатель могли заменить.')
       ],
       variants:[
@@ -312,6 +312,414 @@
     battery:'Раздели мА на 1000, чтобы получить амперы. Умножь ток в амперах на 12 часов.',
     boost:'Для кратности дели замер на предел. Для недобора сравни с нижним краем диапазона 180 ± 10.'
   };
+  // Учебные рисунки и чтение маркировки. Значения берём из той же карты, что и отчёт.
+  function trainingFigure(c,v,i) {
+    const e=Lab.esc;
+    if(c.id==='filter' && (i===0||i===1)){
+      const model=v.results[0].split(' ').at(-1), serial=v.results[1].split(' ').at(-1);
+      const plate=`<svg role="img" aria-label="Табличка двигателя. Модель ${e(model)}, серийный номер ${e(serial)}, партия 8194" viewBox="0 0 376 194">
+        <defs><linearGradient id="plate${i}" x1="0" x2=".85" y1="0" y2="1"><stop stop-color="#c6d3de"/><stop offset=".42" stop-color="#eef2f3"/><stop offset="1" stop-color="#adbccb"/></linearGradient></defs>
+        <rect x="2" y="2" width="372" height="190" rx="14" fill="url(#plate${i})" stroke="#596675" stroke-width="3"/>
+        <path d="M36 19H340V51H36ZM36 65H340V168H36Z" fill="#2b4052"/>
+        <path d="M187 65V168M36 99H340M36 133H340" stroke="#95a4ab"/>
+        <g fill="#fff" font-family="monospace" font-size="18">
+        <text x="51" y="41">ENGINE ID    /    УЧЕБНАЯ</text>
+        <text x="46" y="88">MODEL</text><text x="46" y="123">ENGINE S/N</text><text x="46" y="157">BATCH</text>
+        <text x="207" y="88">${e(model)}</text><text x="207" y="123">${e(serial)}</text><text x="207" y="157">8194</text></g>
+        ${[18,358].map(x=>[20,174].map(y=>`<circle cx="${x}" cy="${y}" r="7" fill="#8795a2" stroke="#647182"/><path d="M${x-4} ${y-4}l8 8" stroke="#485565" stroke-width="2"/>`).join('')).join('')}
+      </svg>`;
+      return `<figure class="dx-figure">${plate}<figcaption>Учебная табличка · BATCH означает партию</figcaption></figure>`+
+        (i===1?`<form class="dx-transcribe"><label for="dx-serial">Найди ENGINE S/N и перепиши четыре цифры</label>
+          <div class="dx-actions"><input id="dx-serial" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required>
+          <button type="submit" class="btn light">Сверить номер</button></div><div role="status"></div></form>`:
+          '<p>'+e(v.results[i])+'</p>');
+    }
+    if(c.id==='fluid'&&i===4)return `<figure class="dx-figure">
+      <svg role="img" aria-label="Учебный рисунок пробы масла. Поверхность ровная, шапки пены нет." viewBox="0 0 370 176">
+        <rect width="370" height="176" fill="#edf1f6" rx="12"/>
+        <ellipse cx="184" cy="158" rx="74" ry="10" fill="#d6dee9"/>
+        <path d="M134 26V146Q134 165 234 146V26" fill="white" stroke="#73899d" stroke-width="3"/>
+        <ellipse cx="184" cy="26" rx="50" ry="7" stroke="#73899d" stroke-width="3" fill="#eff5fa"/>
+        <path d="M137 69V144Q184 159 231 144V69" fill="#dd9727"/>
+        <ellipse cx="184" cy="69" rx="47" ry="6" fill="#ffc760" stroke="#b6710b"/>
+        <path d="M148 39V143" stroke="white" opacity=".5" stroke-width="8"/>
+        <path d="M229 51H212 M229 72H218 M229 93H212 M229 114H218 M229 135H212" stroke="#644f32" stroke-width="2"/>
+        <path d="M244 69H307" stroke="#566581" stroke-width="2"/><text x="280" y="57" font-size="13" text-anchor="middle" fill="#31405a">поверхность</text>
+      </svg><figcaption>Учебный рисунок · контрольная проба</figcaption></figure>
+      <details><summary>Видна ли на поверхности пена?</summary><p>${e(v.results[i])} По одному виду пробы нельзя судить о подаче насоса.</p></details>`;
+    return '<p>'+e(v.results[i])+'</p>';
+  }
+
+
+  // Целые сотые для размеров, десятые для давления. Один и тот же протокол
+  // полностью восстанавливается из темы и числа seed после закрытия браузера.
+  const topics={
+    transmission:['Трансмиссия','Погрузчик · проскальзывание в КПП'],
+    mechanics:['Механика','Экскаватор · стук в шарнире'],
+    engine:['Двигатель','Самосвал · аварийное давление масла'],
+    hydraulics:['Гидравлика','Экскаватор · медленный подъём стрелы']
+  };
+  const decimal=(n,d=1)=>(n/10**d).toFixed(d).replace('.',',');
+  function buildExam(topic,seed) {
+    let state=seed;
+    const pick=(a,b)=>{
+      state=(Math.imul(state,1664525)+1013904223)>>>0;
+      return a+Math.floor(state/4294967296*(b-a+1));
+    };
+    function order(length) {
+      const arr=Array.from({length},(_,i)=>i);
+      for(let i=length-1;i>0;i--){const j=pick(0,i);[arr[i],arr[j]]=[arr[j],arr[i]]}
+      return arr;
+    }
+    const fault=pick(0,2);
+    const choose=items=>items[fault];
+    let c;
+    if(topic==='transmission'){
+      const a=pick(1180,1320),delta=fault===2?pick(5,18):pick(115,210),b=a-delta;
+      const common=fault===0?pick(103,121):pick(170,185);
+      const apply=fault===2?common-6:fault===0?common-5:pick(90,110);
+      const loggedB=fault===2?b-pick(145,205):b-2;
+      c={
+        model:'ПГ-4 · КПП с фрикционными пакетами',
+        problem:'Контроллер записал ошибку проскальзывания включённого пакета F. Изучи одну и ту же секунду установившегося режима под нагрузкой. F — набор дисков, которые прижимаются давлением масла и передают вращение.',
+        safety:'Машина выведена из работы. Движение и испытания трансмиссии под нагрузкой выполняет только специалист на оборудованном посту.',
+        guide:'При полностью включённом F скорости его ведущей и ведомой частей отличаются не более чем на 30 об/мин. Электронный канал может отличаться от контрольного тахометра на том же валу до 10 об/мин. Общая подача 16–19 бар, на входе F 15–19 бар. Данные для прогретой КПП в установившемся режиме.',
+        checks:[
+          ['Два независимых тахометра',`До пакета ${a} об/мин, после него ${b} об/мин.`],
+          ['Файл контроллера · датчики валов',`До F ${a+2} об/мин, после F ${loggedB} об/мин.`],
+          ['Давление перед распределением',`Общая магистраль ${decimal(common)} бар.`],
+          ['Давление в ветви пакета F',`На входе F ${decimal(apply)} бар.`],
+          ['Обслуживание КПП',`Последнее ТО выполнено ${pick(25,105)} моточасов назад. Срок следующего ТО не наступил.`]
+        ],
+        question:'Разность скоростей до и после F по независимым тахометрам, об/мин',
+        answer:delta,calc:`${a} − ${b} = ${delta} об/мин. Предел 30 об/мин.`,
+        evidenceRule:'Нужна разность скоростей. Если скольжение реально, локализуй падение давления относительно общей магистрали. Если нет, докажи расхождение каналов.',
+        required:choose([[0,2,3],[0,2,3],[0,1]]),
+        causes:[
+          'Есть скольжение. Давление мало уже в общей магистрали и на F.',
+          'Есть скольжение. Общая подача в допуске, давление низкое только в ветви F.',
+          'Скольжение не подтверждено. Канал скорости после F расходится с тахометром.'
+        ],
+        actions:[
+          'Передать специалисту общую подачу масла и её регулирование для уточнения причины.',
+          'Передать на проверку управление пакетом F и герметичность его ветви.',
+          'Проверить канал скорости ведомой части F, включая проводку и датчик.'
+        ],
+        why:choose([
+          'Оба давления ниже пределов. Нельзя объяснить это одним износом дисков. Источник потери в общем питании пока неизвестен.',
+          'До ответвления давление нормальное, после него мало. Нужна отдельная проверка местного управления и утечек. Износ фрикционов ещё не доказан.',
+          `По тахометрам пакет передаёт вращение. После F разница между тахометром и контроллером ${b} − ${loggedB} = ${b-loggedB} об/мин, больше 10. До F расхождение всего 2 об/мин.`
+        ]),
+        retest:'Сопоставить скорости обоих валов по двум источникам и давления в том же режиме. Проверить отсутствие повторного кода.',
+        en:'The transmission has a fault code.',ru:'В коробке передач зарегистрирован код неисправности.'
+      };
+    }
+    if(topic==='mechanics'){
+      const pin=fault===0?pick(4951,4961):pick(4991,4999);
+      const bore=fault===1?pick(5045,5059):pick(5011,5023);
+      const movement=fault===2?pick(12,25):pick(1,4);
+      const mm=n=>decimal(n,2);
+      c={
+        model:'ЭК-50 · шарнир ковша',
+        problem:'Мастер заметил стук у пальца ковша. Палец — ось, которая проходит внутри сменной втулки. Втулка должна плотно сидеть в проушине. Сравни размеры пары и движение втулки относительно корпуса.',
+        safety:'Ковш опущен, узел зафиксирован. Архив измерений снят специалистом при безопасно изолированной машине. Не находиться в зоне движения рабочего оборудования.',
+        guide:'При 20 °C наружный диаметр пальца 49,90–50,00 мм. Внутренний диаметр втулки 50,10–50,25 мм. Диаметральный зазор равен диаметру отверстия минус диаметр пальца, предел 0,40 мм. Допустимый сдвиг втулки в проушине до 0,05 мм. Приведены крайние размеры из карты замеров при 20 °C.',
+        checks:[
+          ['Микрометр · палец',`Наименьший наружный диаметр ${mm(pin)} мм.`],
+          ['Нутромер · отверстие втулки',`Наибольший внутренний диаметр ${mm(bore)} мм.`],
+          ['Индикатор · втулка относительно проушины',`Сдвиг при контрольной нагрузке ${mm(movement)} мм.`],
+          ['Карта смазки','Регламент смазки выполнен. Смазка доходила до пары.'],
+          ['Ведомость второго шарнира','У соседнего пальца зазор 0,21 мм, следов удара нет.']
+        ],
+        question:'Максимальный диаметральный зазор в исследуемой паре, мм',
+        answer:(bore-pin)/100,calc:`${mm(bore)} − ${mm(pin)} = ${mm(bore-pin)} мм. Сравни с 0,40 мм. Делить пополам нужно было бы для радиального зазора.`,
+        evidenceRule:'Обоснуй расчёт и укажи, какой размер вышел из допуска. Если зазор в норме, найди прямое подтверждение другого источника стука.',
+        required:choose([[0,1],[0,1],[0,1,2]]),
+        causes:[
+          'Диаметр пальца меньше допуска, зазор чрезмерный.',
+          'Отверстие втулки больше допуска, зазор чрезмерный.',
+          'Зазор пары допустим, но сама втулка смещается в проушине.'
+        ],
+        actions:[
+          'Передать на дефектацию палец и сопряжение. Уточнить требование изготовителя о парной замене.',
+          'Передать на дефектацию втулку с увеличенным отверстием. Сверить требования к сопряжённому пальцу.',
+          'Поручить проверку посадки втулки и геометрии отверстия проушины.'
+        ],
+        why:choose([
+          'Отверстие втулки в пределах карты, зато палец тоньше 49,90 мм. Один только увеличенный зазор ещё не показывает, какую деталь забраковать.',
+          'Палец в допуске. Избыточный зазор объясняет внутренний диаметр втулки больше 50,25 мм.',
+          `Оба диаметра и их разность укладываются в норму. Индикатор фиксирует ${mm(movement)} мм вместо допустимых 0,05 мм. Замена одного пальца не устранит сдвиг втулки.`
+        ]),
+        retest:'Сверить размеры и зазор после сборки по карте, проверить посадку втулки и отсутствие стука при контрольной пробе мастера.',
+        en:'There is play in the bucket joint.',ru:'В шарнире ковша есть люфт.'
+      };
+    }
+    if(topic==='engine'){
+      const pressure=fault===1?pick(28,36):pick(11,17);
+      const signal=fault===1?pick(10,16):pressure-pick(0,1);
+      const rpm=fault===2?pick(635,715):1500;
+      const bench=fault===1?pick(10,17):30;
+      c={
+        model:'ДМ-6 · система смазки дизеля',
+        problem:'Водитель остановил двигатель из-за красного предупреждения давления масла. Сравни синхронные показания штатного датчика и поверенного манометра в одной точке. Есть отдельный протокол проверки датчика.',
+        safety:'Повторный запуск запрещён до решения ответственного специалиста. Не проверять предупреждение повторным запуском. Рассматриваем только ранее полученные записи.',
+        guide:'Для 1500 об/мин и температуры масла 85–95 °C давление 2,5–4,0 бар. Для холостого хода нормы в этой карте нет. Расхождение датчика и эталона до 0,2 бар. На отдельном стенде при 3,0 бар допускается показание 2,8–3,2 бар.',
+        checks:[
+          ['Режим из журнала',`Частота ${rpm} об/мин. Температура масла ${pick(87,93)} °C.`],
+          ['Поверенный манометр',`Давление ${decimal(pressure)} бар.`],
+          ['Штатный датчик · журнал',`Давление ${decimal(signal)} бар.`],
+          ['Отдельное испытание снятого датчика',`При 3,0 бар измерено ${decimal(bench)} бар. Измерялся сам датчик, без проводки машины.`],
+          ['Карточка уровня масла','На ровной площадке по инструкции уровень между отметками.']
+        ],
+        question:'На сколько отличаются показания манометра и штатного датчика на машине, бар',
+        answer:(pressure-signal)/10,calc:`${decimal(pressure)} − ${decimal(signal)} = ${decimal(pressure-signal)} бар. Предел расхождения 0,2 бар.`,
+        evidenceRule:'Нужны условия применимости карты и обе записи на машине. Неисправность самого датчика доказывается только его отдельным испытанием.',
+        required:choose([[0,1,2],[0,1,2,3],[0,1,2]]),
+        causes:[
+          'Низкое давление подтверждено в режиме карты. Причина падения ещё неизвестна.',
+          'В режиме карты давление в норме, занижение самого датчика подтверждено.',
+          'Измерения совпадают в пределах допуска, но режим не подходит для сравнения с этой картой.'
+        ],
+        actions:[
+          'Передать мастеру подтверждённое падение давления для проверки системы смазки по процедуре изготовителя.',
+          'Передать протокол отклонения датчика для подбора исправного по каталогу и проверки канала.',
+          'Запросить документ с нормой для записанной частоты и безопасный план дальнейшей диагностики.'
+        ],
+        why:choose([
+          'Частота и температура подходят. Поверенный прибор подтверждает давление ниже 2,5 бар, оба канала согласуются. Данных для замены насоса нет.',
+          `Поверенный прибор в допуске. Сам датчик на стенде показал ${decimal(bench)} бар при 3,0 бар, то есть занижает даже без проводки машины.`,
+          `В журнале ${rpm} об/мин. Норма для 1500 об/мин здесь неприменима. По этой записи нельзя считать двигатель ни исправным, ни неисправным. Предупреждение остаётся основанием запретить запуск.`
+        ]),
+        retest:'Мастер подтверждает безопасное давление в предусмотренных режимах и совпадение двух каналов. Отсутствия лампы предупреждения недостаточно.',
+        en:'The oil warning light came on. I stopped the engine.',ru:'Загорелась лампа давления масла. Я остановил двигатель.'
+      };
+    }
+    if(topic==='hydraulics'){
+      const pump=fault===0?pick(225,268):pick(391,416);
+      const bypass=fault===1?pick(135,172):pick(3,8);
+      const leak=fault===2?pick(117,141):pick(2,6);
+      c={
+        model:'ГП-40 · стенд подъёма',
+        problem:'Стрела медленно поднимается. В учебной схеме весь поток Q1 делится на две линии. Часть Q2 уходит через предохранительный клапан в бак, остаток идёт к цилиндру. Внутри цилиндра масло может перетекать через уплотнение поршня.',
+        safety:'Оборудование опущено, закреплено и изолировано. Используй только архив испытаний. Не искать утечки руками, не открывать соединения под давлением и не регулировать клапан.',
+        guide:'На стенде при 100 бар, 50 °C и 1500 об/мин подача Q1 от 38 до 42 л/мин. Сброс Q2 до 1 л/мин. На входе цилиндра ожидается не менее 37 л/мин. Переток внутри цилиндра по отдельному протоколу до 0,8 л/мин. Условия всех испытаний подтверждены.',
+        checks:[
+          ['Расходомер Q1 · до развилки',`Выход насосного узла ${decimal(pump)} л/мин.`],
+          ['Расходомер Q2 · ветвь клапана',`В бак поступает ${decimal(bypass)} л/мин.`],
+          ['Протокол цилиндра · внутренний переток',`При контрольном перепаде переток между полостями ${decimal(leak)} л/мин.`],
+          ['Внешний осмотр шлангов','Следов наружных течей нет.'],
+          ['Карта возвратного фильтра','Перепад 0,4 бар при пределе 1,5 бар.']
+        ],
+        question:'Расход на входе цилиндра до внутренних потерь, л/мин',
+        answer:(pump-bypass)/10,calc:`Q1 − Q2 = ${decimal(pump)} − ${decimal(bypass)} = ${decimal(pump-bypass)} л/мин. Внутренний переток происходит уже после входа.`,
+        evidenceRule:'Докажи баланс потоков до цилиндра. При нормальной подаче к нему подтверди отклонение внутри цилиндра.',
+        required:choose([[0,1],[0,1],[0,1,2]]),
+        causes:[
+          'Подача мала уже до ответвления. Сброс в пределах допуска.',
+          'Насосный узел даёт нормальную подачу, но чрезмерный поток уходит через клапан.',
+          'До цилиндра доходит достаточно масла. Подтверждён чрезмерный внутренний переток.'
+        ],
+        actions:[
+          'Передать мастеру проверку привода, всасывания и насосного узла до решения о замене.',
+          'Поручить стендовую проверку ветви предохранительного клапана и его управления.',
+          'Передать на дефектацию цилиндр с протоколом внутреннего перетока.'
+        ],
+        why:choose([
+          'Q1 ниже минимума 38 л/мин ещё до развилки. Нормальный Q2 исключает большой сброс. Обвинять только насос рано.',
+          'Q1 укладывается в норму, а Q2 превышает 1 л/мин. Разница объясняет недостающую подачу на цилиндр.',
+          `Подача на входе достаточна. Отдельное испытание дало ${decimal(leak)} л/мин при пределе 0,8. Отсутствие наружной течи не исключает перетока между полостями.`
+        ]),
+        retest:'Мастер сравнивает Q1, Q2, внутренний переток и время подъёма при прежней нагрузке и температуре. Проверяет герметичность.',
+        en:'The boom moves up slowly.',ru:'Стрела поднимается медленно.'
+      };
+    }
+    return {...c,fault,order:order(c.checks.length),causesOrder:order(c.causes.length),actionsOrder:order(c.actions.length)};
+  }
+
+
+  const examDefault=()=>({attempts:0,passed:0,byTopic:{},current:null});
+  const isRecord=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const isIndex=(x,max)=>Number.isInteger(x)&&x>=0&&x<max;
+  const isList=(x,max)=>Array.isArray(x)&&x.length<=max&&new Set(x).size===x.length&&x.every(i=>isIndex(i,max));
+  const isScore=x=>isRecord(x)&&isIndex(x.attempts,1e9)&&isIndex(x.passed,x.attempts+1);
+  const validNumber=text=>/^\d+(?:[.,]\d+)?$/.test(text.trim());
+  function grade(c,r) {
+    const checks={
+      'Расчёт':validNumber(r.input)&&Math.abs(Number(r.input.trim().replace(',','.'))-c.answer)<1e-7,
+      'Доказательства':c.required.every(i=>r.proof.includes(i))&&r.proof.length===c.required.length,
+      'Заключение':r.cause===c.fault,
+      'Следующий шаг':r.action===c.fault
+    };
+    return {checks,passed:Object.values(checks).every(Boolean)};
+  }
+  window.validExam=data=>{
+    if(!isScore(data)||!isRecord(data.byTopic))return false;
+    let n=0,p=0;
+    for(const [topic,s] of Object.entries(data.byTopic)){
+      if(!Object.hasOwn(topics,topic)||!isScore(s))return false;
+      n+=s.attempts;p+=s.passed;
+    }
+    if(n!==data.attempts||p!==data.passed)return false;
+    const r=data.current;
+    if(r===null)return true;
+    if(!isRecord(r)||!Object.hasOwn(topics,r.topic)||!isIndex(r.seed,2**32)||typeof r.closed!=='boolean')return false;
+    const c=buildExam(r.topic,r.seed);
+    if(!isList(r.seen,c.checks.length)||!isList(r.proof,c.checks.length)||r.proof.some(i=>!r.seen.includes(i)))return false;
+    if(![r.action,r.cause].every(i=>isIndex(i,3)||i===null)||typeof r.input!=='string'||r.input.length>16)return false;
+    return !r.closed||!!(data.byTopic[r.topic]?.attempts&&(!grade(c,r).passed||data.byTopic[r.topic].passed>0));
+  };
+  function independent(box) {
+    const {get,set,esc:e,route}=Lab;
+    const data=get('exam',examDefault());
+    const save=()=>set('exam',data);
+    function start(topic) {
+      if(data.current&&!data.current.closed)return;
+      let seed=Math.floor(Math.random()*2**32);
+      if(data.current?.seed===seed)seed=(seed+1)>>>0;
+      data.current={topic,seed,closed:false,seen:[],proof:[],input:'',cause:null,action:null};
+      save();draw();
+    }
+    function chooseTopic(){
+      return `<div class="dx-grid">${Object.entries(topics).map(([key,[area,title]])=>{
+        const t=data.byTopic[key];
+        return `<button class="panel dx-item" data-exam-start="${key}">
+          <span class="dx-topic">${area}</span><strong>${title}</strong>
+          <span class="dx-foot">${t?'Зачтено '+t.passed+' из '+t.attempts:'Новая тема'}<span>Начать →</span></span>
+        </button>`;
+      }).join('')}</div>`;
+    }
+    function report(c,r) {
+      const {checks,passed}=grade(c,r);
+      const missed=c.required.filter(i=>!r.proof.includes(i));
+      const extra=r.proof.filter(i=>!c.required.includes(i));
+      const proofNames=list=>list.map(i=>e(c.checks[i][0])).join(' · ');
+      return `<section class="panel dx-task">
+        <div class="eyebrow">Попытка завершена · ${Object.values(checks).filter(Boolean).length} из 4</div>
+        <h2>${passed?'Решено самостоятельно':'Разбор заявки'}</h2>
+        <ul class="dx-results">${Object.entries(checks).map(([name,ok])=>`<li class="${ok?'dx-ok':'dx-bad'}">${ok?'✓':'×'} ${name}</li>`).join('')}</ul>
+        <h3>Расчёт</h3><p>${e(c.question)} · твой ответ ${e(r.input||'—')}</p><p>${e(c.calc)}</p>
+        <h3>Достаточные доказательства</h3>
+        <ol class="dx-facts">${c.required.map(i=>`<li><b>${e(c.checks[i][0])}</b><br>${e(c.checks[i][1])}</li>`).join('')}</ol>
+        ${missed.length?`<p>Не отмечены — ${proofNames(missed)}.</p>`:''}
+        ${extra.length?`<p>Для обоснования выбранной задачи не требуются — ${proofNames(extra)}. При полной дефектации могут понадобиться и другие данные.</p>`:''}
+        <p class="muted dx-small">Открыто записей ${r.seen.length} из ${c.checks.length}. Минимум для ответа — ${c.required.length}. Дополнительное чтение не снижает оценку.</p>
+        <h3>Что установлено</h3>
+        ${r.cause!==null&&r.cause!==c.fault?`<p>Твоя версия — ${e(c.causes[r.cause])}</p>`:''}
+        <div class="dx-confirm"><b>${e(c.causes[c.fault])}</b><p>${e(c.why)}</p></div>
+        <h3>Дальнейшие действия</h3>
+        ${r.action!==null&&r.action!==c.fault?`<p>Твой выбор — ${e(c.actions[r.action])}</p>`:''}
+        <p>${e(c.actions[c.fault])}</p><p><b>Контроль.</b> ${e(c.retest)}</p>
+        ${handover.html(r.topic,c)}
+        <div class="dx-actions">
+          <button class="btn primary" data-exam-start="${r.topic}">Другие показания</button>
+          ${window.Memo?.open?'<button class="btn light" data-exam-card>Сохранить разбор в карточки</button>':''}
+        </div>
+      </section>`;
+    }
+    function worksheet(c,r) {
+      const group=(name,label,options,order)=>`<fieldset class="dx-choice"><legend>${label}</legend>
+        ${order.map(i=>`<label><input type="radio" name="${name}" value="${i}" ${r[name]===i?'checked':''} required><span>${e(options[i])}</span></label>`).join('')}</fieldset>`;
+      return `<form class="panel dx-task" id="dx-exam">
+        <h2>Какие записи нужны?</h2>
+        <p>Открывай протоколы в любом порядке. Отметь только минимальный набор для расчёта и обоснования вывода. ${e(c.evidenceRule)}</p>
+        ${c.order.map(i=>`<div class="dx-check ${r.proof.includes(i)?'dx-marked':''}">
+          ${r.seen.includes(i)?`<div class="dx-reading"><h3>${e(c.checks[i][0])}</h3><p>${e(c.checks[i][1])}</p>
+            <label><input type="checkbox" data-exam-proof="${i}" ${r.proof.includes(i)?'checked':''}>Включить в обоснование</label></div>`:
+            `<button type="button" class="dx-toggle" data-exam-read="${i}">${e(c.checks[i][0])}<span>+</span></button>`}
+        </div>`).join('')}
+        <label class="dx-note">${e(c.question)}<input inputmode="decimal" autocomplete="off" maxlength="16" id="dx-number" required placeholder="Число без единиц" value="${e(r.input)}"></label>
+        ${group('cause','Какой вывод подтверждают данные?',c.causes,c.causesOrder)}
+        ${group('action','Что предложишь мастеру?',c.actions,c.actionsOrder)}
+        <p class="dx-small muted">Зачёт за все четыре пункта. После отправки изменить ответы нельзя. При выходе черновик сохранится.</p>
+        <div role="status" id="dx-exam-error"></div>
+        <div class="dx-actions"><button type="submit" class="btn primary">Сдать на проверку</button>
+          <button type="button" class="btn" data-exam-skip>Не знаю</button></div>
+        <div class="dx-msg" id="dx-giveup" hidden>Открыть разбор и записать незачтённую попытку?
+          <div class="dx-actions"><button type="button" class="btn" data-exam-confirm>Завершить без зачёта</button><button type="button" class="btn" data-exam-cancel>Продолжить</button></div>
+        </div>
+      </form>`;
+    }
+    function submit(skip) {
+      const r=data.current;
+      if(!r||r.closed)return;
+      if(!skip&&(!r.proof.length||!validNumber(r.input)||r.cause===null||r.action===null)){
+        const error=box.querySelector('#dx-exam-error');
+        error.className='dx-msg dx-bad';
+        error.textContent='Отметь доказательства, введи одно число без единиц измерения и выбери оба ответа.';
+        error.scrollIntoView({block:'nearest'});return;
+      }
+      if(skip){r.action=null;r.cause=null}
+      const score=data.byTopic[r.topic]??={attempts:0,passed:0};
+      r.closed=true;score.attempts++;data.attempts++;
+      if(grade(buildExam(r.topic,r.seed),r).passed){score.passed++;data.passed++}
+      save();draw();
+    }
+    function draw(opened){
+      const r=data.current,c=r&&buildExam(r.topic,r.seed);
+      box.innerHTML=`<div class="dx-bar"><button class="btn" data-training>${Lab.icon('back',16)} К тренировке</button>
+        <span class="dx-meter">Самостоятельно · ${data.passed} из ${data.attempts} сданных</span></div>`+
+        (r?`<div class="dx-work">
+          <section class="panel dx-order"><span class="eyebrow">${topics[r.topic][0]} · ${e(c.model)}</span>
+          <h2>${e(topics[r.topic][1])}</h2><p>${e(c.problem)}</p>
+          <p class="dx-warning"><b>Безопасность.</b> ${e(c.safety)}</p>
+          <h3>Учебная карта</h3><p>${e(c.guide)}</p>
+          <p class="dx-small muted">Вымышленные данные архива. К реальным машинам эти пределы не применяют.</p>
+          ${r.closed?`<details><summary>Все протоколы этой заявки</summary>${c.checks.map(([name,value])=>`<p><b>${e(name)}</b><br>${e(value)}</p>`).join('')}</details>`:''}
+          </section>
+          ${r.closed?report(c,r):worksheet(c,r)}
+        </div>${r.closed?'<h2>Новая заявка</h2>'+chooseTopic():''}`:
+        `<section class="panel dx-intro"><div><span class="eyebrow">Самостоятельная диагностика</span><h2>Заявка без подсказок</h2>
+          <p>Прими одну из четырёх заявок. При повторе меняются показания, причина может совпасть. Работаем с записями мастера без ограничения времени.</p>
+          <button class="btn primary" data-exam-random>Случайная заявка</button></div>
+          <div class="dx-method"><b>Одна попытка на протокол</b><ol>
+          <li>Собери доказательства, сверь режим и пределы.</li>
+          <li>Посчитай результат и сделай вывод.</li>
+          <li>Обоснуй следующий шаг. Сдай ответы вместе.</li>
+          <li>Изучи разбор и попробуй другой набор показаний.</li></ol></div></section>${chooseTopic()}`);
+      if(opened!==undefined){
+        box.querySelector('[data-exam-proof="'+opened+'"]').focus({preventScroll:true});
+      } else box.scrollIntoView({block:'start'});
+    }
+    box.onsubmit=event=>{event.preventDefault();submit(false)};
+    box.oninput=event=>{
+      const r=data.current,el=event.target;
+      if(!r||r.closed)return;
+      if(el.id==='dx-number')r.input=el.value;
+      else if(el.name==='cause'||el.name==='action')r[el.name]=Number(el.value);
+      else if(el.hasAttribute('data-exam-proof')){
+        const i=Number(el.dataset.examProof);
+        r.proof=r.proof.filter(j=>j!==i);
+        if(el.checked)r.proof.push(i);
+        el.closest('.dx-check').classList.toggle('dx-marked',el.checked);
+      }else return;
+      box.querySelector('#dx-exam-error').replaceChildren();box.querySelector('#dx-exam-error').className='';
+      save();
+    };
+    box.onclick=event=>{
+      const b=event.target.closest('button');if(!b)return;
+      const d=b.dataset,r=data.current;
+      if('training'in d)return route('workshop');
+      if('examRandom'in d)return start(Lab.shuffle(Object.keys(topics))[0]);
+      if('examStart'in d)return start(d.examStart);
+      if('keepReport'in d&&r?.closed)return handover.save(r.topic,buildExam(r.topic,r.seed),box.querySelector('.dx-english textarea').value);
+      if('examCard'in d&&r?.closed){
+        const c=buildExam(r.topic,r.seed);
+        return window.Memo?.open({question:c.question+'? '+c.required.map(i=>c.checks[i][1]).join(' '),
+          answer:c.calc+' '+c.causes[c.fault]+' '+c.why,context:'Диагностика',source:'#workshop/exam'});
+      }
+      if(!r||r.closed)return;
+      if('examRead'in d){
+        const i=Number(d.examRead);
+        if(!r.seen.includes(i))r.seen.push(i);
+        save();draw(i);
+      }
+      if('examSkip'in d||'examCancel'in d)box.querySelector('#dx-giveup').hidden='examCancel'in d;
+      if('examConfirm'in d)submit(true);
+    };
+    draw();
+  }
+
+
   function renderWorkshop(root,id) {
     const {get,set,esc:e,icon,route,download} = Lab;
     const history = get('diagnostics',{});
@@ -320,7 +728,9 @@
     const box = document.createElement('div');
     box.className='dx-wrap';
     root.replaceChildren(box);
+    if (id==='exam')return independent(box);
     if (!c) {
+      const exam=get('exam',examDefault());
       const count = cases.reduce((n,item)=>n+passed(item),0);
       const next = cases.find(item=>passed(item)<2);
       box.innerHTML = `
@@ -336,6 +746,9 @@
             <li>Сравни с картой. Подтверди причину и исключи ближайшую альтернативу.</li>
             <li>Повтори исходную пробу после ремонта.</li></ol></div>
         </section>
+        <section class="panel dx-bar dx-independent"><div><span class="eyebrow">Зачтено ${exam.passed} из ${exam.attempts} сданных</span>
+          <h2>Самостоятельная диагностика</h2><p>Четыре направления, разные показания и одна попытка без подсказок.</p></div>
+          <button class="btn primary" data-start="exam">${exam.current?(exam.current.closed?'Разбор и новая заявка':'Продолжить заявку'):'Попробовать самостоятельно'} ${icon('next',16)}</button></section>
         <div class="dx-bar"><h2>Заявки в мастерскую</h2>
         <button class="btn" data-start="random">${icon('chart',17)} Случайная заявка</button></div>
         <div class="dx-grid">${cases.map((item,i)=>{
@@ -410,7 +823,7 @@
           const ck=c.checks[i], seen=run.seen.includes(i), selected=run.evidence.includes(i);
           return `<article class="dx-check ${selected?'dx-marked':''}" id="dx-ck${i}">
             ${seen?`<div class="dx-reading"><h3>${e(ck.name)}</h3><span class="muted">${e(ck.tool)}</span>
-              <p>${e(v.results[i])}</p>
+              ${trainingFigure(c,v,i)}
               <small>${e(ck.why)}</small>
               <label><input type="checkbox" data-proof="${i}" ${selected?'checked':''}> ${selected?'В отчёте':'Включить в отчёт'}</label></div>`:
               `<button class="dx-toggle" data-check="${i}" aria-expanded="${open===i}">${e(ck.name)}<span>${open===i?'−':'+'}</span></button>
@@ -465,7 +878,8 @@
         </label>
         <div class="dx-actions"><button class="btn primary" data-act="other">Вариант ${mark(1-index)} ${icon('next',16)}</button>
         <button class="btn" data-act="save">${icon('download',16)} Отчёт TXT</button>
-        <button class="btn" data-act="again">Пройти заново</button></div>`;
+        <button class="btn" data-act="again">Пройти заново</button>
+        ${window.Memo?.open?'<button class="btn light" data-act="memo">Сохранить разбор в карточки</button>':''}</div>`;
     }
     function draw(focus) {
       box.innerHTML=`
@@ -489,6 +903,15 @@
     function advance() {
       open=-1; message=''; run.step++; save(); draw('.dx-task');
     }
+    box.onsubmit=event=>{
+      const form=event.target;
+      if(!form.matches('.dx-transcribe'))return;
+      event.preventDefault();
+      const correct=form.querySelector('input').value===v.results[1].split(' ').at(-1);
+      const result=form.querySelector('[role=status]');
+      result.className=correct?'dx-confirm':'dx-msg dx-bad';
+      result.textContent=correct?'Верно. Используй этот номер в строке нужной модели.':'Сверь поле ENGINE S/N. BATCH обозначает номер партии.';
+    };
     box.oninput=event=>{
       if (event.target.matches('textarea')) {run.note=event.target.value; save();}
     };
@@ -555,6 +978,7 @@
           if(!state.passed.includes(index)) state.passed.push(index);
           state.best=Math.min(state.best||5,run.seen.length);
           advance(); return;
+        case 'memo': return window.Memo?.open({question:v.question+' '+v.proof.map(i=>v.results[i]).join(' '),answer:v.answer+'. '+v.explanation,context:'Диагностика',source:'#workshop/'+c.id});
         case 'save': download('diagnostika-'+c.id+'-'+(index+1)+'.txt','\ufeff'+reportText()); return;
       }
     };

@@ -72,18 +72,26 @@ async function main() {
         context = 'Математика ' + topic.id;
         renderMath(root, topic.id);
         click('[data-exam]');
-        function submitMath(mistake) {
+        function submitMath(mistake,passed=false) {
           const index = Lab.get('math', {}).tests[topic.id];
           const task = topic.tasks[index];
           check(task && Number.isFinite(task.answer), 'не найдено контрольное задание');
           find('#math-answer').value = String(task.answer + (mistake ? 1 : 0)).replace('.', ',');
           find('form').requestSubmit();
-          check(Lab.get('math', {}).passed.includes(topic.id) === !mistake, 'неверный зачёт контроля');
+          check(Lab.get('math', {}).passed.includes(topic.id) === passed, 'неверный зачёт контроля');
           return index;
         }
-        const previous = submitMath(true);
+        submitMath(false);
         click('[data-another]');
-        check(submitMath(false) !== previous, 'после ошибки повторился тот же пример');
+        const previous = submitMath(true);
+        const seen = new Set();
+        for(let n=0;n<3;n++){
+          click('[data-another]');
+          const next=submitMath(false,n===2);
+          check(n||next!==previous,'после ошибки повторился тот же пример');
+          seen.add(next);
+        }
+        check(seen.size===3,'контроль не охватил три разных задания');
       }
 
       for (const item of diagnosticCases) {
@@ -127,7 +135,7 @@ async function main() {
       math: after.math.passed.length,
       diagnostics: Object.values(after.diagnostics).reduce((n, x) => n + x.passed.length, 0)
     };
-    assert.deepEqual(totals, {lessons: 80, math: 23, diagnostics: 20});
+    assert.deepEqual(totals, {lessons: await page.evaluate(()=>lessons.length), math: 23, diagnostics: 20});
     console.log('Проверены уроки, математика, диагностика и восстановление прогресса.', totals);
   } finally {
     await browser.close();

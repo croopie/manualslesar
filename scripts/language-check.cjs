@@ -62,6 +62,8 @@ async function main() {
       check(state().best === 100 && state().last === 100, 'рекорд полного фототеста не сохранён');
     });
 
+    // Version 3 did not record whether a dialogue or report was completed with help.
+    await page.evaluate(()=>Lab.set('english',{requests:{q11:true},reports:{r7:true}}));
     await page.click('[data-key="english"]');
     await page.waitForSelector('.en-word');
     let now = Date.now();
@@ -101,6 +103,10 @@ async function main() {
       function check(value, message) {
         if (!value) throw Error('Английский — ' + message);
       }
+      check(root.querySelector('a[href="#a2"]'), 'нет перехода к A2');
+      check(state().requests.q11 && state().reports.r7, 'старые результаты пропали');
+      check(!Object.keys(state().reportSolo).length && !Object.keys(state().requestWrite).length &&
+        !Object.keys(state().requestChoice).length,'старые результаты засчитаны автоматически');
       mode('grammar');
       click('topic', 0);
       for (const [t, topic] of englishPrint.topics.entries()) {
@@ -111,6 +117,16 @@ async function main() {
           if (!t && !n) {
             all('gap').find(btn => !isAnswer(btn)).click();
             check(!state().grammar[key], 'зачтён ошибочный ответ по грамматике');
+            if(window.Memo?.open){
+              const original=window.Memo;
+              let note;
+              try {
+                window.Memo={open:value=>{note=value;}};
+                click('memo');
+              } finally {window.Memo=original;}
+              check(note.question.includes(example.ru)&&note.answer===example.en&&
+                note.context==='Английский'&&note.source==='#english/grammar','потерялся контекст ошибки');
+            }
             click('retry-grammar');
           }
           const answer = all('gap').find(isAnswer);
@@ -127,9 +143,28 @@ async function main() {
         const answer = all('option').find(btn => btn.textContent === reply);
         check(answer, 'нет ответа в диалоге ' + n);
         answer.click();
-        check(state().requests['q' + n], 'не зачтён диалог ' + n);
+        check(state().requests['q' + n] && state().requestChoice['q' + n], 'не зачтён диалог ' + n);
         click('next');
       }
+      click('type-practice');
+      check(root.querySelector('.en-title').textContent.includes('0 из 12'), 'выбор ответов дал зачёт за письмо');
+      for(const [n,dialog] of englishPrint.dialogs.entries()){
+        const reply=dialog.en.split(' — ')[1];
+        const sentence=['Yes, I can start at 7.', 'Could you repeat that, please?', 'Please speak slower.'][n]||reply;
+        if(n===11)click('hint');
+        fill(root.querySelector('[data-en-entry]'),sentence);
+        click('check');
+        check(root.querySelector('.en-good'),'корректный ответ отклонён '+sentence);
+        check(!!state().requestWrite['q'+n]===(n!==11),'проверка самостоятельного ввода '+n);
+        click('next');
+      }
+      fill(root.querySelector('[data-en-entry]'),'Yes, I can start at 07:00.');
+      click('check');
+      check(root.querySelector('.en-good'),'не принято время в формате ЧЧ:ММ');
+      click('retry');
+      fill(root.querySelector('[data-en-entry]'),'Yes, I can start at 07:30.');
+      click('check');
+      check(root.querySelector('.en-review'),'неверное время принято как верное');
 
       mode('reports');
       for (const [n, report] of englishPrint.reports.entries()) {
@@ -138,12 +173,26 @@ async function main() {
         if (!n) {
           click('check-report');
           check(!state().reports.r0, 'зачтён пустой отчёт');
+          click('show-report');
+          click('show-report');
         }
+        if(n===1){
+          click('report-hint',0);
+          click('report-hint',0);
+        }
+        if(n===2)lines[1]='It happened at 09:00.';
+        if(n===4)lines[0]="The van wouldn't start.";
         lines.forEach((line, i) => fill(root.querySelector('#en-line-' + i), line));
         click('check-report');
-        check(state().reports['r' + n], 'не зачтён отчёт ' + n);
+        check(state().reports['r' + n] && root.querySelector('.en-good'), 'не зачтён отчёт ' + n);
+        check(!!state().reportSolo['r'+n]===(n>1), 'ошибка самостоятельного зачёта отчёта '+n);
         click('next-report');
       }
+      // A fresh form cannot erase the recent use of an example.
+      mode('reports');
+      englishPrint.reports[0].en.split(/(?<=[.!?])\s+/).forEach((line,i)=>fill(root.querySelector('#en-line-'+i),line));
+      click('check-report');
+      check(!state().reportSolo.r0,'зачёт сразу после просмотра образца');
 
       mode('listen');
       if (all('read').length) {
@@ -163,8 +212,21 @@ async function main() {
     assert.deepEqual(saved.english, progress.english);
     assert.deepEqual(saved.atlas, progress.atlas);
     assert.deepEqual(errors, [], 'Ошибка браузера');
-    const totals = Object.fromEntries(['cards', 'grammar', 'requests', 'reports', 'read', 'listen']
-      .map(name => [name, Object.keys(progress.english[name]).length]));
+    await page.clock.setFixedTime(new Date(now+601000));
+    await page.evaluate(()=>{
+      const root=document.querySelector('#root');
+      renderEnglish(root,'reports');
+      englishPrint.reports[0].en.split(/(?<=[.!?])\s+/).forEach((line,i)=>{
+        const field=root.querySelector('#en-line-'+i);
+        field.value=line;
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+      root.querySelector('[data-en="check-report"]').click();
+    });
+    const latest=await page.evaluate(()=>Lab.get('english',{}));
+    assert.equal(latest.reportSolo.r0,true,'после перерыва отчёт можно сдать самостоятельно');
+    const totals = Object.fromEntries(['cards', 'grammar', 'requestChoice', 'requestWrite', 'reports', 'reportSolo', 'read', 'listen']
+      .map(name => [name, Object.keys(latest[name]).length]));
     console.log('Проверены атлас, повтор слов, задания по английскому и чтение без аудио.', totals);
   } finally {
     await browser.close();

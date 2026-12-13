@@ -1,6 +1,7 @@
 (() => {
 'use strict';
 const sections = {
+  memo:'Повторение по карточкам', garage:'Гараж', a2:'Шаг к A2',
   course:'Маршрут обучения', atlas:'Атлас деталей', english:'Английский',
   math:'Математика', workshop:'Диагностика', hydraulics:'Гидролаборатория',
   library:'Мануал и книги'
@@ -49,6 +50,10 @@ function overview(){
   const total=duration(Object.values(times).reduce((s,t)=>s+t,0));
   const plan=[
     ['Урок с проверкой',lessons.length,6,12],
+    ['Схема в гараже',window.garagePrint?.length||0,6,12],
+    ['Тема английского A2 с упражнениями',a2Print.length,8,16],
+    ['Опыт с гидросхемой',window.benchExperiments?.length||0,8,15],
+    ['Проверка по направлению диагностики',4,15,30],
     ['Узел в атласе',atlasItems.length,2,4],
     ['Задача по математике',mathTopics.reduce((n,t)=>n+t.tasks.length,0),2,4],
     ['Опыт на стенде',labExperiments.length,7,15],

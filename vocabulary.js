@@ -778,5 +778,211 @@ back|спина|My back hurts.|У меня болит спина.
 tired|уставший|I am too tired to drive.|Я слишком устал, чтобы вести машину.
 `);
 
+  add("Крепёж, посадки и подшипники", `
+thread pitch|шаг резьбы|These bolts have a different thread pitch.|У этих болтов разный шаг резьбы.
+retaining ring|стопорное кольцо|The retaining ring sits in a groove.|Стопорное кольцо стоит в канавке.
+pivot pin|палец шарнира|There is play at the pivot pin.|В соединении с пальцем шарнира есть люфт.
+rolling bearing|подшипник качения|A rolling bearing can have balls or rollers.|В подшипнике качения могут быть шарики или ролики.
+ball bearing|шариковый подшипник|This ball bearing has two rows of balls.|В этом шариковом подшипнике два ряда шариков.
+shaft key|шпонка вала|The shaft key fits into this slot.|Шпонка вала входит в этот паз.
+splines|шлицы|I found wear on the splines.|Я обнаружил износ шлицев.
+shaft seal|сальник вала|There is oil around the shaft seal.|Вокруг сальника вала видно масло.
+grease fitting|пресс-маслёнка|The grease fitting on this joint is missing.|На этом шарнире нет пресс-маслёнки.
+hex bolt|болт с шестигранной головкой|The drawing shows a hex bolt and two washers.|На чертеже показаны болт с шестигранной головкой и две шайбы.
+hex nut|шестигранная гайка|This hex nut has a damaged thread.|У этой шестигранной гайки повреждена резьба.
+spur gear|прямозубая цилиндрическая шестерня|The teeth on this spur gear are straight.|Зубья этой цилиндрической шестерни прямые.
+`);
+
+  add("Ключи, съёмники и измерения", `
+open-end wrench|рожковый ключ|The open-end wrench has two flat jaws.|У рожкового ключа две плоские губки.
+box-end wrench|накидной ключ|A box-end wrench goes all the way around the nut.|Накидной ключ охватывает гайку со всех сторон.
+combination wrench|комбинированный ключ|One end of this combination wrench is open.|У этого комбинированного ключа с одной стороны открытый зев.
+breaker bar|силовой вороток|Is the long breaker bar in the tool cart?|Длинный силовой вороток в тележке с инструментом?
+combination pliers|пассатижи|Can you pass me the combination pliers?|Можете передать мне пассатижи?
+bearing puller|съёмник подшипников|Our bearing puller has three arms.|У нашего съёмника подшипников три лапы.
+bench vise|слесарные тиски|The bench vise is on the left side of the workbench.|Слесарные тиски стоят слева на верстаке.
+dial indicator|индикатор часового типа|The needle on the dial indicator moved slightly.|Стрелка индикатора часового типа немного сдвинулась.
+`);
+
+  add("Дизель и его детали", `
+diesel engine|дизельный двигатель|The diesel engine is hard to start when cold.|Холодный дизельный двигатель трудно запустить.
+cylinder block|блок цилиндров|The engine number is on the cylinder block.|Номер двигателя находится на блоке цилиндров.
+cylinder liner|гильза цилиндра двигателя|I can see scratches inside the cylinder liner.|Я вижу царапины внутри гильзы цилиндра.
+engine piston|поршень двигателя|The engine piston moves up and down in the cylinder.|Поршень двигателя движется в цилиндре вверх и вниз.
+piston ring|поршневое кольцо|The top piston ring is broken.|Верхнее поршневое кольцо сломано.
+flywheel|маховик|The flywheel is bolted to the crankshaft.|Маховик прикреплён болтами к коленвалу.
+intake valve|впускной клапан|Air enters the cylinder through the intake valve.|Воздух поступает в цилиндр через впускной клапан.
+exhaust valve|выпускной клапан|Hot gas leaves through the exhaust valve.|Горячий газ выходит через выпускной клапан.
+timing drive|привод газораспределительного механизма|This timing drive uses gears instead of a belt.|В этом приводе ГРМ вместо ремня используются шестерни.
+serpentine belt|поликлиновой ремень привода агрегатов|The serpentine belt runs over several pulleys.|Поликлиновой ремень огибает несколько шкивов.
+charge air cooler|охладитель наддувочного воздуха, интеркулер|The charge air cooler is in front of the radiator.|Интеркулер находится перед радиатором.
+intake manifold|впускной коллектор|The intake manifold supplies air to all six cylinders.|Впускной коллектор подаёт воздух во все шесть цилиндров.
+exhaust manifold|выпускной коллектор|There is black soot near the exhaust manifold.|Возле выпускного коллектора видна чёрная сажа.
+high-pressure fuel pump|топливный насос высокого давления, ТНВД|The high-pressure fuel pump feeds the fuel rail.|Топливный насос высокого давления подаёт топливо в рампу.
+common rail|общая топливная рампа|The common rail supplies fuel to the injectors.|Общая топливная рампа подаёт топливо к форсункам.
+fuel injector|топливная форсунка|Which cylinder has the new fuel injector?|В каком цилиндре стоит новая топливная форсунка?
+engine oil pump|масляный насос двигателя|The engine oil pump draws oil from the sump.|Масляный насос двигателя забирает масло из поддона.
+oil dipstick|масляный щуп (два слова)|The oil dipstick has a yellow handle.|У масляного щупа жёлтая ручка.
+`);
+
+  add("Охлаждение, запуск и проводка", `
+coolant radiator|радиатор охлаждающей жидкости|The coolant radiator has a wet patch at the bottom.|Внизу на радиаторе охлаждающей жидкости есть мокрое пятно.
+engine radiator|радиатор охлаждения двигателя|Mud covers the front of the engine radiator.|Передняя поверхность радиатора двигателя покрыта грязью.
+cooling fan|вентилятор охлаждения|The cooling fan can start without warning.|Вентилятор охлаждения может запуститься без предупреждения.
+expansion tank|расширительный бачок|The level in the expansion tank is below the lower mark.|Уровень в расширительном бачке ниже нижней отметки.
+starter motor|стартер, пусковой электродвигатель|The starter motor turns slowly in the morning.|По утрам стартер крутит медленно.
+starter battery|стартерная аккумуляторная батарея|How old is the starter battery?|Сколько лет стартерному аккумулятору?
+electronic control unit|электронный блок управления, ЭБУ|The scanner cannot connect to the electronic control unit.|Сканер не может подключиться к электронному блоку управления.
+wiring harness|жгут проводов|The wiring harness rubs against a bracket.|Жгут проводов трётся о кронштейн.
+automotive relay|автомобильное реле|This automotive relay has five pins.|У этого автомобильного реле пять выводов.
+blade fuse|ножевой предохранитель|The blade fuse has two flat contacts.|У ножевого предохранителя два плоских контакта.
+`);
+
+  add("Гидравлика · бак, насос и линии", `
+hydraulic system|гидравлическая система|The hydraulic system gets hot after an hour.|Через час гидросистема сильно нагревается.
+hydraulic reservoir|бак гидросистемы|The hydraulic reservoir is behind the cab.|Гидробак находится за кабиной.
+reservoir breather|сапун гидробака|Dust can block the reservoir breather.|Пыль может забить сапун гидробака.
+sight gauge|визуальный указатель уровня|Can you see the oil level in the sight gauge?|Видите уровень масла в смотровом указателе?
+suction line|всасывающая линия|The suction line runs from the tank to the pump.|Всасывающая линия идёт от бака к насосу.
+hydraulic pump|гидравлический насос|The engine drives the hydraulic pump.|Двигатель приводит в действие гидронасос.
+gear pump|шестерённый насос|Two gears turn inside this gear pump.|Внутри этого шестерённого насоса вращаются две шестерни.
+axial piston pump|аксиально-поршневой насос|This axial piston pump can change its displacement.|У этого аксиально-поршневого насоса может меняться рабочий объём.
+pressure line|напорная линия|The pressure line is red on this diagram.|На этой схеме напорная линия показана красным.
+case drain line|линия дренажа корпуса|The case drain line carries oil back to the tank.|По линии дренажа корпуса масло возвращается в бак.
+high-pressure hose|рукав высокого давления, РВД|Keep away from the damaged high-pressure hose.|Держитесь подальше от повреждённого рукава высокого давления.
+hydraulic hose|гибкий рукав гидросистемы|The hydraulic hose is too close to the exhaust pipe.|Рукав гидросистемы проходит слишком близко к выхлопной трубе.
+hydraulic tube|жёсткая гидравлическая трубка|The steel hydraulic tube has a dent.|На стальной гидравлической трубке есть вмятина.
+quick coupling|быстроразъёмное соединение рукавов, БРС|The dust cap is missing from the quick coupling.|На быстроразъёмном соединении нет пылезащитного колпачка.
+hydraulic filter|фильтр гидросистемы|The hydraulic filter was last changed in May.|Фильтр гидросистемы последний раз меняли в мае.
+oil cooler|маслоохладитель|The oil cooler has bent fins.|У маслоохладителя погнуты рёбра.
+flow meter|расходомер|The flow meter shows liters per minute.|Расходомер показывает литры в минуту.
+`);
+
+  add("Гидравлика · клапаны и цилиндры", `
+directional control valve|гидрораспределитель|The directional control valve sends oil to either side of the piston.|Гидрораспределитель направляет масло по одну или другую сторону поршня.
+spool|золотник распределителя|This spool has three positions.|У этого золотника три положения.
+pressure relief valve|предохранительный клапан давления|The pressure relief valve limits the maximum pressure.|Предохранительный клапан ограничивает максимальное давление.
+pressure reducing valve|редукционный клапан|The pressure reducing valve keeps the outlet pressure lower.|Редукционный клапан поддерживает пониженное давление на выходе.
+flow restrictor|гидравлический дроссель|Oil passes through a small hole in this flow restrictor.|Масло проходит через маленькое отверстие в этом дросселе.
+flow control valve|регулятор расхода|The flow control valve sets the speed of the cylinder.|Регулятор расхода задаёт скорость движения цилиндра.
+pilot-operated check valve|гидрозамок, управляемый обратный клапан|Pilot pressure opens the pilot-operated check valve for reverse flow.|Управляющее давление открывает гидрозамок для обратного потока.
+hydraulic cylinder|гидроцилиндр|The hydraulic cylinder lifts the boom slowly.|Гидроцилиндр медленно поднимает стрелу.
+cylinder barrel|гильза гидроцилиндра|The inside of the cylinder barrel is smooth.|Внутренняя поверхность гильзы гидроцилиндра гладкая.
+cylinder piston|поршень гидроцилиндра|The cylinder piston separates the two chambers.|Поршень гидроцилиндра разделяет две полости.
+piston rod|шток гидроцилиндра|I see rust on the piston rod.|Я вижу ржавчину на штоке гидроцилиндра.
+cap end chamber|поршневая полость гидроцилиндра|Oil fills the cap end chamber as the rod extends.|При выдвижении штока масло заполняет поршневую полость.
+rod end chamber|штоковая полость гидроцилиндра|The rod end chamber is on the right in this picture.|На этом рисунке штоковая полость справа.
+rod seal|манжета штока|There is a drop of oil near the rod seal.|Рядом с манжетой штока видна капля масла.
+wiper seal|грязесъёмник штока|The wiper seal keeps dirt out of the cylinder.|Грязесъёмник не даёт грязи попасть в цилиндр.
+hydraulic motor|гидромотор|A hydraulic motor turns the fan on this machine.|На этой машине вентилятор вращает гидромотор.
+hydraulic accumulator|гидравлический аккумулятор (полное название)|The hydraulic accumulator can hold pressure after shutdown.|После остановки гидроаккумулятор может сохранять давление.
+`);
+
+  add("Передача момента и ходовая часть", `
+truck frame|рама грузовика|The tank is attached to the truck frame.|Бак закреплён на раме грузовика.
+frame rail|лонжерон рамы|There is a crack in the left frame rail.|В левом лонжероне рамы есть трещина.
+clutch disc|ведомый диск сцепления|The old clutch disc has oil on it.|На старом ведомом диске сцепления есть масло.
+release bearing|выжимной подшипник сцепления|Could the noise come from the release bearing?|Может ли шум исходить от выжимного подшипника?
+gearbox|коробка передач|The gearbox makes a noise in third gear.|Коробка передач шумит на третьей передаче.
+torque converter|гидротрансформатор|The torque converter sits between the engine and the transmission.|Гидротрансформатор находится между двигателем и коробкой передач.
+transfer case|раздаточная коробка|The transfer case sends power to both axles.|Раздаточная коробка передаёт мощность на оба моста.
+power take-off|коробка отбора мощности, КОМ|The power take-off drives the tipper pump.|Коробка отбора мощности приводит в действие насос подъёма кузова самосвала.
+universal joint cross|крестовина карданного шарнира|The universal joint cross has four arms.|У крестовины карданного шарнира четыре шипа.
+center support bearing|подвесной подшипник карданного вала|The rubber around the center support bearing is torn.|Резина вокруг подвесного подшипника порвана.
+drive axle|ведущий мост|This truck has one drive axle.|У этого грузовика один ведущий мост.
+final drive|главная передача моста|The final drive reduces speed and increases torque.|Главная передача снижает частоту вращения и увеличивает крутящий момент.
+axle shaft|полуось|The axle shaft carries torque to the wheel.|Полуось передаёт крутящий момент на колесо.
+wheel hub|ступица колеса|The right wheel hub is hotter than the left one.|Правая ступица колеса горячее левой.
+air spring|пневмобаллон подвески|The left air spring loses air overnight.|Левый пневмобаллон подвески за ночь теряет воздух.
+steering knuckle|поворотный кулак|The steering knuckle pivots as you steer.|При повороте руля поворотный кулак поворачивается.
+kingpin|шкворень поворотного кулака|There is too much play in the kingpin bushings.|Во втулках шкворня слишком большой люфт.
+`);
+
+  add("Тормоза грузовика", `
+air compressor|воздушный компрессор|The air compressor fills the air tanks slowly.|Воздушный компрессор медленно наполняет ресиверы.
+foot brake valve|главный тормозной кран с педальным управлением|The foot brake valve is under the brake pedal.|Главный тормозной кран находится под педалью тормоза.
+spring brake actuator|пружинный энергоаккумулятор тормоза|The spring brake actuator contains a powerful spring.|В пружинном энергоаккумуляторе тормоза стоит мощная пружина.
+wheel speed sensor|датчик скорости вращения колеса|The cable to the wheel speed sensor is damaged.|Кабель датчика скорости вращения колеса повреждён.
+disc brake|дисковый тормоз|The pads press against the disc in a disc brake.|В дисковом тормозе колодки прижимаются к диску.
+`);
+
+  add("Экскаватор и гусеничная ходовая часть", `
+upper structure|поворотная платформа экскаватора|The cab is on the upper structure.|Кабина находится на поворотной платформе.
+slewing bearing|опорно-поворотное устройство, ОПУ|The slewing bearing supports the upper structure.|ОПУ служит опорой для поворотной платформы.
+swing drive|привод поворота платформы|The swing drive makes a noise when the cab turns left.|Привод поворота шумит, когда кабина поворачивается влево.
+rotary manifold|центральный поворотный коллектор|Oil passes through the rotary manifold to the travel motors.|Через центральный поворотный коллектор масло поступает к гидромоторам хода.
+counterweight|противовес|The counterweight is at the back of the excavator.|Противовес находится сзади экскаватора.
+bucket tooth|зуб ковша|One bucket tooth is missing.|На ковше не хватает одного зуба.
+bucket link|тяга ковша|The bucket link is bent.|Тяга ковша погнута.
+quick hitch|быстросъём ковша|Does this bucket fit our quick hitch?|Этот ковш подходит к нашему быстросъёму?
+undercarriage frame|ходовая рама|The undercarriage frame connects the two track frames.|Ходовая рама соединяет рамы двух гусеничных тележек.
+crawler track|гусеница машины|The left crawler track is loose.|Левая гусеница ослабла.
+track chain|гусеничная цепь|Several links in the track chain are worn.|В гусеничной цепи изношено несколько звеньев.
+track shoe|башмак гусеницы|Two bolts are missing from this track shoe.|На этом башмаке гусеницы не хватает двух болтов.
+drive sprocket|ведущая звёздочка|The teeth on the drive sprocket are sharp and worn.|Зубья ведущей звёздочки износились и стали острыми.
+idler wheel|направляющее колесо гусеницы|The idler wheel guides the track chain.|Направляющее колесо ведёт гусеничную цепь.
+carrier roller|поддерживающий каток|The carrier roller supports the top of the track.|Поддерживающий каток держит верхнюю ветвь гусеницы.
+track adjuster|механизм натяжения гусеницы|The track adjuster may still be under pressure.|В механизме натяжения гусеницы ещё может сохраняться давление.
+travel motor|гидромотор хода|The left travel motor turns more slowly than the right one.|Левый гидромотор хода вращается медленнее правого.
+travel reduction gearbox|бортовой редуктор гусеничной машины|The travel reduction gearbox drives the sprocket.|Бортовой редуктор приводит во вращение ведущую звёздочку.
+`);
+
+  add("Передача смены · связи между событиями", `
+while|пока, в то время как|The warning light came on while I was driving.|Пока я ехал, загорелась контрольная лампа.
+as soon as|как только|Call me as soon as the parts arrive.|Позвоните мне, как только придут детали.
+since|с какого-то момента, с тех пор как|The truck has been here since Monday.|Грузовик стоит здесь с понедельника.
+although|хотя|The engine was hot although the fan was running.|Двигатель был горячим, хотя вентилятор работал.
+unless|если не|Do not start work unless the supervisor is here.|Не начинайте работу, если мастера нет на месте.
+so that|чтобы, для того чтобы|I wrote down the number so that you can order the part.|Я записал номер, чтобы вы могли заказать деталь.
+as long as|пока, при условии что|I can stay as long as you need me.|Я могу остаться, пока я вам нужен.
+once|как только, после того как|Once the report is ready, send me a copy.|Как только отчёт будет готов, пришлите мне копию.
+even if|даже если|Report the leak even if it is small.|Сообщите об утечке, даже если она небольшая.
+at first|сначала, поначалу|At first I thought the noise came from the engine.|Сначала я подумал, что шум идёт от двигателя.
+after that|после этого|After that, the driver called the workshop.|После этого водитель позвонил в мастерскую.
+in the end|в конце концов, в итоге|In the end, we found a loose wire.|В итоге мы нашли плохо закреплённый провод.
+that is why|вот почему, поэтому|The hose is damaged. That is why the loader is out of service.|Рукав повреждён. Поэтому погрузчик выведен из работы.
+both of them|оба, обе из них|I checked two fuses. Both of them were good.|Я проверил два предохранителя. Оба были исправны.
+`);
+
+  add("Передача смены · время и состояние работ", `
+shift handover|передача смены|We have a shift handover at six.|В шесть у нас передача смены.
+on the last shift|в прошлую смену|Who checked the truck on the last shift?|Кто проверял грузовик в прошлую смену?
+on the next shift|в следующую смену|Marta will finish the report on the next shift.|Марта закончит отчёт в следующую смену.
+at the start of the shift|в начале смены|The tank was full at the start of the shift.|В начале смены бак был полным.
+by the end of the shift|к концу смены|We need the readings by the end of the shift.|Нам нужны показания к концу смены.
+this morning|сегодня утром|I noticed the leak this morning.|Я заметил утечку сегодня утром.
+an hour ago|час назад|The driver left an hour ago.|Водитель ушёл час назад.
+for two hours|в течение двух часов, уже два часа|We have been here for two hours.|Мы здесь уже два часа.
+at the moment|в данный момент, сейчас|The lift is in use at the moment.|Сейчас подъёмник занят.
+already|уже|I have already checked the oil level.|Я уже проверил уровень масла.
+still|всё ещё, до сих пор|We are still waiting for a new seal.|Мы всё ещё ждём новое уплотнение.
+not yet|пока нет, ещё нет|Is the truck ready? Not yet.|Грузовик готов? Пока нет.
+just|только что|The new filter has just arrived.|Новый фильтр только что пришёл.
+so far|пока что, к настоящему моменту|So far, we have checked three machines.|Пока что мы проверили три машины.
+`);
+  add("Механика и коробки передач", `
+diesel fuel|дизельное топливо|We need clean diesel fuel.|Нам нужно чистое дизельное топливо.
+grease gun|смазочный шприц|Where is the grease gun?|Где смазочный шприц?
+repair kit|ремонтный комплект|This repair kit has two seals.|В этом ремкомплекте два уплотнения.
+fuel return line|обратная магистраль топлива|The fuel return line is wet.|Обратная топливная магистраль влажная.
+free play|свободный ход|How much free play is there?|Какой здесь свободный ход?
+wear groove|канавка от износа|I see a wear groove on the shaft.|Я вижу канавку от износа на валу.
+scoring|задиры|There is scoring on the piston.|На поршне есть задиры.
+air ingress|подсос воздуха|We suspect air ingress.|Мы подозреваем подсос воздуха.
+internal leakage|внутренняя утечка|There may be internal leakage in the pump.|В насосе может быть внутренняя утечка.
+bearing shell|вкладыш подшипника|The bearing shell is worn.|Вкладыш подшипника изношен.
+crosshatch pattern|сетка хона|Can you see the crosshatch pattern?|Видна ли сетка хона?
+blow-by gases|картерные газы|Where do the blow-by gases go?|Куда уходят картерные газы?
+face runout|торцевое биение|The chart shows the face runout.|На графике показано торцевое биение.
+input shaft|входной вал|The input shaft is turning.|Входной вал вращается.
+output shaft|выходной вал|The output shaft turns slowly.|Выходной вал вращается медленно.
+countershaft|промежуточный вал|The countershaft is below the main shaft.|Промежуточный вал расположен под главным валом.
+synchronizer|синхронизатор|The synchronizer matches the speeds.|Синхронизатор выравнивает скорости.
+shift fork|вилка переключения|Is the shift fork bent?|Вилка переключения погнута?
+splitter|делитель КПП|This gearbox has a splitter.|У этой коробки есть делитель.
+range gearbox|демультипликатор|The range gearbox is at the back.|Демультипликатор находится сзади.
+planetary gear set|планетарная передача|This planetary gear set has three planet gears.|У этой планетарной передачи три сателлита.
+clutch pack|пакет фрикционов|The clutch pack slips when the oil is hot.|Пакет фрикционов буксует, когда масло горячее.
+`);
   window.vocabulary = vocabulary;
 })();

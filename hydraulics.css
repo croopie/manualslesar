@@ -1,0 +1,40 @@
+.hb-nav,.hb-row,.hb-legend{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.hb-nav{margin-bottom:17px}
+.hb-row{justify-content:space-between;gap:7px}
+.hb-row>span{color:var(--accent);font-weight:650}
+.hb-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;margin:16px 0;align-items:start}
+.hb-task{background:linear-gradient(120deg,#f3f0ff,#fff)}
+.hb-task h2{font-size:20px}
+.hb-task select{margin:14px 0 0;max-width:100%}
+.hb-task>label{margin-right:14px}
+.hb-task p,.hb-info p,.hb-live p,.hb-results p{margin-top:12px}
+.hb-config label,.hb #hb-answer label{display:block;font-size:13px;margin:13px 0 0;font-weight:600}
+.hb-config select,.hb #hb-answer input{display:block;width:100%;margin:4px 0 0;font-size:14px;padding:9px 10px;font-weight:400}
+.hb-config .muted{font-size:13px;margin:10px 0}
+.hb-live{overflow:hidden}
+#hb-drawing{overflow:auto;margin:18px 0 0;border-radius:14px;background:#f6f8fb}
+.hb-schematic{width:100%;min-width:485px;display:block}
+.hb-schematic text{font-size:19px;font-weight:600}
+.hb-flow{animation:hb-flow 1.15s linear infinite}
+@keyframes hb-flow{to{stroke-dashoffset:-36}}
+.hb-legend{font-size:13px;gap:14px}
+.hb-legend span:before,#hb-power i{content:"";display:inline-block;width:10px;height:10px;border-radius:4px;background:#bc570a;margin-right:6px}
+.hb-legend span:nth-child(2):before{background:#196893}
+.hb-legend span:last-child:before{background:#b22763}
+.hb-energy{margin:18px 0;display:flex;border-radius:6px;overflow:hidden;height:12px;background:#eff1f8}
+#hb-power p{display:flex;align-items:baseline;gap:4px;font-size:14px}
+#hb-power p b{margin-left:auto;white-space:nowrap}
+#hb-power hr{margin-top:16px}
+#hb-answer{margin-top:20px;border-top:1px solid var(--line)}
+#hb-answer .btn{margin-top:12px}
+#hb-answer .learn-box{margin-top:15px;font-size:14px}
+.hb-results table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;width:100%;margin-top:15px}
+.hb-results td,.hb-results th{text-align:right;padding:8px 5px;border-bottom:1px solid var(--line)}
+.hb-results th:first-child{text-align:left}
+.hb-results tbody th{font-weight:500}
+.hb-results td{white-space:nowrap}
+.hb-diff{color:#5441b7;font-weight:700;background:#f3f0ff}
+.hb-info ol{padding-left:21px}
+.hb-info li{padding:5px 0}
+@media(max-width:910px){.hb-grid{grid-template-columns:minmax(0,1fr)}.hb-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hb-config h3{grid-column:1/-1}.hb-config label{margin-top:5px;display:flex;flex-direction:column;justify-content:space-between}}
+@media(max-width:565px){.hb-config{display:block}.hb-config label{margin:12px 0}.hb-results td,.hb-results th{font-size:13px;padding:7px 3px}.hb-task select{margin-top:7px}.hb-task .hb-row{margin-bottom:9px}.hb-task h2{font-size:18px}.hb-live::before{content:"Сдвигайте схему вбок, чтобы увидеть её целиком";display:block;color:var(--muted);font-size:12px;margin-bottom:8px}}

@@ -5,6 +5,9 @@
 .en-summary,.en-title>span,.en-actions,.en-fine,.en-audio-status,.en-pager {font-size:14px;color:var(--muted)}
 .en-summary {gap:7px 22px;margin:0 0 20px}
 .en-summary b {color:var(--ink);font-variant-numeric:tabular-nums}
+.en-summary .en-bridge {padding:7px 12px;margin-left:auto;border-radius:10px;background:var(--soft);font-weight:650;text-decoration:none}
+.en-summary .en-bridge:is(:hover,:focus-visible) {text-decoration:underline}
+.en-lab .en-memo {justify-self:start;margin-top:7px;font-size:14px;padding:8px 14px}
 .en-alert:not(:empty),.en-note {color:#514779;background:#eeebfc;border-radius:12px;padding:12px 15px;font-size:14px;margin:15px 0}
 .en-section,.en-grid {margin-top:15px}
 .en-title,.en-actions {justify-content:space-between;margin-bottom:17px}
@@ -87,6 +90,7 @@
   .en-flash {padding:16px 0}
   .en-line .en-input-row input {flex-basis:100%}
   .en-summary {font-size:13px;gap:5px 15px}
+  .en-summary .en-bridge {margin:4px 0}
   .en-section .en-title {gap:6px}
   .en-title h2 {font-size:19px}
   .en-caption .btn {padding:8px 12px;min-height:38px}

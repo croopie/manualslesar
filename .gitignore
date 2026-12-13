@@ -2,6 +2,7 @@ node_modules/
 mechanic-progress-*.json
 mechanic-report.txt
 mechanic-diary.txt
+mechanic-cards.txt
 diagnostika-*.txt
 .DS_Store
 Thumbs.db

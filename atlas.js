@@ -339,7 +339,7 @@
   const imageFor=(p,photo=false,hidden=false)=>photo
     ? `<img src="${p.photo.src}" alt="${hidden?'Фотография для задания':p.photo.caption}">`
     : window.partArt(p.id);
-  const modes=['Карточки','Тест по схемам','Тест по фото'];
+  const modes=['Карточки','Тест по схемам','Тест по фото','Разбор фотографий'];
   const prompts={
     engine:'Какой агрегат показан целиком в разрезе?',
     piston:'Что находится в верхней части снимка, над шатуном?',
@@ -384,7 +384,7 @@
           <div lang="en" class="at-en">${item.en}</div>
           <p>${item.purpose}</p><h3>Где искать</h3><p>${item.where}</p>
           <h3>Как отличить</h3><p>${item.compare}</p>
-          <h3>На что смотреть</h3><p>${item.check}</p>
+          <h3>На что смотреть</h3><p>${item.check}</p><button class="btn light" data-at-memo>В мои карточки</button>
         </div>
         </div>${n>1?`<div class="at-nav"><button class="btn" data-prev>${icon('back',16)} Назад</button>
         <span class="muted">${pos+1} из ${n}</span>
@@ -396,6 +396,7 @@
           pane.querySelector('[data-photo]').classList.toggle('active',usePhoto);
         }
       }
+      pane.querySelector('[data-at-memo]').onclick=()=>Memo.open({context:'Атлас · '+item.group,question:item.ru+' — как называется по-английски, где находится и для чего служит?',answer:item.en+'. '+item.purpose+' '+item.where,source:'#atlas/'+item.id});
       display(hasPhoto&&byPhoto);
       if(hasPhoto){
         pane.querySelector('[data-draw]').onclick=()=>display(false);
@@ -511,6 +512,25 @@
         </div>
       </section>`;
     }
+    let imageIndex=Number(detail.match(/^study-(\d+)$/)?.[1])||0;
+    function photoLesson(){
+      const {esc}=Lab;
+      if(!extraPhotos[imageIndex])imageIndex=0;
+      const p=extraPhotos[imageIndex];
+      body.innerHTML=`<section class="panel photo-skill">
+       <label>Фотография <select aria-label="Выбрать снимок">${extraPhotos.map((v,i)=>'<option value="'+i+'" '+(i===imageIndex?'selected':'')+'>'+(i+1)+'. '+esc(v.title)+'</option>').join('')}</select></label>
+       <div class="photo-body"><figure><button class="photo-zoom" aria-label="Увеличить фото"><img src="${p.src}" alt="${esc(p.title)}"></button>${credit(p)}</figure>
+       <div><span class="eyebrow">${imageIndex+1} из ${extraPhotos.length}</span><h2>${esc(p.title)}</h2><b lang="en">${esc(p.en)}</b>
+       <p>${esc(p.caption)}</p><div class="learn-box"><strong>${esc(p.question)}</strong><p>Сначала ответьте вслух или запишите свою версию.</p>
+       <textarea rows="2" aria-label="Моя версия" placeholder="Черновик для самопроверки"></textarea><details><summary>Сверить с разбором</summary><p>${esc(p.answer)}</p>
+       <button class="text-link" data-keep>Сохранить в карточки</button></details></div>
+       <div class="flow-btns"><button class="btn" data-photo-step="-1">Назад</button><button class="btn primary" data-photo-step="1">Далее →</button></div>
+       </div></div></section>`;
+      body.querySelector('select').onchange=e=>{imageIndex=+e.target.value;photoLesson()};
+      body.querySelector('.photo-zoom').onclick=()=>modal(p.title,'<img src="'+p.src+'" alt="'+esc(p.title)+'">'+credit(p));
+      body.querySelector('[data-keep]').onclick=()=>Memo.open({context:p.title,question:p.question,answer:p.answer,example:body.querySelector('textarea').value.slice(0,850),source:'#atlas/study-'+imageIndex});
+      body.querySelectorAll('[data-photo-step]').forEach(b=>b.onclick=()=>{imageIndex=(imageIndex+Number(b.dataset.photoStep)+extraPhotos.length)%extraPhotos.length;photoLesson();mount.scrollIntoView({block:'start'})});
+    }
     function switchMode(i) {
       mode=i;
       buttons.forEach(btn=>{
@@ -518,7 +538,7 @@
         btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));
       });
       update();
-      if(mode===0)catalog();else begin(mode===1?parts:photos);
+      if(mode===3){mount.querySelector('.at-progress').textContent='';photoLesson()}else if(mode===0)catalog();else begin(mode===1?parts:photos);
     }
     buttons.forEach(btn=>btn.onclick=()=>{if(+btn.dataset.mode!==mode)switchMode(+btn.dataset.mode)});
     body.onclick=e=>{
@@ -532,7 +552,7 @@
       if('repeat' in d)begin(state.errors.map(lookup).filter(p=>mode===1||p.photo),true);
       if('reset' in d){query=category='';onlyPhoto=false;catalog()}
     };
-    switchMode(detail==='quiz'?1:detail==='photo'?2:0);
+    switchMode(detail==='quiz'?1:detail==='photo'?2:detail.startsWith('study-')?3:0);
     if(lookup(detail))show(lookup(detail));
   };
 })();

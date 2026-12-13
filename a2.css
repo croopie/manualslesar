@@ -1,0 +1,33 @@
+.a2{display:grid;gap:16px;min-width:0;overflow-wrap:anywhere}
+.a2 .flow-btns{margin:0;gap:8px}
+.a2 .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.a2 h3{font-size:17px}
+.a2 .a2-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.a2 .a2-bar select{flex:1 1 210px;max-width:100%}
+.a2-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.a2-map a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;text-align:left;font-weight:550;gap:10px;color:var(--ink);border-top:1px solid var(--line);padding:10px 1px;font-size:14px}
+.a2-map a:hover{color:var(--accent)}
+.a2-map a span{white-space:nowrap;color:var(--accent)}
+.a2 .a2-model{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0}
+.a2-model div{background:#e9f3ff;color:#26528b;display:grid;gap:3px;align-items:end;padding:9px 15px;border-radius:10px}
+.a2-model div:nth-child(2){background:#f1edff;color:#533acd}
+.a2-model div:nth-child(3){background:#e1f6ee;color:#176351}
+.a2-model div:nth-child(4){background:#fff4db;color:#85510f}
+.a2-model small{font-size:12px}
+.a2-model b{font-size:18px}
+.a2 .a2-box{display:grid;gap:8px;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--wash)}
+.a2 .a2-good{background:#effbf5;color:#175d49;border-color:#b9e7d7}
+.a2 .a2-fix{background:#fff7e8;color:#784400;border-color:#f6d99c}
+.a2 .a2-draft{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-height:66px;border-radius:12px;border:1px dashed #afabd1;background:var(--wash);padding:10px}
+.a2 .a2-draft .btn,.a2 .a2-bank .btn{font-weight:500;font-size:16px;padding:7px 12px}
+.a2 .a2-draft .btn{background:#e9e4fe;color:#473695}
+.a2 .a2-bank .btn:disabled{opacity:.45}
+.a2 .a2-question{font-weight:650;font-size:19px}
+.a2 .a2-spoken{font-size:17px}
+.a2 section input[type=text]{font-size:17px;width:100%}
+.a2 .a2-meta{font-size:13px;color:var(--muted)}
+.a2 progress{width:100%;accent-color:var(--accent);height:9px}
+.a2 a.btn{text-decoration:none}
+.a2 .a2-choice[aria-pressed=true]{color:white;background:var(--accent)}
+@media(max-width:1050px){.a2-map{grid-template-columns:1fr}.a2-map a{font-size:15px}}
+@media(max-width:620px){.a2 .panel{padding:16px}.a2 .flow-btns .btn{padding:8px 11px}.a2-model div{padding:7px 11px}.a2 .a2-question{font-size:17px}.a2-model b{font-size:16px}}

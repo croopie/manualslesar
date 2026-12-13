@@ -68,7 +68,7 @@ li::marker{color:var(--blue);font-weight:bold}
 .hero .begin{margin-top:1.6em;color:#fff;background:var(--blue);display:inline-block;border-radius:8px;padding:.76em 1.3em;font-weight:700}
 .call{background:var(--pale);padding:.9em 1.1em;border-radius:.55em;margin:.9em 0}
 .note{background:#fff5df;border-left:4px solid #e5aa3f;color:#573d1c}
-.contents a{display:flex;gap:1em;align-items:center;font-size:1.15em;border-top:1px solid var(--border);padding:.81em 0;font-weight:bold;color:var(--dark)}
+.garage-plate small{display:block;color:var(--muted)}.garage-plate svg{max-height:21em;margin:1em auto}.garage-plate .bi{grid-template-columns:1fr 2fr}.plate-img{max-height:32em;margin:1em auto}.contents a{display:flex;gap:1em;align-items:center;font-size:1.03em;border-top:1px solid var(--border);padding:.52em 0;font-weight:bold;color:var(--dark)}
 .contents a span{color:var(--blue)}
 .contents a b{margin-left:auto}
 .contents .desc{display:block;font-size:.81em;font-weight:400;color:var(--muted);margin-top:.12em}
@@ -201,7 +201,7 @@ function compose(d) {
       ${blurb('Практическая задача',l.practice)}
       <div class="brief"><span class="en" lang="en">${esc(l.en)}</span> · ${esc(l.ru)}</div>
       <h3>Самопроверка</h3>${questions}
-      <div class="ans"><h4>Ответы и объяснения</h4>${answers.join('')}</div>
+      <div class="ans"><h4>Ответы и объяснения</h4>${answers.join('')}${l.worked?key('Практическая задача',l.worked):''}</div>
       ${sourceRef(source(l.ref))}`,'lesson',l.group);
   });
   for (const {page,set} of indexes){
@@ -215,6 +215,14 @@ function compose(d) {
      ${picture(p)}<div>${heading(p.group,p.ru)}<p class="en" lang="en">${esc(p.en)}</p><p>${esc(p.purpose)}</p>
      ${blurb('Где искать',p.where)}${blurb('Как отличить',p.compare)}${blurb('На что смотреть',p.check)}</div></article>`)));
 
+  chapter('plates','Фотографии узлов',`Снимки с заданиями и разбором · ${d.extraPhotos.length}`);
+  d.extraPhotos.forEach((p,i)=>add(i?'plate-'+i:'plates',heading('Фото '+pad(i+1)+'  /  '+p.en,p.title)+
+    '<img class="plate-img" alt="'+esc(p.title)+'" src="'+p.src+'"><p class="ref">'+esc(p.author)+' · '+link(p.url,'Wikimedia Commons')+' · '+link(p.licenseUrl,p.license)+'</p>'+
+    blurb('На что обратить внимание',p.caption)+'<div class="call">'+esc(p.question)+'</div><div class="ans">'+key('Разбор',p.answer)+'</div>'));
+  chapter('garage','Гараж',`Схемы техники и механизмов · ${d.garagePrint.length} · Отметки на схемах · ${d.garagePrint.reduce((s,g)=>s+g.parts.length,0)}`);
+  d.garagePrint.forEach((g,i)=>add(i?'machine-'+i:'garage',heading('Схема '+pad(i+1),g.title)+
+    '<p>Прикройте таблицу и назовите узлы по номерам. Схема упрощённая, расположение зависит от модели.</p>'+g.svg+
+    each(g.parts,(p,j)=>'<div class="bi"><div><b>'+(j+1)+'. '+esc(p.ru)+'</b><small lang="en">'+esc(p.en)+'</small></div><div>'+esc(p.description)+'</div></div>'),'garage-plate'));
   chapter('workshop','Поиск неисправностей',`${diagnosticCases.length} учебных карт · ${diagnosticCases.reduce((n,c)=>n+c.variants.length,0)} разборов с показаниями`);
   diagnosticCases.forEach((c,i)=>c.variants.forEach((v,k)=>{
     const rows=each(c.checks,(test,j)=>`<div>
@@ -254,6 +262,10 @@ function compose(d) {
       <div class="ans">${key(options[answer],reason)}</div></article>`;
   })));
 
+  chapter('bench','Гидросхемы и потери',`Задания на сравнение двух режимов · ${d.benchPrint.length}`);
+  chunk(d.benchPrint,3).forEach((items,i)=>add(i?'bench-'+i:'bench',heading('Гидролаборатория','Как меняется режим')+
+    '<p>Показания разделены косой чертой. Сначала три давления в барах (насос, полость, необходимое для движения), затем два расхода в л/мин (за вставкой, переток), скорость в мм/с и мощности в кВт (насос, шток).</p>'+
+    each(items,t=>'<div class="block"><h3>'+esc(t.title)+'</h3><p>'+esc(t.task)+'</p>'+key('До',t.before)+key('После',t.after)+'<div class="ans">'+key(t.answer,t.why)+'</div></div>')));
   chapter('handbook','Справочник узлов',`${handbook.length} терминов · Назначение, расположение и отличия`);
   const dictionary=(rows,id,size,template)=>{
     groups(rows).forEach(([g,terms],n)=>{
@@ -274,6 +286,15 @@ function compose(d) {
   chunk(reports,4).forEach((set,i)=>add('reports-'+i,heading('Английский в мастерской','Отчёты о событиях')+
     each(set,row=>`<div class="block"><h3>${esc(row.title)}</h3>${line(row.en,row.ru)}</div>`)));
 
+  chapter('a2','Шаг к A2',`Порядок слов, времена и союзы · ${d.a2Print.length} тема`);
+  chunk(d.a2Print,3).forEach((set,i)=>add(i?'a2-'+i:'a2',heading('Английский в мастерской','От фразы к рассказу')+
+    '<p>Закройте английскую колонку и переведите три фразы по памяти. Измените время, предмет или причину в своём примере.</p>'+
+    each(set,t=>'<div class="block"><h3>'+esc(t.title)+'</h3><p>'+esc(t.rule)+'</p>'+each(t.examples,row=>line(row.en,row.ru))+'</div>')));
+  chunk(Object.entries(d.shiftReports),2).forEach((set,i)=>add('shift-'+i,heading('Союзы и времена','Передача смены')+
+    '<p>Сообщите мастеру результат диагностики, используя указанный союз. Сверьте собственную версию с примером.</p>'+
+    each(set,([id,rows])=>'<div class="block"><h3>'+esc(({mechanics:'Механика',engine:'Двигатель',hydraulics:'Гидравлика',transmission:'КПП'})[id])+'</h3>'+each(rows,([join,ru,en])=>line(join+' · '+ru,en))+'</div>')));
+  add('croatian',heading('Работа в Хорватии','Фразы в мастерской')+'<p>В репликах от первого лица дан мужской вариант. Попробуйте закрыть правую колонку и произнести оба перевода.</p>'+
+    each(d.croatian,([ru,hr,en])=>'<div class="bi"><div>'+esc(ru)+'</div><div><b lang="hr">'+esc(hr)+'</b><br><span lang="en">'+esc(en)+'</span></div></div>'));
   chapter('dictionary','Англо-русский словарь',`${vocabulary.length} слов и выражений с примерами · ${groups(vocabulary).length} тематических групп`);
   dictionary(vocabulary,'dictionary',17,set=>colTitle('Слово и перевод','Пример употребления')+
     each(set,row=>`<div class="bi"><div><b lang="en">${esc(row.en)}</b><span>${esc(row.ru)}</span></div>
@@ -298,10 +319,15 @@ function compose(d) {
     <p>${esc(r.start)}</p>${link(r.url,r.url)}</div>`)));
 
 
-  chapter('practice','Практика под наблюдением','Критерии освоения и место для записи результатов');
+  chapter('practice','Практика под наблюдением','Дневник навыков и карточки для самопроверки');
   chunk(d.practicalSkills,4).forEach((items,i)=>add(i?'practice-'+i:'practice',heading('Дневник практики','Навыки механика')+
     '<p>Оцените с наставником наблюдаемые действия. Выберите ступень — наблюдал, выполнил с помощью или выполнил под наблюдением. Отдельно отметьте работу на стенде и на машине.</p>'+
     each(items,([name,...checks])=>'<div class="block"><h3>'+esc(name)+'</h3><ol>'+each(checks,v=>'<li>'+esc(v)+'</li>')+'</ol><p class="ref">Дата, машина, результат и следующая цель _______________________________________</p></div>')));
+  add('study-cards',heading('Повторение','Карточки для самопроверки')+
+    '<p>Сформулируйте один вопрос из ошибки, в ответ добавьте объяснение, единицы измерения и свой пример. Закройте ответ. Попытайтесь вспомнить его через десять минут, затем сверьте с записью.</p>'+
+    '<div class="call">'+key('Пример','Почему на манометре может быть высокое давление, когда шток уже остановился?')+key('Пояснение','На упоре поршень не перемещается. В режиме разгрузки через предохранительный клапан давление высокое, а подача насоса уходит в бак.')+'</div>'+
+    each([1,2,3],i=>'<div class="block"><h3>Вопрос '+i+' _____________________________________________________</h3><p>Мой ответ по памяти ____________________________________________________________</p><p>Где ошибся _____________________________________________________________________</p><p>Проверенный ответ и пример ___________________________________________________</p><p>Источник и дата повтора _________________________________________________________</p></div>')+
+    '<p>После верного ответа увеличивайте интервал. В тренажёре предусмотрены 1, 3, 7, 14, 30 и 60 дней. После ошибки возвращайтесь к вопросу раньше. Это пример расписания.</p><p class="ref">'+link('https://doi.org/10.1111/j.1467-9280.2006.01693.x','Roediger и Karpicke, 2006')+' · '+link('https://doi.org/10.1037/0033-2909.132.3.354','Cepeda и соавторы, 2006')+'</p>');
   contents.content=heading('Механик.лаб · Учебное издание','Содержание')+'<div class="contents">'+each(chapters,(item,i)=>anchor(item.id,'<span>'+pad(i+1)+'</span><div>'+esc(item.title)+'<div class="desc">'+esc(item.desc)+'</div></div><b>'+item.n+'</b>'))+'</div><div class="call note">Рабочие данные в задачах относятся к учебным моделям. На реальной машине сверяйте процедуру, оснащение и пределы с документацией её исполнения. Практические навыки подтверждаются под наблюдением.</div>';
   return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Практикум механика · Механик.лаб</title><style>'+styles+'</style></head><body><nav>'+anchor('contents','Содержание')+anchor('course','Уроки')+anchor('atlas','Атлас')+anchor('workshop','Диагностика')+anchor('dictionary','Словарь')+'<button onclick="window.print()">Печать</button></nav>'+
     each(pages,p=>'<section id="'+p.id+'" class="sheet '+p.kind+'"><header><span class="brand">механик<b>.лаб</b></span><span>'+esc(p.label)+'</span></header><div class="content">'+p.content+'</div><footer>'+anchor('contents','К содержанию ↑')+'<span>'+p.n+' / '+pages.length+'</span></footer></section>')+'</body></html>';
@@ -312,13 +338,14 @@ async function generate(){
  try{
  const data=await page.evaluate(()=>({
    lessons:lessons.map(l=>({...l,figure:figureFor(l),circuit:printCircuit(l.id),ref:lessonSource(l).id})),
-   atlasItems:atlasItems.map(p=>({...p,svg:partArt(p.id)})),mathTopics,diagnosticCases,handbook,vocabulary,englishPrint,resources,readings,practicalSkills,
+   atlasItems:atlasItems.map(p=>({...p,svg:partArt(p.id)})),mathTopics,diagnosticCases,handbook,vocabulary,englishPrint,resources,readings,practicalSkills,garagePrint,extraPhotos,benchPrint,a2Print,croatian,shiftReports:handover.reports,
    drawing:loaderDrawing(),experiments:labExperiments.map(([name,prompt,options,answer,reason,start,finish])=>{
      function model(args,end){const [flow,diameter,load,relief]=args,c=calculateHydraulics({flow,diameter,load,relief},end);return [...args,c.pressure,c.speed,c.bypass]}
      return {name,prompt,options,answer,reason,a:model(start,false),b:model(finish==='end'?start:finish,finish==='end')};
    })
  }));
  if(errors.length)throw Error(errors.join('; '));
+ for(const p of data.extraPhotos)p.src='data:image/jpeg;base64,'+fs.readFileSync(local(p.src)).toString('base64');
  for(const p of data.atlasItems)if(p.photo)p.photo.src='data:image/jpeg;base64,'+fs.readFileSync(local(p.photo.src)).toString('base64');
  await page.emulateMedia({media:'print'});
  const book=compose(data);

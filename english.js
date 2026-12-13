@@ -116,8 +116,25 @@
     ['Статус машины','Is the excavator ready?','Экскаватор готов?','No, we are waiting for parts.','Он ещё не готов, вы ждёте детали.','Are waiting — действие сейчас. После wait ставим for перед предметом ожидания.']
   ].map(([context, question, meaning, en, ru, note], i) => ({id:'q'+i, context, question, meaning, en, ru, note}));
 
+  // Keep differences in tense, polarity and the actual observation meaningful.
+  // Only allow replacements that are equivalent in this particular conversation.
+  const replies = {
+    q0:['I can start at seven.', 'Yes, I can.', 'Yes, seven is fine.'],
+    q1:['Could you repeat that, please?', 'Please repeat that.', 'Can you repeat that, please?', 'Could you say that again, please?', 'Please say that again.'],
+    q2:['Can you speak more slowly, please?', 'Could you speak more slowly, please?', 'Please speak slower.', 'Speak more slowly, please.'],
+    q3:['The red truck is mine.', 'Mine is the red one.', 'My truck is red.'],
+    q4:['The wrench is in the blue box.', 'In the blue box.'],
+    q5:['The motor stopped.', 'The engine has stopped.'],
+    q6:['I saw the leak this morning.', 'I noticed it this morning.', 'This morning.'],
+    q7:['When the truck turned, I heard a noise.', 'I heard a noise as the truck turned.'],
+    q8:['Yes, I did.', 'Yes, I checked the oil.', 'I checked the oil.'],
+    q9:['No, I need some help.', 'I need help.', 'I need some help.'],
+    q10:['I am not sure yet.', 'I do not know why yet.', 'I do not know yet why it stopped.'],
+    q11:['No, we are still waiting for parts.', 'It is not ready. We are waiting for parts.', 'No, we are waiting for the parts.']
+  };
+
   const reports = [
-    ['Грузовик · шум','Двигатель остановился.|The engine stopped.|The motor stopped.',
+    ['Грузовик · шум','Двигатель остановился.|The engine stopped.|The motor stopped.|The engine has stopped.',
       'Это случилось утром.|It happened in the morning.|This happened in the morning.',
       'Я услышал шум, когда грузовик повернул.|I heard a noise when the truck turned.|When the truck turned, I heard a noise.',
       'Я проверил уровень масла.|I checked the oil level.|I checked the level of the oil.'],
@@ -133,7 +150,7 @@
       'Я заметил это вчера.|I noticed it yesterday.|I saw it yesterday.',
       'Самосвал был на стоянке.|The dump truck was in the parking lot.|The dump truck was in the car park.',
       'Я проверил давление.|I checked the pressure.|I checked the tire pressure.'],
-    ['Фургон · запуск','Фургон не завёлся.|The van did not start.|The van would not start.',
+    ['Фургон · запуск','Фургон не завёлся.|The van did not start.|The van would not start.|The van failed to start.',
       'Это случилось в понедельник.|It happened on Monday.|This happened on Monday.',
       'Я повернул ключ, но ничего не произошло.|I turned the key but nothing happened.',
       'Я проверил аккумулятор.|I checked the battery.|I inspected the battery.'],
@@ -164,11 +181,27 @@
   const reportLabels = ['Что произошло?', 'Когда?', 'Как это произошло или что было вокруг?', 'Что вы проверили?'];
   const reportHints = ['Начните с предмета и действия в прошлом или с I saw / I heard.', 'Укажите время. At — точный час, on — день недели. Перед yesterday и this morning предлог не нужен.', 'Опишите только то, что заметили. Was / were передаёт состояние, when связывает события.', 'Начните с I checked и добавьте предмет проверки.'];
   const normalize = str => String(str).toLowerCase().trim().replace(/[’‘]/g,"'")
-    .replace(/\b(did|do|does|was|were|is|are)n't\b/g,'$1 not').replace(/\bi'm\b/g,'i am')
+    .replace(/\b(did|do|does|was|were|is|are|would|should|could|must)n't\b/g,'$1 not')
+    .replace(/\b(can't|cannot)\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/\bi'm\b/g,'i am')
     .replace(/\b(you|we|they)'re\b/g,'$1 are').replace(/\b(it|she|he|that|there)'s\b/g,'$1 is')
     .replace(/\btyres?\b/g,word=>word.replace('y','i')).replace(/\bwindscreen\b/g,'windshield')
+    .replace(/\b(litre|metre|centimetre|millimetre|kilometre)(s?)\b/g,(_,word,s)=>word.slice(0,-2)+'er'+s)
+    .replace(/\bspanner(s?)\b/g,'wrench$1').replace(/\blorry\b/g,'truck').replace(/\blorries\b/g,'trucks')
     .replace(/[.,?!“”"]+/g,' ').replace(/\s+/g,' ').trim();
   const same = (a,b) => normalize(a)===normalize(b);
+  const numbers='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+  'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').forEach((w,i)=>{numbers[(i+2)*10]=w;});
+  // Equivalences apply to sentences. A number card still tests the English spelling.
+  function sentence(text) {
+    return normalize(text)
+      .replace(/\b(at|it is) 0?([1-9]|1[0-2]):00\b/g,'$1 $2')
+      .replace(/\b(at|it is) 0([1-9])\b/g,'$1 $2')
+      .replace(/\b(\d+)\b/g,(v)=>numbers[v]||v)
+      .replace(/\b(at|it is) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) o'clock\b/g,'$1 $2')
+      .replace(/\b(a|one) hundred\b/g,'100').replace(/\b(a|one) thousand\b/g,'1000')
+      .replace(/\bkilometers (per|an) hour\b/g,'km/h').replace(/\bforty bars\b/g,'forty bar');
+  }
+  const equivalent=(a,b)=>sentence(a)===sentence(b);
   const day = 86400000;
   const gaps = [1,3,7,14];
   const speaker = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -187,8 +220,20 @@
       }))
     }));
     const exerciseSets = [...topics,...groups];
-    const data = Object.assign({cards:{},grammar:{},build:{},write:{},listen:{},read:{},reports:{},requests:{},correct:0,attempts:0,stars:{}},get('english',{}));
+    // Legacy requests/reports include guided practice. Do not infer independent passes from them.
+    const data = Object.assign({cards:{},grammar:{},build:{},write:{},listen:{},read:{},reports:{},requests:{},
+      requestChoice:{},requestWrite:{},reportSolo:{},assistedUntil:{},correct:0,attempts:0,stars:{}},get('english',{}));
     const save = ()=>set('english',data);
+    const helpDelay=10*60*1000;
+    const assisted=id=>data.assistedUntil[id]>Date.now();
+    function recordHelp(id) {
+      data.assistedUntil[id]=Date.now()+helpDelay;
+      save();
+    }
+    function helpMessage(id) {
+      const time=new Date(data.assistedUntil[id]).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      return 'Тренировка с помощью. Для самостоятельного зачёта начните новую попытку после '+time+'.';
+    }
     const count = obj=>Object.keys(obj).length;
     const mastered = ()=>Object.values(data.cards).filter(c=>c.level>=4).length;
     const due = w=>data.cards[w.en] && data.cards[w.en].due <= Date.now();
@@ -197,6 +242,7 @@
     let group='', stars=false, needle='', page=0, card=null, cardPhase='', outcome=null, selectedTopic=-1, grammarIndex=0, earlyIndex=0;
     let practice='build', topicFilter=-1, item=null, pool=[], chosen=[], hints=0, answered=null, typed='', slow=false;
     let requestWriting=false, currentReport=0, reportText=[], reportCheck=[], reportHint=[], reportShown=false;
+    let reportAssisted=false, exerciseAssisted=false;
     let utterance=null, timer=null, played=false, reading=false, speechFailure='';
     const synth = window.speechSynthesis;
     const supportsSpeech = Boolean(synth && window.SpeechSynthesisUtterance && synth.speak);
@@ -238,6 +284,9 @@
     const title=(heading,caption)=>'<div class="en-title"><h2>'+heading+'</h2><span>'+caption+'</span></div>';
     const note = msg=>'<p class="en-note">'+msg+'</p>';
     const english = value=>'<span lang="en">'+esc(value)+'</span>';
+    const memo=(question,answer)=>window.Memo?.open
+      ?btn('memo','В повторение','en-memo','data-question="'+esc(question)+'" data-answer="'+esc(answer)+'"')
+      :'';
     const field = (placeholder='Напишите по-английски')=>'<input class="en-input" type="text" lang="en" aria-label="'+placeholder+'" placeholder="'+placeholder+'" autocapitalize="none" autocomplete="off" spellcheck="false" data-en-entry value="'+esc(typed)+'">';
     const pick=(attr,pairs,chosen,label)=>'<select aria-label="'+label+'" data-pick="'+attr+'">'+pairs.map(([i,name])=>'<option value="'+esc(String(i))+'" '+(String(i)===String(chosen)?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select>';
     const wordSet=()=>vocabulary.filter(w=>(!group||w.group===group)&&(!stars||data.stars[w.en])&&
@@ -247,7 +296,7 @@
     function header(){
       const n=vocabulary.filter(due).length;
       return '<nav aria-label="Режим английского" class="tabs en-tabs">'+Object.entries(modes).map(([id,label])=>'<button data-en="mode" data-id="'+id+'" '+(mode===id?'class="active" aria-current="page"':'')+'>'+label+'</button>').join('')+'</nav>'+
-        '<div class="en-summary"><span>Закреплено <b>'+mastered()+' из '+vocabulary.length+'</b></span><span>К повторению <b>'+n+'</b></span><span>Верно <b>'+data.correct+' из '+data.attempts+'</b></span></div>'+
+        '<div class="en-summary"><span>Закреплено <b>'+mastered()+' из '+vocabulary.length+'</b></span><span>К повторению <b>'+n+'</b></span><span>Верно <b>'+data.correct+' из '+data.attempts+'</b></span><a class="en-bridge" href="#a2">Шаг к A2 · времена и союзы</a></div>'+
         '<div class="en-alert" role="status"></div>';
     }
     function log(ok,key,id) {
@@ -260,7 +309,7 @@
       if(mode==='cards') nextCard();
       if(['phrases','listen','requests'].includes(mode))nextExercise();
       if(mode==='reports'){
-        currentReport=Math.max(0,reports.findIndex(x=>!data.reports[x.id]));
+        currentReport=Math.max(0,reports.findIndex(x=>!data.reportSolo[x.id]));
         resetReport();
       }
       draw();
@@ -309,7 +358,7 @@
       return head+'<div class="en-flash"><span class="eyebrow">'+esc(w.group)+' · '+(study?'Новое слово':'Шаг '+Math.min(4,(rec?.level||0)+1)+' из 4')+'</span>'+
         '<h3>'+(study?english(w.en):esc(w.ru))+'</h3>'+
         (study?'<div>'+esc(w.ru)+'</div>'+sound(w.en,'Послушать')+example+btn('recall','Проверить себя','primary'):
-          outcome?feedback(outcome.ok,outcome.msg,w.en)+example+btn('next-card','Следующее слово','primary'):
+          outcome?feedback(outcome.ok,outcome.msg,w.en,w.ru)+example+btn('next-card','Следующее слово','primary'):
           '<p class="muted">Вспомните слово или выражение на английском.</p>'+field()+
           (hints?note('Подсказка — '+esc(clue(w.en))):'')+'<div class="en-row">'+btn('test-card','Проверить','primary')+btn('hint','Подсказка')+btn('show-card','Показать ответ')+'</div>')+
         '</div>'+end;
@@ -319,10 +368,10 @@
       if(!reveal && !validEntry())return;
       const ok=!reveal && same(card.en,typed);
       const old=data.cards[card.en], early=old&&!due(card);
-      const level=ok?Math.min(4,(old?.level||0)+1):0;
-      const wait=ok?day*gaps[level-1]:600000;
+      const level=!ok?0:hints?(old?.level||0):Math.min(4,(old?.level||0)+1);
+      const wait=ok&&!hints?day*gaps[level-1]:helpDelay;
       if(!early)data.cards[card.en]={level,due:Date.now()+wait};
-      outcome={ok,msg:(ok?'':reveal?'Посмотрите на образец. ':difference(typed,card.en)+' ')+(early?'Досрочная практика. Расписание сохранено.':ok?'Следующее повторение через '+gaps[level-1]+' дн.':'Повторим через 10 минут.')};
+      outcome={ok,msg:(ok?'':reveal?'Посмотрите на образец. ':difference(typed,card.en)+' ')+(early?'Досрочная практика. Расписание сохранено.':ok&&hints?'С подсказкой. Уровень сохранён. Повторите без помощи через 10 минут.':ok?'Следующее повторение через '+gaps[level-1]+' дн.':'Повторим через 10 минут.')};
       log(ok); draw();
     }
     function difference(guess,key) {
@@ -337,9 +386,9 @@
       $('.en-alert').textContent='Сначала введите ответ или откройте образец.';
       $('[data-en-entry]')?.focus();return false;
     }
-    function feedback(ok,msg,phrase){
+    function feedback(ok,msg,phrase,question){
       return '<div class="en-feedback '+(ok?'en-good':'en-review')+'" role="status"><strong>'+(ok?'Верно':'Разберём ответ')+'</strong>'+
-        (phrase?'<div class="en-row">'+english(phrase)+sound(phrase)+'</div>':'')+'<div>'+msg+'</div></div>';
+        (phrase?'<div class="en-row">'+english(phrase)+sound(phrase)+'</div>':'')+'<div>'+msg+'</div>'+(!ok&&question?memo(question,phrase):'')+'</div>';
     }
 
     function grammarView(){
@@ -357,7 +406,7 @@
         '<div class="en-row en-steps">'+t.tasks.map((x,i)=>btn('grammar-step',(data.grammar[x.id]?'✓ ':'')+(i+1),grammarIndex===i?'en-active':'','data-id="'+i+'" aria-label="Задание '+(i+1)+'"')).join('')+'</div>'+
         '<h3 class="en-prompt">'+english(q.gap)+'</h3><p>'+q.ru+'</p>'+
         (!answered?'<div class="en-row">'+mix([q.key,q.wrong1,q.wrong2]).map(s=>btn('gap',english(s),'en-choice','data-value="'+esc(s)+'"')).join('')+'</div>':
-          feedback(answered.ok,(answered.ok?'':'Ваш вариант — '+english(answered.value)+'. ')+q.note,q.en)+
+          feedback(answered.ok,(answered.ok?'':'Ваш вариант — '+english(answered.value)+'. ')+q.note,q.en,q.ru+' · '+q.gap)+
           '<div class="en-row">'+(!answered.ok?btn('retry-grammar','Ещё раз'):'')+
           btn('next-gap',grammarIndex<t.tasks.length-1?'Далее':t.index<topics.length-1?'Следующая тема':'К темам','primary')+
           btn('topic-phrases','Составить фразы')+'</div>')+'</section>';
@@ -367,7 +416,7 @@
     }
 
     function practiceKey(){
-      if(mode==='requests')return 'requests';
+      if(mode==='requests')return requestWriting?'requestWrite':'requestChoice';
       if(mode==='listen')return reading?'read':'listen';
       return practice;
     }
@@ -384,6 +433,7 @@
         item=sequence.find(x=>!status[x.id] && x!==item)||sequence[0];
       }
       typed=''; hints=0; answered=null; chosen=[];
+      exerciseAssisted=(practiceKey()==='requestWrite'||practiceKey()==='write')&&assisted(item.id);
       if(mode==='phrases'&&practice==='build') {
         const words=item.en.replace(/[.?!,]/g,'').split(' ');
         pool=mix(words);
@@ -415,7 +465,8 @@
       const selecting=speech||(dialog&&!requestWriting);
       const dropdown=pick('filter',[[-1,'Грамматика · все темы'],...exerciseSets.map((t,i)=>[i,(i<topics.length?(i+1)+'. ':'Слова · ')+t.title])],topicFilter,'Набор предложений');
       let before='';
-      if(!speech)before=btn('select-practice',dialog?'Выбрать ответ':'Собрать',selecting||assemble?'en-active':'')+btn('type-practice','Написать',!selecting&&!assemble?'en-active':'');
+      if(!speech)before=btn('select-practice',dialog?'Выбрать ответ · '+count(data.requestChoice)+'/'+list.length:'Собрать',selecting||assemble?'en-active':'')+
+        btn('type-practice',dialog?'Написать · '+count(data.requestWrite)+'/'+list.length:'Написать',!selecting&&!assemble?'en-active':'');
       if(!dialog)before+=dropdown;
       const heading=dialog?'Разговор с мастером':speech?(reading?'Чтение':'Понимание на слух'):assemble?'Составьте предложение':'Переведите на английский';
       const sub=dialog?item.context:exerciseSets[item.topic].title;
@@ -424,7 +475,7 @@
       let body;
       if(answered){
         const previous=answered.value&&!answered.ok?'<div>Ваш ответ — '+esc(answered.value)+'</div>':'';
-        body=feedback(answered.ok,previous+(speech?'<div>'+item.ru+'</div>':'')+answered.msg+' '+item.note,item.en)+
+        body=feedback(answered.ok,previous+(speech?'<div>'+item.ru+'</div>':'')+answered.msg+' '+item.note,item.en,dialog?item.question+' · '+item.ru:item.ru)+
           '<div class="en-row">'+btn('next','Далее','primary')+btn('retry','Повторить')+(!dialog&&item.topic<topics.length?btn('rule','К правилу'):'')+'</div>';
       }else if(selecting){
         body='<div class="en-options">'+pool.map((q,n)=>btn('option',speech?esc(q.ru):english(q.en),'en-option','data-id="'+n+'" '+(speech&&!reading&&!played?'disabled':''))).join('')+'</div>';
@@ -432,9 +483,11 @@
         body=(assemble?buildView():field())+
           (hints?note('Подсказка — '+esc(clue(item.en))+'<br>'+item.note):'')+
           '<div class="en-row en-submit">'+btn('check','Проверить','primary')+btn('hint','Подсказка')+btn('answer','Показать образец')+'</div>'+
-          '<p class="en-fine">Сверяйтесь с учебной фразой. Регистр и знаки препинания не влияют на ответ. Другие варианты перевода возможны.</p>';
+          (exerciseAssisted?note(helpMessage(item.id)):'')+
+          '<p class="en-fine">'+(assemble?'Восстановите фразу из предложенных слов.':'Время можно записать как seven, 7 или 07:00. Тренажёр принимает несколько вариантов ответа. Другие точные переводы тоже возможны.')+'</p>';
       }
       return '<div class="en-tools">'+before+'</div><section class="panel en-section">'+title(heading,list.filter(x=>data[key][x.id]).length+' из '+list.length+' выполнено')+
+        (dialog?'<p class="en-summary">Практика, включая прежние результаты · '+count(data.requests)+' из '+list.length+'. Выбор и письмо без подсказок учитываются отдельно.</p>':'')+
         '<span class="en-kicker">'+esc(sub)+'</span>'+prompt+body+'</section>';
     }
     function submitExercise(target,reveal=false){
@@ -451,11 +504,13 @@
         }
         if(!validEntry())return;
       }
-      const ok=!reveal&&(select?target===item:same(item.en,typed));
+      const ok=!reveal&&(select?target===item:[item.en,...(replies[item.id]||[])].some(text=>equivalent(text,typed)));
       const value=select?(mode==='listen'?target.ru:target.en):typed;
-      const msg=ok?'':reveal?'Сравните с образцом.':select?'':difference(value,item.en);
+      if(mode==='requests'&&ok)data.requests[item.id]=true;
+      if(!ok&&(key==='write'||key==='requestWrite'||key==='build'))recordHelp(item.id);
+      const msg=ok?(exerciseAssisted?helpMessage(item.id):''):reveal?'Сравните с образцом.':select?'':difference(value,item.en);
       answered={ok,msg,value};
-      log(ok,key,item.id);draw();
+      log(ok,exerciseAssisted?null:key,item.id);draw();
     }
     function playPrompt(){
       if(answered)return;
@@ -469,31 +524,43 @@
     }
     function resetReport(){
       reportText=['','','','']; reportCheck=[]; reportHint=[];reportShown=false;
+      reportAssisted=assisted(reports[currentReport].id);
+    }
+    function markReportHelp(){
+      reportAssisted=true;
+      recordHelp(reports[currentReport].id);
     }
     function reportView(){
       const report=reports[currentReport];
       const full=report.lines.map(row=>row[1]).join(' ');
       const passed=reportCheck.length===4&&reportCheck.every(Boolean);
-      return '<section class="panel en-section">'+title('Короткий отчёт мастеру',count(data.reports)+' из '+reports.length+' выполнено')+
-        '<div class="en-tools">'+pick('report',reports.map((r,i)=>[i,(data.reports[r.id]?'✓ ':'')+(i+1)+'. '+r.title]),currentReport,'Ситуация')+'</div>'+
-        '<p>Опишите случай четырьмя фразами на английском. Тренажёр сверяет их с учебными вариантами. Другие точные переводы тоже возможны.</p>'+
+      return '<section class="panel en-section">'+title('Короткий отчёт мастеру',count(data.reportSolo)+' из '+reports.length+' самостоятельно')+
+        '<div class="en-tools">'+pick('report',reports.map((r,i)=>[i,(data.reportSolo[r.id]?'✓ ':data.reports[r.id]?'◐ ':'')+(i+1)+'. '+r.title]),currentReport,'Ситуация')+'</div>'+
+        '<p class="en-summary">Практика, включая прежние результаты · '+count(data.reports)+' из '+reports.length+'. ◐ Тренировка · ✓ Самостоятельно</p>'+
+        '<p>Переведите четыре фразы. Для самостоятельного зачёта напишите отчёт без подсказок и образца. Проверка учитывает несколько вариантов перевода.</p>'+
+        (reportAssisted&&!passed?note(helpMessage(report.id)):'')+
         '<div class="en-report">'+report.lines.map(([ru,en],i)=>{
           const status=reportCheck[i];
           return '<div class="en-line"><label for="en-line-'+i+'"><strong>'+(i+1)+'. '+reportLabels[i]+'</strong><span>'+ru+'</span></label>'+
             '<div class="en-input-row"><input id="en-line-'+i+'" lang="en" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="По-английски" data-line="'+i+'" value="'+esc(reportText[i])+'" '+(passed?'readonly':'')+'>'+
             (!passed?btn('report-hint','Подсказка','','data-id="'+i+'"'):'')+'</div>'+
-            (status===true?'<span class="en-pass">✓ Совпадает</span>':status===false?'<div class="en-fix">'+(reportText[i]?difference(reportText[i],en):'Добавьте предложение.')+'</div>':'')+
+            (status===true?'<span class="en-pass">✓ Совпадает</span>':status===false?'<div class="en-fix">'+(reportText[i].trim()?difference(reportText[i],en):'Добавьте предложение.')+'</div>'+(reportText[i].trim()?memo(ru,en):''):'')+
             (reportHint[i]?note(reportHints[i]+'<br>'+clue(en)):'')+'</div>';
         }).join('')+'</div>'+
-        (passed?feedback(true,'Прочитайте отчёт вслух и перескажите его своими словами.',reportText.map(s=>s.trim().replace(/[.!?]+$/,'')+'.').join(' ')):
+        (passed?feedback(true,reportAssisted?helpMessage(report.id):'Самостоятельный зачёт. Прочитайте отчёт вслух и перескажите его своими словами.',reportText.map(s=>s.trim().replace(/[.!?]+$/,'')+'.').join(' ')):
           reportShown?'<div class="en-example"><strong>Образец</strong><p lang="en">'+full+'</p>'+sound(full,'Слушать')+'</div>':'')+
         '<div class="en-row en-submit">'+(passed?btn('next-report','Следующий случай','primary')+btn('redo-report','Написать заново'):
-          btn('check-report','Проверить отчёт','primary')+btn('show-report',reportShown?'Скрыть образец':'Показать образец'))+'</div></section>';
+          btn('check-report','Проверить отчёт','primary')+btn('show-report',reportShown?'Скрыть образец':'Показать образец')+
+          (reportAssisted?btn('redo-report','Начать заново'):''))+'</div></section>';
     }
     function checkReport(){
       const report=reports[currentReport];
-      reportCheck=report.lines.map((row,i)=>row.slice(1).some(x=>same(x,reportText[i])));
-      log(reportCheck.every(Boolean),'reports',report.id);
+      reportCheck=report.lines.map((row,i)=>row.slice(1).some(x=>equivalent(x,reportText[i])));
+      const passed=reportCheck.every(Boolean);
+      // Wrong non-empty answers trigger feedback that reveals the first mismatched word.
+      if(reportCheck.some((ok,i)=>!ok&&reportText[i].trim()))markReportHelp();
+      if(passed&&!reportAssisted)data.reportSolo[report.id]=true;
+      log(passed,'reports',report.id);
       draw();
       const missing=reportCheck.indexOf(false);
       if(missing>=0) $('#en-line-'+missing).focus();
@@ -507,7 +574,7 @@
       else if(el.hasAttribute('data-line')){
         reportText[+el.dataset.line]=el.value;
         reportCheck[+el.dataset.line]=null;
-        el.closest('.en-line').querySelector('.en-fix,.en-pass')?.remove();
+        el.closest('.en-line').querySelectorAll('.en-fix,.en-pass,.en-memo').forEach(node=>node.remove());
       }
     });
     lab.addEventListener('keydown',event=>{
@@ -537,6 +604,9 @@
       if(!el || el.disabled)return;
       const act=el.dataset.en, n=Number(el.dataset.id);
       switch(act){
+        case 'memo':
+          window.Memo?.open({question:el.dataset.question,answer:el.dataset.answer,context:'Английский',source:'#english/'+mode});
+          return;
         case 'mode':open(el.dataset.id);return;
         case 'sound':
           $('.en-alert').textContent='';
@@ -559,7 +629,13 @@
         }
         case 'recall':cardPhase='recall';silence();draw(true);return;
         case 'test-card':case 'show-card':checkCard(act==='show-card');return;
-        case 'hint':hints=1;draw(true);return;
+        case 'hint':
+          hints=1;
+          if(mode==='requests'||mode==='phrases'){
+            recordHelp(item.id);
+            exerciseAssisted=true;
+          }
+          draw(true);return;
         case 'topic':switchTopic(n);return;
         case 'all-topics':switchTopic(-1);return;
         case 'grammar-step':switchTopic(selectedTopic,n);return;
@@ -588,9 +664,9 @@
         case 'play':playPrompt();return;
         case 'slow':slow=!slow;playPrompt();return;
         case 'read':silence();reading=true;speechFailure='Вы выбрали чтение.';break;
-        case 'report-hint':reportHint[n]=!reportHint[n];break;
+        case 'report-hint':reportHint[n]=!reportHint[n];if(reportHint[n])markReportHelp();break;
         case 'check-report':checkReport();return;
-        case 'show-report':reportShown=!reportShown;break;
+        case 'show-report':reportShown=!reportShown;if(reportShown)markReportHelp();break;
         case 'next-report':currentReport=(currentReport+1)%reports.length;resetReport();break;
         case 'redo-report':resetReport();break;
         default:return;
