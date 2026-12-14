@@ -22,3 +22,16 @@
  .ws-lookup .search-items button{padding:11px 3px;gap:9px}
  .ws-lookup .search-box{font-size:16px;padding-inline:10px}
 }
+.ws-refine{margin:12px 0;padding:12px 14px;background:#f7f8fb;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.45}
+.ws-refine p{font-weight:600}
+.ws-options{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+.ws-options .btn{color:var(--accent);font-size:14px;min-height:38px;padding:8px 12px;text-align:left;max-width:100%}
+.ws-options .btn:hover:not(:disabled){background:var(--soft);border-color:var(--accent)}
+.ws-return{color:var(--accent);text-align:left;max-width:100%;padding:4px 0;font-weight:600}
+.ws-return:hover{text-decoration:underline}
+.ws-return:not(:first-child){margin-top:9px}
+@media(max-width:540px){
+ .ws-refine{padding:10px}
+ .ws-options{gap:6px}
+ .ws-options .btn{padding:8px 10px;min-height:42px}
+}

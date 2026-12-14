@@ -3,6 +3,13 @@
 const {esc,icon,route,modal,download}=Lab;
 const db=window.JournalDB;
 const labels={open:'В работе',check:'Проверить',done:'Решено'};
+const levelLabels={solo:'Самостоятельно',hint:'С подсказкой',lead:'С наставником'};
+const phaseLabels={before:'До ремонта',during:'В процессе',after:'После ремонта'};
+const workFields=[['hours','Моточасы','3 842 мото-ч'],['mileage','Пробег','120 000 км'],['minutes','Время работы','1 ч 20 мин'],['cost','Стоимость деталей','46 €'],['parts','Что установили и номера запчастей','Фильтр, номер по каталогу']];
+const displayWork=c=>c.work?[
+ ...workFields.filter(([k])=>c.work[k]).map(([k,title])=>[title,c.work[k]]),
+ ...(c.work.level?[['Участие в работе',levelLabels[c.work.level]]]:[])
+]:[];
 const groups=['Механика','Двигатель','КПП','Гидравлика','Другое'];
 const fields=[
  ['conditions','Когда проявляется','На холодную, под нагрузкой или после прогрева?'],
@@ -29,6 +36,7 @@ const toolbar='<div class="jr-toolbar"><a href="#journal/new" class="btn primary
 const problem=e=>e?.message||'Не удалось открыть данные в этом браузере.';
 const format=c=>['Бортовой журнал · '+dateTextFull(c.date),c.machine+' · '+labels[c.status],c.group,'Симптом — '+c.symptom,
  ...[...fields.slice(0,3),['action','Что сделали'],['result','Контроль'],...fields.slice(3)].filter(([k])=>c[k]).map(([k,label])=>label+' — '+c[k]),
+ ...displayWork(c).map(([label,v])=>label+' — '+v),
  'Снимков в журнале — '+c.photos.length+'. В текстовый файл фотографии не входят.'].filter(Boolean).join('\n\n');
 const dateTextFull=t=>t.split('-').reverse().join('.');
 let stop=()=>{},pendingSave=Promise.resolve();
@@ -103,7 +111,7 @@ function transfer(root,entries,draft){
   }catch(e){status.textContent=problem(e);busy(false)}
  };
 }
-function listing(root,entries,draft){
+function listing(root,entries,draft,key){
  const day=entries.filter(c=>c.date===today());
  root.innerHTML=`<div class="jr-tools">${toolbar}<a class="text-link" href="#guide">Найти по симптому →</a></div>
   ${draft?'<div class="jr-draft"><a href="#journal/draft"><strong>Продолжить черновик</strong> · '+esc(snippet([draft.machine,draft.symptom].filter(Boolean).join(' · ')||'Новый случай',85))+'</a><button class="text-link" id="jr-discard">Убрать</button></div>':''}
@@ -150,11 +158,13 @@ function listing(root,entries,draft){
  }
  root.querySelectorAll('[data-jfilter]').forEach(b=>b.onclick=()=>preset(b.dataset.jfilter));
  $('#jr-all').onclick=()=>preset('');
- update();
+ preset(key||'');
 }
 
 function edit(root,c,entries,restored){
  const existing=entries.find(x=>x.id===c.id);
+ const w=c.work||{}, phases=c.photos.map((_,i)=>w.phase?.[i]||'');
+ const opts=(labels,current)=>Object.entries(labels).map(([key,val])=>'<option value="'+key+'" '+(key===current?'selected':'')+'>'+val+'</option>').join('');
  const block=(key,label,placeholder,n=2)=>`<label class="jr-input"><span>${label}</span><textarea rows="${n}" maxlength="12000" name="${key}" placeholder="${placeholder}" ${key==='symptom'?'required':''}>${esc(c[key])}</textarea></label>`;
  const machines=[...new Set(entries.map(x=>x.machine))].slice(0,100);
  const options=[...new Set([...groups,c.group].filter(Boolean))];
@@ -181,6 +191,12 @@ function edit(root,c,entries,restored){
    <p class="muted">Спросите мастера, по какому признаку он исключил другую причину. Запишите ответ своими словами.</p>
    ${fields.map(f=>block(...f)).join('')}
   </details>
+  <details id="jr-work" ${displayWork(c).length?'open':''}>
+   <summary>Учёт работ и запчастей</summary>
+   <div class="jr-split half">${workFields.slice(0,-1).map(([key,label,example])=>`<label class="jr-input"><span>${label}</span><input name="${key}" type="text" maxlength="64" value="${esc(w[key])}" placeholder="${example}"></label>`).join('')}</div>
+   <label class="jr-input">Запчасти и номера по каталогу<textarea rows="2" name="parts" maxlength="2000" placeholder="Название, артикул, количество">${esc(w.parts)}</textarea></label>
+   <label class="jr-input">Как выполнили работу<select name="level"><option value="">Пока не указано</option>${opts(levelLabels,w.level)}</select></label>
+  </details>
   <div id="jr-errors" role="alert"></div>
   <div class="jr-save"><button type="submit" class="btn primary" id="jr-save">Сохранить случай</button>
    <button type="button" class="text-link" id="jr-related">Найти похожее</button><a class="text-link" href="#journal">К списку</a></div>
@@ -193,6 +209,10 @@ function edit(root,c,entries,restored){
   const row={...c,updated:Date.now(),photos:[...c.photos]};
   for(const k of ['date','machine','status','group','symptom','action','result',...fields.map(f=>f[0])])row[k]=control(k).value;
   if(!row.date)row.date=c.date;
+  if(c.review&&['checks','cause','result','symptom','status','date'].some(key=>row[key]!==c[key]))delete row.review;
+  const work=Object.fromEntries([...workFields.map(([k])=>k),'level'].map(k=>[k,control(k).value]));
+  if(Object.values(work).some(Boolean)||phases.some(Boolean))row.work={...work,phase:[...phases]};
+  else delete row.work;
   return row;
  };
  function flush(){
@@ -228,9 +248,10 @@ function edit(root,c,entries,restored){
  function photos(){
   const area=$('.jr-photo-list');
   area.querySelectorAll('img').forEach(img=>{URL.revokeObjectURL(img.src);files.delete(img.src)});
-  area.innerHTML=c.photos.map((p,i)=>`<figure><button type="button" class="jr-enlarge" aria-label="Открыть фото ${i+1}" data-show="${i}"><img alt="" src="${localURL(p)}"></button><button class="jr-minus" type="button" aria-label="Убрать фото ${i+1}" data-minus="${i}">${icon('close',15)}</button></figure>`).join('');
+  area.innerHTML=c.photos.map((p,i)=>`<figure><button type="button" class="jr-enlarge" aria-label="Открыть фото ${i+1}" data-show="${i}"><img alt="" src="${localURL(p)}"></button><button class="jr-minus" type="button" aria-label="Убрать фото ${i+1}" data-minus="${i}">${icon('close',15)}</button><select aria-label="Этап на снимке ${i+1}" data-phase="${i}"><option value="">Этап</option>${opts(phaseLabels,phases[i])}</select></figure>`).join('');
   area.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>imageViewer(c.photos[+b.dataset.show],+b.dataset.show));
-  area.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{c.photos.splice(+b.dataset.minus,1);photos();touch();flush()});
+  area.querySelectorAll('[data-phase]').forEach(s=>s.onchange=()=>{phases[+s.dataset.phase]=s.value;touch()});
+  area.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{phases.splice(+b.dataset.minus,1);c.photos.splice(+b.dataset.minus,1);photos();touch();flush()});
   $('#jr-photo-count').textContent=c.photos.length+' / 8 · JPEG, PNG, WebP';
   $('#jr-pictures').disabled=processing||c.photos.length>=8;
  }
@@ -245,7 +266,7 @@ function edit(root,c,entries,restored){
     for(const file of queue){
       if(c.photos.length>=8){errors.push('Остальные снимки не добавлены. Максимум 8 на случай.');break}
       try{
-       const photo=await db.photo(file);if(!open)return;c.photos.push(photo);touch();flush();
+       const photo=await db.photo(file);if(!open)return;c.photos.push(photo);phases.push('');touch();flush();
       }catch(err){errors.push(problem(err))}
     }
   }finally{
@@ -285,15 +306,18 @@ function details(root,c,entries,draft){
    <section class="panel jr-detail">
     <div class="jr-row-meta">${tag(c)} <small>${dateTextFull(c.date)}${c.group?' · '+esc(c.group):''}</small></div>
     <h2>${esc(c.machine)}</h2><p class="jr-symptom">${esc(c.symptom)}</p>
-    ${c.photos.length?'<div class="jr-photo-list">'+c.photos.map((p,i)=>'<button class="jr-enlarge" aria-label="Открыть снимок '+(i+1)+'" data-show="'+i+'"><img src="'+localURL(p)+'" alt="Снимок '+(i+1)+'"></button>').join('')+'</div>':''}
+    ${c.photos.length?'<div class="jr-photo-list">'+c.photos.map((p,i)=>'<button class="jr-enlarge" aria-label="Открыть снимок '+(i+1)+'" data-show="'+i+'"><img src="'+localURL(p)+'" alt="Снимок '+(i+1)+'"><small>'+(phaseLabels[c.work?.phase[i]]||'')+'</small></button>').join('')+'</div>':''}
     <dl>${steps.filter(([k])=>c[k]).map(([k,label])=>'<dt>'+label+'</dt><dd>'+esc(c[k])+'</dd>').join('')}</dl>
+    ${displayWork(c).length?'<dl>'+displayWork(c).map(([label,v])=>'<dt>'+label+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>':''}
+    <a class="text-link" href="#shift/unit-${c.id}">История этой машины →</a>
     <div class="jr-toolbar"><button class="text-link" id="jr-txt">Скачать текст</button><button class="text-link" id="jr-delete">Удалить запись</button></div>
    </section>
    <aside>
     <section class="panel jr-reflect"><span class="eyebrow">После смены</span><h3>${heading}</h3>
      <p>${haveEvidence?'Представьте, что завтра у другой машины похожая жалоба. Как проверить свою версию?':'Запишите, что подсказал мастер, что это доказало и какую версию вы исключили.'}</p>
      <div class="jr-toolbar">${haveEvidence?'<button class="btn primary" id="jr-practice">Вспомнить решение</button>':'<a class="btn primary" href="#journal/why-'+c.id+'">Дополнить разбор</a>'}
-      <button class="btn" id="jr-card">В карточки</button></div>
+      <button class="btn" id="jr-card">В карточки</button>
+      <button class="btn" id="jr-english">Объяснить на английском</button></div>
     </section>
     <section class="panel jr-more"><h3>Разбор симптома</h3>
      ${suggested.map(g=>'<a class="jr-mini" href="#guide/'+g.id+'">'+esc(g.title)+' →</a>').join('')}
@@ -316,12 +340,16 @@ function details(root,c,entries,draft){
    answer:key,example:'Моя запись от '+dateTextFull(c.date)+'. Для другой машины нужны её документы и собственная проверка.'});
  }
  $('#jr-card').onclick=remember;
+ $('#jr-english').onclick=()=>ShiftEnglish.open(c);
  if($('#jr-practice'))$('#jr-practice').onclick=()=>{
-   const pane=modal('Вспомните решение','<h3>'+esc(c.symptom)+'</h3><p>'+esc(c.conditions)+'</p><label class="jr-input">Что проверили и почему? Как подтвердили результат?<textarea rows="4" placeholder="Ответьте по памяти"></textarea></label><button class="btn primary" data-reveal>Сверить с записью</button><div data-ref></div>');
+   const photo=c.photos.findIndex((_,i)=>c.work?.phase?.[i]==='before');
+   const cue=photo>=0?'<img class="jr-cue" alt="До ремонта" src="'+localURL(c.photos[photo])+'">':'';
+   const pane=modal('Вспомните решение',cue+'<h3>'+esc(c.symptom)+'</h3><p>'+esc(c.conditions)+'</p><label class="jr-input">Что проверили и почему? Как подтвердили результат?<textarea rows="4" placeholder="Ответьте по памяти"></textarea></label><button class="btn primary" data-reveal>Сверить с записью</button><div data-ref></div>');
    pane.querySelector('[data-reveal]').onclick=e=>{
     e.target.hidden=true;
-    pane.querySelector('[data-ref]').innerHTML='<dl class="jr-reference">'+steps.slice(1).filter(([k])=>c[k]).map(([k,label])=>'<dt>'+label+'</dt><dd>'+esc(c[k])+'</dd>').join('')+'</dl><p>Сравните свою версию с записью. При сомнении проверьте вывод у мастера.</p><button class="btn light" data-remember>Повторять с интервалами</button>';
+    pane.querySelector('[data-ref]').innerHTML='<dl class="jr-reference">'+steps.slice(1).filter(([k])=>c[k]).map(([k,label])=>'<dt>'+label+'</dt><dd>'+esc(c[k])+'</dd>').join('')+'</dl><p>Сравните свою версию с записью. При сомнении проверьте вывод у мастера.</p><button class="btn light" data-remember>Сделать учебную карточку</button>';
     pane.querySelector('[data-remember]').onclick=remember;
+    if(c.status==='done')ShiftCoach.grade(pane.querySelector('[data-ref]'),c);
    };
  };
 }
@@ -331,26 +359,32 @@ async function render(root,detail=''){
   await pendingSave;
   const [entries,draft]=await Promise.all([db.list(),db.getDraft()]);
   if(!root.isConnected)return;
-  if(!detail)return listing(root,entries,draft);
+  if(['','today','done','todo'].includes(detail))return listing(root,entries,draft,detail);
   if(detail==='backup')return transfer(root,entries,draft);
-  const id=detail.replace(/^(edit|why)-/,'');
+  const id=detail.replace(/^(edit|why|recall)-/,'');
   const selected=entries.find(x=>x.id===id);
-  const isNew=detail==='new'||detail.startsWith('from-');
-  const writing=isNew||detail==='draft'||(selected&&detail!==id);
+  const unit=detail.startsWith('unit-')&&entries.find(x=>x.id===detail.slice(5));
+  const isNew=detail==='new'||detail.startsWith('from-')||unit;
+  const writing=isNew||detail==='draft'||(selected&&/^(edit|why)-/.test(detail));
   if(writing){
    if(draft&&detail!=='draft'&&draft.id!==selected?.id){
     root.innerHTML=back+'<div class="panel jr-transfer"><h2>Остался черновик</h2><p>'+esc(draft.machine)+' · '+esc(snippet(draft.symptom,150))+'</p><p>Сначала сохраните черновик или уберите его.</p><div class="flow-btns"><a class="btn primary" href="#journal/draft">Продолжить черновик</a><button class="btn" id="jr-replace">Убрать и начать другую запись</button></div></div>';
     root.querySelector('#jr-replace').onclick=()=>confirmation('Убрать черновик?','Несохранённые изменения будут удалены.','Убрать',async()=>{await db.clearDraft(draft.id,draft.updated);route('journal',detail)});
     return;
    }
-   edit(root,draft||selected||fresh(fieldGuide.find(x=>'from-'+x.id===detail)),entries,!!draft);
+   const entry=draft||selected||fresh(fieldGuide.find(x=>'from-'+x.id===detail));
+   if(unit&&!draft)entry.machine=unit.machine;
+   edit(root,entry,entries,!!draft);
    if(detail.startsWith('why-')){
     const more=root.querySelector('#jr-why');more.open=true;
     more.scrollIntoView({block:'start'});
    }
    return;
   }
-  if(selected)details(root,selected,entries,draft);
+  if(selected){
+   details(root,selected,entries,draft);
+   if(detail.startsWith('recall-'))root.querySelector('#jr-practice')?.click();
+  }
   else root.innerHTML=back+'<section class="panel jr-transfer"><h2>Случай не найден</h2><p>Проверьте, на этом ли устройстве велась запись, или <a href="#journal/backup">импортируйте свою копию журнала</a>.</p></section>';
  }catch(e){
   root.innerHTML='<section class="panel jr-warning" role="alert"><h3>Не удалось открыть журнал</h3><p>'+esc(problem(e))+'</p><p>Разрешите браузеру хранить данные на устройстве и выйдите из приватного режима. Учебник и поиск по симптомам можно использовать отдельно.</p><div class="jr-toolbar"><button class="btn" data-go="journal">Повторить</button><a href="#guide">К подсказкам</a></div></section>';

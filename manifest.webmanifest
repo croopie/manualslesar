@@ -1,0 +1,16 @@
+{
+  "name": "Механик.лаб · Моя смена",
+  "short_name": "Механик.лаб",
+  "lang": "ru",
+  "id": "./mechanic-lab.html",
+  "start_url": "./mechanic-lab.html#shift",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#5c47d4",
+  "background_color": "#f6f6fb",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

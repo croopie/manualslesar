@@ -82,12 +82,15 @@ li p b{color:var(--accent)}
 .log .field i{border-bottom:1px solid #a7afc1}
 `;
 function loadData(){
- const f=local('field-guide.js'), scope={window:{}};
- vm.runInNewContext(fs.readFileSync(f,'utf8'),scope,{filename:f,timeout:3000});
+ const scope={window:{}};
+ for(const name of ['field-guide','guide-hydraulics','guide-engine','guide-gears','guide-mechanics']){
+   const f=local(name+'.js');
+   vm.runInNewContext(fs.readFileSync(f,'utf8'),scope,{filename:f,timeout:3000});
+ }
  return scope.window.fieldGuide;
 }
 function groupsOf(rows){
- if(!Array.isArray(rows)||rows.length!==36)throw Error('Ожидалось 36 карточек симптомов');
+ if(!Array.isArray(rows)||rows.length!==152)throw Error('Ожидалось 152 карточек симптомов');
  const groups=new Map(), ids=new Set();
  const valid=s=>typeof s==='string'&&s.trim();
  for(const r of rows){
@@ -99,12 +102,14 @@ function groupsOf(rows){
   if(!groups.has(r.group))groups.set(r.group,[]);
   groups.get(r.group).push(r);
  }
- if(groups.size!==4||[...groups.values()].some(list=>list.length!==9))
-   throw Error('Нужны четыре системы по девять симптомов');
+ if(groups.size!==4||[...groups.values()].some(list=>list.length!==38))
+   throw Error('Нужны четыре системы по 38 симптомов');
  return [...groups.entries()];
 }
 function compose(rows){
- const groups=groupsOf(rows), count=rows.length+3;
+ const groups=groupsOf(rows);
+ const menus=groups.flatMap(([name,list])=>[0,19].map(i=>[name,list.slice(i,i+19)]));
+ const count=rows.length+menus.length+1;
  const color=name=>{const [,accent,tint]=theme(name);return 'style="--accent:'+accent+';--tint:'+tint+'"';};
  const journal='<a href="#journal">'+icon('book')+'Бортовой журнал</a>';
  const back=n=>'<a href="#toc-'+n+'">'+icon('index')+'К указателю</a>';
@@ -115,12 +120,12 @@ function compose(rows){
      '<footer><div class="nav">'+nav+'</div><b>'+pad(page)+' / '+count+'</b></footer></section>';
  }
  const cards=[];
- const entries=groups.map(([name,items],g)=>{
+ const entries=menus.map(([name,items],g)=>{
     const links=items.map(r=>{
-      const page=cards.length+3, id='symptom-'+page, toc=g<2?1:2;
+      const page=cards.length+menus.length+1, id='symptom-'+page, toc=g+1;
       const branches=r.branches.map((b,i)=>`<li><span class="n">${i+1}</span><div><strong>${esc(b.fact)}</strong>
         <p>${esc(b.why)}</p><p><b>Дальше</b> · ${esc(b.next)}</p></div></li>`).join('');
-      const body=`<div class="tag">${icon(theme(name)[0])}${esc(name)}<i>Памятка · ${pad(page-2)}</i></div>
+      const body=`<div class="tag">${icon(theme(name)[0])}${esc(name)}<i>Памятка · ${pad(page-menus.length)}</i></div>
         <h1>${esc(r.title)}</h1>
         <div class="notice">${icon('warning')}<b>Безопасность</b> · ${esc(r.stop)}</div>
         <p class="ask"><b>Уточните</b> · ${esc(r.ask)}</p>
@@ -130,16 +135,16 @@ function compose(rows){
       cards.push(sheet(id,'card',page,body,back(toc),color(name)));
       return '<a class="row" href="#'+id+'"><span>'+esc(r.title)+'</span><b>'+pad(page)+'</b></a>';
     }).join('');
-    return '<section '+color(name)+'><h2>'+icon(theme(name)[0])+esc(name)+'</h2>'+links+'</section>';
+    return '<section '+color(name)+'><h2>'+icon(theme(name)[0])+esc(name)+' · '+(g%2+1)+' из 2</h2>'+links+'</section>';
  });
- const index=[1,2].map((n)=>{
-   const other=n===1?2:1;
-   const description=n===1?'Выберите симптом и сравните наблюдения с описаниями. Для работ нужны инструкция конкретной машины, допуск и наставник.':
-     'Сначала уточните условия. Выберите подходящий признак. Если данных мало, запишите, что осталось проверить с наставником.';
-   const body='<h1>Поиск по симптомам</h1><p class="intro">'+description+'</p>'+
-     entries.slice(2*n-2,2*n).join('')+
-     '<p class="other"><a href="#toc-'+other+'">'+(n===2?'← ':'')+groups.slice(2*other-2,2*other).map(x=>esc(x[0])).join(' · ')+(n===1?' →':'')+'</a></p>';
-   return sheet('toc-'+n,'toc',n,body,'<a href="#toc-'+other+'">'+(n===1?'Указатель · 2 →':'← Указатель · 1')+'</a>');
+
+ const index=entries.map((entry,i)=>{
+   const n=i+1,links=groups.map(([name],k)=>'<a href="#toc-'+(2*k+1)+'">'+name+'</a>').join(' · ');
+   const description='Уточните, когда проявился признак. Сверьте вывод с документацией машины. Опасные работы выполняет подготовленный специалист.';
+   const body='<h1>Поиск по симптомам</h1><p class="intro">'+description+'</p>'+entry+'<p class="other">'+links+'</p>';
+   const nav=(n>1?'<a href="#toc-'+(n-1)+'">← Назад</a>':'')+'<b>Указатель · '+n+' / '+entries.length+'</b>'+
+     (n<entries.length?'<a href="#toc-'+(n+1)+'">Далее →</a>':'');
+   return sheet('toc-'+n,'toc',n,body,nav);
  });
  const form=[
    ['Что проверили','Симптом, условия, показание и норма.'],
@@ -149,7 +154,7 @@ function compose(rows){
    ['Что понял','Какой вопрос задам себе завтра по памяти?']
  ].map(([title,clue])=>'<div class="field"><div><h2>'+title+'</h2><span>'+clue+'</span></div><i></i><i></i></div>').join('');
  const log=sheet('journal','log',count,'<div><h1>Бортовой журнал</h1><p>Одна заявка на лист. Заполняйте вместе с наставником. Неподтверждённую версию отметьте как предположение.</p></div><div class="ident"><div>Дата</div><div>Машина и номер заявки</div></div>'+form,
-   '<a href="#toc-1">Указатель · 1</a><a href="#toc-2">Указатель · 2</a>');
+   groups.map(([name],i)=>'<a href="#toc-'+(2*i+1)+'">'+name+'</a>').join(''));
  return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Поиск по симптомам · Механик.лаб</title><style>'+css+'</style></head><body>'+index.join('')+cards.join('')+log+'</body></html>';
 }
 async function generate(rows=loadData(),target=local('field-guide.pdf')){
@@ -177,7 +182,7 @@ async function generate(rows=loadData(),target=local('field-guide.pdf')){
      return {pages:sheets.length,links:document.links.length,small,bad,broken,minPx:Math.min(...fonts)};
    });
    console.log('Карманная памятка A5',report);
-   if(report.bad.length||report.broken.length||report.pages!==rows.length+3)throw Error('Проверьте вёрстку и навигацию памятки');
+   if(report.bad.length||report.broken.length||report.pages!==rows.length+9||report.small.length)throw Error('Проверьте вёрстку и навигацию памятки');
    const pdf=await page.pdf({format:'A5',preferCSSPageSize:true,printBackground:true,outline:true,tagged:true,timeout:90000});
    fs.writeFileSync(target,pdf);
  }finally{await browser.close()}

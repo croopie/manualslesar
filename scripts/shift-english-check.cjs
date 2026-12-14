@@ -1,0 +1,105 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {open}=require('./browser.cjs');
+
+async function main(){
+ const {page:p,browser,errors}=await open(process.argv.includes('--packed')?'mechanic-lab.html':'index.html',{viewport:{width:360,height:800}});
+ const click=selector=>p.locator(selector).first().click();
+ const btn=action=>click('[data-se="'+action+'"]');
+ const fit=async()=>assert.ok(await p.evaluate(()=>{
+   const d=document.querySelector('#overlay');
+   return d.scrollWidth<=d.clientWidth+1;
+ }),'Тренажёр вышел за ширину экрана');
+ const backup=()=>p.evaluate(()=>JSON.stringify(backupTools.backup().data));
+ const checkPrivacy=async()=>{
+   const state=await backup();
+   for(const marker of ['EX-718','MyPrivateReport','PrivateChecks','PrivateCause'])assert.ok(!state.includes(marker),marker);
+ };
+ try{
+   p.setDefaultTimeout(6500);
+   if(process.argv.includes('--isolated')){
+     await p.addStyleTag({path:path.join(__dirname,'../shift-english.css')});
+     await p.addScriptTag({path:path.join(__dirname,'../shift-english.js')});
+   }
+   await p.evaluate(()=>Lab.route('journal','new'));
+   await p.fill('#jr-editor [name=machine]','<b>EX-718</b>');
+   await p.fill('#jr-editor [name=symptom]','Стрела медленно поднимается');
+   await click("#jr-why summary");
+   await p.fill('#jr-editor [name=checks]','PrivateChecks');
+   await p.fill('#jr-editor [name=cause]','PrivateCause');
+   await p.selectOption('#jr-editor [name=status]','check');
+   await click('#jr-save');
+   await p.locator('#jr-english').waitFor();
+   const original=await p.evaluate(()=>JournalDB.list());
+   await click('#jr-english');
+   await fit();
+   assert.match(await p.innerText('.se-log'),/<b>EX-718<\/b>/);
+   assert.equal(await p.locator('.se-log b').count(),0);
+   assert.ok(await p.locator('[data-se=pick][data-id=boom-slow]').count());
+   await p.fill('#se-search','дёргается при трогании');
+   assert.ok(await p.locator('[data-se=pick][data-id=clutch-jerk]').count());
+   await p.fill('#se-search','');
+   await click('[data-se=pick][data-id=boom-slow]');
+   await fit();
+   await btn('check');
+   assert.match(await p.innerText('#se-result'),/Осталось/);
+   await btn('word');
+   await btn('return');
+   assert.equal(await p.locator('[data-se=return]').count(),0);
+   await btn('show');
+   const phrase=await p.evaluate(()=>fieldGuide.find(g=>g.id==='boom-slow').en);
+   assert.equal(await p.innerText('#se-result [lang=en]'),phrase);
+   const words=phrase.replace(/[.!?]+$/,'').split(/\s+/);
+   for(let i=0;i<words.length;i++)await click('[data-se=word][data-i="'+i+'"]');
+   await btn('check');
+   assert.ok(await p.locator('#se-result .good').isVisible());
+   await btn('grammar');
+   await fit();
+   const tasks=p.locator('.se-task');
+   assert.equal(await tasks.count(),3);
+   await tasks.nth(0).getByRole('button',{name:'record',exact:true}).click();
+   await tasks.nth(0).locator('.se-bad').waitFor();
+   await tasks.nth(0).getByRole('button',{name:'recorded',exact:true}).click();
+   await tasks.nth(1).getByRole('button',{name:'is',exact:true}).click();
+   const ru=await tasks.nth(2).locator('p').first().innerText();
+   const link=ru.includes('когда')?'when':ru.includes('потому')?'because':ru.includes('поэтому')?'so':'but';
+   await tasks.nth(2).getByRole('button',{name:link,exact:true}).click();
+   assert.equal(await p.locator('.se-good').count(),3);
+   await btn('report');
+   assert.ok(await p.locator('#se-model').isHidden());
+   await p.fill('#se-draft','MyPrivateReport </textarea><b>hidden</b>');
+   await btn('grammar');
+   await btn('report');
+   assert.match(await p.inputValue('#se-draft'),/MyPrivateReport/);
+   assert.equal(await p.locator('.se-shift b').getByText('hidden').count(),0);
+   await btn('model');
+   await fit();
+   assert.match(await p.innerText('#se-model'),/still need to check the result/);
+   assert.match(await p.innerText('#se-model'),/I listed the checks/);
+   await checkPrivacy();
+   assert.deepEqual(await p.evaluate(()=>JournalDB.list()),original);
+   assert.equal(await p.evaluate(()=>Memo.active().length),0);
+   await btn('memo');
+   assert.equal(await p.inputValue('.memo-form [name=answer]'),phrase);
+   assert.equal(await p.inputValue('.memo-form [name=example]'),'');
+   await click('.memo-form .primary');
+   const card=await p.evaluate(()=>Memo.active()[0]);
+   assert.equal(card.source,'#guide/boom-slow');
+   await checkPrivacy();
+   await p.setViewportSize({width:1280,height:920});
+   await p.evaluate(()=>{ShiftEnglish.open({machine:'Test',date:'2026-12-13',status:'done',symptom:'zzzzzzzzzzzzzzzzzz'});});
+   assert.equal(await p.locator('[data-se=pick]').count(),0);
+   await btn('own');
+   await click('[data-se=step][data-step="3"]');
+   assert.equal(await p.inputValue('#se-draft'),'');
+   await btn('model');
+   await fit();
+   assert.match(await p.innerText('#se-model'),/The case is closed/);
+   assert.match(await p.innerText('#se-model'),/13 December 2026/);
+   await checkPrivacy();
+   assert.deepEqual(errors,[]);
+   console.log('Проверены передача смены на английском, выбор темы и собственная жалоба, образец, времена, союзы и приватность записей.');
+ } finally {await browser.close()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1});

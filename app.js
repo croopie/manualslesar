@@ -3,6 +3,7 @@
 const {esc,icon,modal,route,get}=Lab;
 const pages={
  dashboard:['Моя мастерская','home','С чего начнём сегодня?','Учимся понимать грузовики и строительную технику шаг за шагом.'],
+ shift:['Моя смена','clock','Моя смена','Быстрый доступ к подсказкам, записям и технике.'],
  journal:['Бортовой журнал','journal','Бортовой журнал','Запишите неисправность, приложите фото и вернитесь к разбору после смены.'],
  guide:['По симптомам','guide','Поиск по симптомам','Короткие подсказки для мастерской. Нормы и порядок работ уточняйте в документации вашей машины.'],
  coach:['Мой план','flag','Мой план','Что повторить, какие ошибки разобрать и как проверить себя.'],
@@ -20,11 +21,29 @@ const pages={
 };
 const $=s=>document.querySelector(s);
 const links=Object.entries(pages).map(([key,[name,ic]])=>(['memo','coach'].includes(key)?'<div class="rail-rule"></div>':'')+'<a class="nav-link" data-key="'+key+'" href="#'+key+'">'+icon(ic,19)+name+'</a>').join('');
-$('#aside').innerHTML='<button class="logo" data-go="dashboard"><span class="logo-mark">'+icon('wrench',24)+'</span><span>механик<b>.</b>лаб</span></button><div class="nav-label">Мастерская</div><nav>'+links+'</nav><div class="side-foot"><div class="side-note"><strong>'+icon('download',16)+' Копия на ПК</strong><p>Сохраняйте результаты, чтобы перенести их в новую версию.</p><a href="#progress/backup">Управлять копиями ↗</a></div><div class="version">Учебная мастерская · 3.2</div></div>';
+$('#aside').innerHTML='<button class="logo" data-go="dashboard"><span class="logo-mark">'+icon('wrench',24)+'</span><span>механик<b>.</b>лаб</span></button><div class="nav-label">Мастерская</div><nav>'+links+'</nav><div class="side-foot"><div class="side-note"><strong>'+icon('download',16)+' Копия на ПК</strong><p>Сохраняйте результаты, чтобы перенести их в новую версию.</p><a href="#progress/backup">Управлять копиями ↗</a></div><div class="version">Учебная мастерская · 3.3</div></div>';
 const menu=show=>{$('#aside').classList.toggle('open',show);$('#shade').hidden=!show;$('#burger')?.setAttribute('aria-expanded',String(show))};
 $('#shade').onclick=()=>menu(false);
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-go]');if(btn)route(btn.dataset.go,btn.dataset.detail||'');if(e.target.closest('#aside a,.logo'))menu(false)});
-let active='';
+let active='',night=false;
+try{night=localStorage.getItem('mechanic-field-theme')==='dark'}catch{}
+function fieldTheme(page){
+ const field=['shift','guide','journal'].includes(page);
+ document.documentElement.classList.toggle('sh-night',field&&night);
+ if(!field)return;
+ const h=$('#heading h1');
+ const button=document.createElement('button');
+ button.className='btn sh-theme';
+ button.textContent=night?'Светлая тема':'Тёмная тема';
+ button.onclick=()=>{
+  night=!night;
+  try{localStorage.setItem('mechanic-field-theme',night?'dark':'light')}catch{}
+  button.textContent=night?'Светлая тема':'Тёмная тема';
+  document.documentElement.classList.toggle('sh-night',night);
+ };
+ if(page==='shift')$('#heading p')?.remove();
+ if(h){h.classList.add('sh-title');h.insertAdjacentElement('afterend',button)}
+}
 function search(){openWorkshopSearch()}
 function dashboard(root){
  const reviews=Memo.due().length,task=Coach.next();
@@ -32,7 +51,7 @@ function dashboard(root){
  const card=(ic,color,h,p,t,go,detail,stat)=>`<button class="panel dash-card" data-go="${go}" data-detail="${detail}"><div><span class="tile ${color}">${icon(ic,23)}</span><span>${stat}</span></div><h3>${h}</h3><p>${p}</p><span class="text-link">${t} ${icon('next',16)}</span></button>`;
  root.innerHTML=`<div class="shift-strip">
  <button id="shift-search">${icon('search',19)} Симптом, деталь или свой случай</button>
- <a href="#guide">${icon('guide',17)} По симптомам</a>
+ <a href="#shift">${icon('clock',17)} Моя смена</a>
  <a href="#journal/new">＋ Записать случай</a>
  </div><section class="home-hero"><div class="hero-copy"><div class="eyebrow">${icon('flag',16)} ${due.length?'Пора повторить':'Урок '+String(lessons.indexOf(next)+1).padStart(2,'0')+' из '+lessons.length} · ${esc(next.group)}</div><h2>${done.length||due.length?esc(next.title):'Первый день<br>в мастерской'}</h2><p>${due.length?'Попробуйте ответить на два вопроса по памяти. Объяснения откроются после проверки.':done.length?esc(next.simple):'Научитесь узнавать детали, читать показания приборов и находить причину неисправности. Начнём с безопасного осмотра машины.'}</p><div class="flow-btns"><button class="btn primary" data-go="course" data-detail="${due.length?'review-':''}${next.id}">${due.length?'Повторить урок':done.length?'Продолжить':'Начать обучение'} ${icon('next',18)}</button><a class="text-link" href="#course">Весь маршрут</a></div></div><figure class="hero-pic">${loaderDrawing()}<figcaption><strong>Wheel loader</strong> &nbsp;·&nbsp; Фронтальный погрузчик</figcaption></figure></section>
  <div class="shift-next"><a href="${esc(task.href)}"><span class="eyebrow">Следующий шаг</span><b>${esc(task.title)}</b><small>${esc(task.reason)}</small></a><a href="#coach" class="text-link">Мой план →</a></div>
@@ -73,8 +92,8 @@ window.renderRoute=()=>{
  $('#burger').onclick=()=>menu(true);$('.search-open').onclick=search;status();menu(false);
  $('#heading').innerHTML='<h1>'+title+'</h1><p>'+desc+'</p>';
  const root=document.createElement('div');root.id='root';$('#root').replaceWith(root);
- const renders={dashboard,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
- window.scrollTo(0,0);renders[page](root,detail||undefined);
+ const renders={dashboard,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
+ window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);
 };
 window.addEventListener('hashchange',window.renderRoute);
 setInterval(()=>{status();if(active==='dashboard'){const a=document.querySelector('.study-strip a[href="#memo/review"]'),n=Memo.due().length;if(a&&n){a.innerHTML=icon('bookmark',17)+' Повторить · '+n;a.classList.add('due')}}},30000);

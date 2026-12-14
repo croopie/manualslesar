@@ -11,7 +11,7 @@ const groups={
  terms:['Справочник',r=>r[2]==='library'||r[2]==='atlas'],
  words:['Английский',r=>r[2]==='english'||r[2]==='a2']
 };
-const suggestions=['Не заводится','Стрела не поднимается','Течёт масло','Буксует коробка','РВД','No power'];
+const suggestions=['Не заводится','Не тянет на горячую','Стрела не поднимается','Течёт масло','Буксует коробка','РВД','No power'];
 let materials;
 function lessonsIndex(){
  return materials??=[
@@ -34,6 +34,7 @@ window.openWorkshopSearch=function(query=''){
     <div role="group" aria-label="Где искать" class="ws-filters">${Object.entries(groups).map(([key,[label]])=>
       '<button class="btn" data-scope="'+key+'">'+label+' <span></span></button>').join('')}</div>
     <div class="ws-examples">${suggestions.map(s=>'<button data-preset>'+esc(s)+'</button>').join('')}</div>
+    <div class="ws-refine" hidden></div>
     <div class="ws-status" role="status"></div>
     <div class="search-items"></div>
     <button class="btn ws-more" hidden>Ещё результаты</button>
@@ -42,7 +43,28 @@ window.openWorkshopSearch=function(query=''){
  const status=select('.ws-status'),more=select('.ws-more'), filters=[...body.querySelectorAll('[data-scope]')];
  const guides=(window.fieldGuide||[]).map(findTerms.guideRow);
  const catalog=lessonsIndex();
+ const advice=select('.ws-refine');
  let mode='all', journal=[],journalMessage='', hits=[], visible=[],limit=18;
+ let previous='',lastPrompt='',choices=[];
+ function refine(){
+   const key=JSON.stringify([mode,input.value,previous]);
+   if(key===lastPrompt)return;
+   lastPrompt=key;
+   const hint=mode==='all'||mode==='symptoms'?findTerms.clarify(input.value):null;
+   choices=hint?.choices||[];
+   advice.hidden=!hint&&!previous;
+   advice.innerHTML=(hint?'<p>'+esc(hint.prompt)+'</p>':'')+
+     (choices.length?'<div class="ws-options" role="group" aria-label="Уточнить запрос">'+choices.map(([label],i)=>
+       '<button class="btn" data-refine="'+i+'">'+esc(label)+'</button>').join('')+'</div>':'')+
+     (previous?'<button class="ws-return" data-original>'+icon('back',15)+' Вернуться к «'+esc(previous)+'»</button>':'');
+ }
+ advice.onclick=e=>{
+   const b=e.target.closest('button');
+   if(!b)return;
+   if(b.hasAttribute('data-original')){input.value=previous;previous=''}
+   else {previous=previous||input.value;input.value=choices[+b.dataset.refine][1]}
+   filter();input.focus();
+ };
  function show(){
    visible=hits.filter(groups[mode][1]);
    for(const b of filters){
@@ -51,12 +73,14 @@ window.openWorkshopSearch=function(query=''){
      b.querySelector('span').textContent=hits.filter(groups[key][1]).length;
    }
    select('.ws-examples').hidden=Boolean(input.value.trim())||mode!=='all';
+   refine();
    const n=visible.length,rows=visible.slice(0,limit);
    const info=mode==='journal'?journalMessage:rows.some(r=>['workshop','guide','journal'].includes(r[2]))?
      'Совпадение по описанию не подтверждает причину. Сверьте условия и требования безопасности.':'';
    status.textContent=info||(!n?'Совпадений нет. Попробуйте короткое название или другой раздел.':'');
    list.innerHTML=rows.map(([name,desc,kind,,ic,,,,entry],i)=>{
-     const details=kind==='journal'?[entry.date,desc,entry.conditions].filter(Boolean).join(' · '):desc;
+     const details=kind==='journal'?[entry.date,desc,entry.conditions].filter(Boolean).join(' · '):
+       kind==='guide'?[entry.group,desc].filter(Boolean).join(' · '):desc;
      return '<button data-hit="'+i+'" data-section="'+kind+'">'+icon(ic,18)+'<span><strong>'+esc(name||desc||'Запись')+'</strong><small>'+esc(sections[kind])+
        (details?' · '+esc(details):'')+'</small></span>'+icon('next',16)+'</button>';
    }).join('');
@@ -84,7 +108,7 @@ window.openWorkshopSearch=function(query=''){
  filters.forEach(b=>b.onclick=()=>{mode=b.dataset.scope;limit=18;show()});
  body.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{input.value=b.textContent;filter();input.focus()});
  more.onclick=()=>{const n=limit;limit+=24;show();list.children[n]?.focus()};
- input.oninput=filter;
+ input.oninput=()=>{previous='';filter()};
  input.onkeydown=e=>{
    if(e.isComposing)return;
    if(e.key==='ArrowDown'){e.preventDefault();list.firstElementChild?.focus()}
@@ -93,7 +117,7 @@ window.openWorkshopSearch=function(query=''){
  list.onkeydown=e=>{
    const b=e.target.closest('button[data-hit]');if(!b)return;
    if(e.key==='ArrowUp'){e.preventDefault();(b.previousElementSibling||input).focus()}
-   if(e.key==='ArrowDown'){e.preventDefault();(b.nextElementSibling||more).focus()}
+   if(e.key==='ArrowDown'){e.preventDefault();(b.nextElementSibling||(more.hidden?b:more)).focus()}
  };
  input.value=typeof query==='string'?query.slice(0,160):'';
  journalMessage=window.JournalDB?.list?'Загружаем записи с устройства…':'Журнал на этом устройстве недоступен.';

@@ -16,6 +16,34 @@ async function main(){
    await p.locator('.ws-lookup .search-box').waitFor();
    const fill=q=>p.fill('.search-box',q);
    const hit=p.locator('.search-items button').first();
+   // Exercise the real catalogue before replacing any data with test doubles.
+   for(const [q,title] of [
+     ['стартер не крутит',/стартер|прокрутк/i],
+     ['крутит но не схватывает',/дизель.*не запускается/i],
+     ['пропала тяга после прогрева',/дизель.*тягу/i],
+     ['не тянет на горячую',/дизель.*тягу/i],
+     ['горловина',/Заливная горловина/],
+     ['нужна головка на 17',/Торцевая головка/],
+     ['17mm socket',/Торцевая головка/],
+     ['головка блока',/Головка блока цилиндров/],
+     ['сопливит сальник',/Сальник вала/],
+     ['потащило в сторону',/уводит|сторону|тянет|сносит/i]
+   ]){
+     await fill(q);
+     assert.match(await hit.locator('strong').innerText(),title,q);
+     if(q==='стартер не крутит')assert.doesNotMatch(await p.innerText('.search-items'),/асфальтоукладчик|смены навески/i);
+   }
+   await fill('не тянет на горячую');
+   await p.setViewportSize({width:360,height:740});
+   for(const [name,group] of [['Двигатель','Двигатель'],['Ковш','Гидравлика'],['Передачи','КПП']]){
+     await p.locator('[data-refine]').filter({hasText:name}).click();
+     assert.ok((await hit.innerText()).includes(group),'Уточнение «'+name+'»');
+     assert.match(await p.inputValue('.search-box'),/прогрева/);
+     await p.locator('[data-original]').click();
+     assert.equal(await p.inputValue('.search-box'),'не тянет на горячую');
+   }
+   assert.ok(await p.evaluate(()=>{const d=document.querySelector('#overlay');return d.scrollWidth<=d.clientWidth+1;}),'Уточнения не помещаются на телефоне');
+   await p.setViewportSize({width:1440,height:960});
    for(const [q,title] of Object.entries({
       'РВД':'Рукав высокого давления','ТНВД':'Топливный насос высокого давления','КПП':'Коробка передач',
       'не заводится':'Долгий запуск','течёт масло':'Сальник','медленно поднимает':'Подъём слишком медленный',
@@ -61,11 +89,15 @@ async function main(){
         tip:i?'Осмотр':'Проверить контакт',checks:i?'P0087':'P0088'
       }));
       records[1].machine='<em>Машина</em> EX-21';
+      records[2].work={parts:'Фильтр RQ-2849, 1 шт.'};
+      records[3].work={parts:'Фильтр RQ-28490, 1 шт.'};
       check(findTerms.records(records,'').every((item,i)=>item===records[i]),'Потеря записей или порядка');
       check(findTerms.symptoms(cases,'').length===cases.length,'Пустой поиск подсказок');
       check(findTerms.records(records,'течёт масло').length===59,'Обрезан журнал');
       check(findTerms.records(records,'Проверить контакт')[0]===records[0],'Пропущена личная подсказка');
       check(findTerms.records(records,'P0088').length===1,'Перепутаны коды');
+      check(findTerms.records(records,'EX-2').length===0,'Усечённый номер машины');
+      check(findTerms.records(records,'RQ-2849').length===1&&findTerms.records(records,'RQ-2849')[0]===records[2],'Поиск по артикулу запчасти');
       check(findTerms.records(records,'EX-21')[0]===records[1],'Машина не найдена');
       check(findTerms.match(handbook.find(p=>p.en==='Gearbox'),'кпп')>0,'Справочник не нашёл символы');
       window.fieldGuide=cases;
@@ -82,6 +114,9 @@ async function main(){
      assert.deepEqual(await p.evaluate(()=>searchNavigation.at(-1)),['guide',id],q);
    }
    await p.locator('[data-scope="journal"]').click();
+   await fill('RQ-2849');
+   assert.equal(await p.locator('.search-items button').count(),1);
+   assert.match(await hit.innerText(),/EX-22/);
    await fill('EX-21');
    assert.equal(await hit.locator('em').count(),0,'Текст записи попал в HTML');
    assert.match(await hit.innerText(),/<em>Машина<\/em>/);

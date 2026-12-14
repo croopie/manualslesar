@@ -97,3 +97,9 @@
 .dx-english textarea{display:block;width:100%;resize:vertical;margin:12px 0}
 .dx-english summary{cursor:pointer;font-weight:650;color:var(--accent)}
 .dx-english .flow-btns{margin:12px 0}
+.dx-first .dx-choice{font-size:15px;line-height:1.4}
+.dx-first-review{margin-top:14px}
+.dx-first-row{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.dx-first-row p{margin:6px 0}
+.dx-first-row .dx-first-error{color:#923c19}
+.dx-task .dx-first-summary{background:var(--wash)}

@@ -6,6 +6,20 @@
 const MiB=1024*1024, MAX=1024*MiB, HEAD=44, MAGIC='MLJRN001', NAME='mechanic-lab-journal';
 const fields=['machine','symptom','conditions','checks','cause','action','result','tip','lesson','group'];
 const statuses=['open','check','done'];
+const workKeys=['hours','mileage','minutes','cost','parts','level','phase'];
+// 3.2 records without work keep their original content and digest on import.
+function workDetails(w,count){
+ const issue='Проверьте данные ремонта, уровень помощи и подписи к фото.';
+ requireOk(exact(w,workKeys),issue);
+ const result={};
+ for(const key of workKeys.slice(0,-1)){
+  requireOk(typeof w[key]==='string'&&w[key].length<=(key==='parts'?2000:64),issue);
+  result[key]=w[key];
+ }
+ requireOk(['','solo','lead','hint'].includes(w.level)&&Array.isArray(w.phase)&&w.phase.length===count&&
+  w.phase.every(v=>['','before','after','during'].includes(v)),issue);
+ return {...result,phase:[...w.phase]};
+}
 const encoder=new TextEncoder(), decoder=new TextDecoder('utf-8',{fatal:true});
 const toBytes=s=>encoder.encode(s);
 const cache=new WeakMap(); // only normalized photos produced here or restored from this store
@@ -31,7 +45,10 @@ const isStamp=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 function record(v){
  const issue='Проверьте формат полей, дату и статус записи журнала.';
- requireOk(exact(v,['id','date','created','updated',...fields,'status','photos'])&&isID(v.id)&&isStamp(v.created)&&isStamp(v.updated)&&statuses.includes(v.status),issue);
+ const keys=['id','date','created','updated',...fields,'status','photos'];
+ if(v&&Object.hasOwn(v,'work'))keys.push('work');
+ if(v&&Object.hasOwn(v,'review'))keys.push('review');
+ requireOk(exact(v,keys)&&isID(v.id)&&isStamp(v.created)&&isStamp(v.updated)&&statuses.includes(v.status),issue);
  const date=v.date;
  requireOk(typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date,issue);
  const out={id:v.id,date,created:v.created,updated:v.updated};
@@ -41,6 +58,12 @@ function record(v){
   out[name]=v[name];
  }
  requireOk(Array.isArray(v.photos)&&v.photos.length<=8,'В одной записи можно сохранить до 8 снимков.');
+ if(Object.hasOwn(v,'work'))out.work=workDetails(v.work,v.photos.length);
+ if(Object.hasOwn(v,'review')){
+  const r=v.review;
+  requireOk(exact(r,['step','due'])&&Number.isInteger(r.step)&&r.step>=0&&r.step<=5&&isStamp(r.due),issue);
+  out.review={step:r.step,due:r.due};
+ }
  return {...out,status:v.status,photos:[...v.photos]};
 }
 // Read dimensions before handing compressed input to a decoder.

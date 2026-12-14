@@ -26,8 +26,8 @@ async function main(){
   const machine='<b>EX-278</b>';
   const title='Стрела медленно поднимается';
   await go('guide','#fg-query');
-  assert.equal(await p.locator('.fg-link').count(),36);
-  assert.ok(await p.evaluate(()=>new Set(fieldGuide.map(g=>g.id)).size===36&&
+  assert.equal(await p.locator('.fg-link').count(),152);
+  assert.ok(await p.evaluate(()=>new Set(fieldGuide.map(g=>g.id)).size===152&&
    fieldGuide.every(g=>lessons.some(l=>l.id===g.lesson)&&g.branches.length===2&&g.stop&&g.ask&&g.verify&&g.en&&g.branches.every(b=>b.fact&&b.why&&b.next))));
   for(const [text,id] of Object.entries({
     'хрипит насос':'pump-noise','ведет в сторону':'travel-pull','гудит ступица':'hub-hot',
@@ -151,7 +151,7 @@ async function main(){
   assert.equal(await p.locator('.jr-list .jr-row').count(),3);
   assert.equal(await p.locator('.jr-draft').count(),0);
   assert.deepEqual(errors,[]);
-  console.log('Без сети на ширине 360 px проверены 36 подсказок, PDF, журнал с фото, черновик, разбор, карточка, копии и повторный поиск.');
+  console.log('Без сети на ширине 360 px проверены 152 подсказки, PDF, журнал с фото, черновик, разбор, карточка, копии и повторный поиск.');
  } finally {await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

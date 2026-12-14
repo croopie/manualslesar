@@ -359,6 +359,63 @@
     engine:['Двигатель','Самосвал · аварийное давление масла'],
     hydraulics:['Гидравлика','Экскаватор · медленный подъём стрелы']
   };
+  // The goal limits what counts as the most useful first record. Other
+  // protocols can still be useful later. The first option in each set fits
+  // that goal, the UI shuffles checks and predictions independently.
+  const firstSteps={
+    transmission:{
+      goal:'Контроллер сообщает о скольжении пакета F. Диски должны вращаться вместе. Как выяснишь, есть ли скольжение, если датчик может ошибаться?',
+      checks:[
+        ['Сравню обороты до и после F по двум независимым тахометрам.',[0]],
+        ['Сравню обороты из файла контроллера.',[1],'Контроллер уже использовал эти сигналы. Ошибку датчика такая проверка повторит.'],
+        ['Посмотрю давление на входе F.',[3],'Давление помогает искать причину. Из него не видно, с какой скоростью вращаются диски.']
+      ],
+      reasons:[
+        ['Разница свыше 30 об/мин по независимым приборам подтвердит скольжение в этом режиме.'],
+        ['Разница свыше 10 об/мин между валами уже подтвердит скольжение.','Предел 10 об/мин относится к датчику и тахометру на одном валу. Между валами допустимо до 30 об/мин.'],
+        ['Если обороты отличаются в пределах нормы, значит датчик точно сломан.','Тогда скольжение не подтверждено. Чтобы проверить сигнал, сравни датчик и тахометр на одном валу за ту же секунду.']
+      ]
+    },
+    mechanics:{
+      goal:'У ковша стучит шарнир. Палец проходит внутри втулки. Как выяснишь, слишком ли велик зазор между ними?',
+      checks:[
+        ['Сопоставлю диаметры отверстия втулки и пальца.',[0,1]],
+        ['Посмотрю сдвиг втулки в проушине.',[2],'Индикатор показывает движение втулки в корпусе. Зазор между пальцем и втулкой находится внутри.'],
+        ['Проверю зазор у соседнего пальца.',[4],'У соседнего шарнира свой износ. Нужны размеры именно той пары, где слышен стук.']
+      ],
+      reasons:[
+        ['Вычту диаметр пальца из диаметра отверстия. Если разность больше 0,40 мм, зазор превышен.'],
+        ['Сравню половину разности диаметров с пределом 0,40 мм.','Половина разности даёт зазор с одной стороны при совпадении осей. В карте указан полный зазор по диаметру.'],
+        ['Если палец в допуске, зазор тоже в норме.','При нормальном пальце отверстие втулки может быть слишком широким. Нужны оба размера.']
+      ]
+    },
+    engine:{
+      goal:'Двигатель остановлен после предупреждения о давлении масла. Как выяснишь, можно ли сравнить запись давления с нормой 2,5–4,0 бар из этой карты?',
+      checks:[
+        ['Сверю обороты и температуру масла в момент записи.',[0]],
+        ['Посмотрю уровень масла по карточке.',[4],'Уровень показывает количество масла. Он не говорит, при каких оборотах и температуре измерено давление.'],
+        ['Открою протокол стендовой проверки датчика.',[3],'Стенд помогает проверить сам датчик. Условия работы двигателя в нём не записаны.']
+      ],
+      reasons:[
+        ['Норма применима при 1500 об/мин и температуре масла от 85 до 95 °C.'],
+        ['При 90 °C подойдёт та же норма даже на холостом ходу.','На холостом ходу давление может отличаться. Для него нужна своя норма изготовителя.'],
+        ['При 1500 об/мин можно использовать эту норму и на холодном масле.','На холоде масло гуще. Для сравнения важны температура и обороты одновременно.']
+      ]
+    },
+    hydraulics:{
+      goal:'Стрела движется медленно. Поток масла делится между клапаном и цилиндром. Как выяснишь, хватает ли подачи ещё до развилки?',
+      checks:[
+        ['Посмотрю расход Q1 на выходе насосного узла.',[0]],
+        ['Посмотрю расход Q2 через клапан в бак.',[1],'Q2 показывает только ту часть потока, которая ушла в бак. Остальная часть идёт к цилиндру.'],
+        ['Проверю протокол внутреннего перетока в цилиндре.',[2],'Переток происходит внутри цилиндра. Из него не видно, сколько масла поступает до развилки.']
+      ],
+      reasons:[
+        ['Если Q1 меньше 38 л/мин, подачи мало уже до разделения потока.'],
+        ['Если Q2 меньше 1 л/мин, значит насос точно подаёт достаточно масла.','Даже при малом сбросе общая подача может быть низкой. Проверь Q1.'],
+        ['Если Q1 ниже 38 л/мин, доказан износ самого насоса.','Слабая подача ещё не объясняет причину. Специалисту предстоит проверить также привод и условия всасывания.']
+      ]
+    }
+  };
   const decimal=(n,d=1)=>(n/10**d).toFixed(d).replace('.',',');
   function buildExam(topic,seed) {
     let state=seed;
@@ -533,7 +590,9 @@
         en:'The boom moves up slowly.',ru:'Стрела поднимается медленно.'
       };
     }
-    return {...c,fault,order:order(c.checks.length),causesOrder:order(c.causes.length),actionsOrder:order(c.actions.length)};
+    // Keep the old random sequence intact for saved exams.
+    return {...c,fault,order:order(c.checks.length),causesOrder:order(c.causes.length),actionsOrder:order(c.actions.length),
+      checkOrder:order(3),reasonOrder:order(3)};
   }
 
 
@@ -542,6 +601,34 @@
   const isIndex=(x,max)=>Number.isInteger(x)&&x>=0&&x<max;
   const isList=(x,max)=>Array.isArray(x)&&x.length<=max&&new Set(x).size===x.length&&x.every(i=>isIndex(i,max));
   const isScore=x=>isRecord(x)&&isIndex(x.attempts,1e9)&&isIndex(x.passed,x.attempts+1);
+  const firstPassed=f=>f.check===0&&f.reason===0;
+  const firstReady=r=>!r.first||r.first.stage==='done';
+  function firstMeter(data){
+    let attempts=0,passed=0;
+    for(const score of Object.values(data.first||{})){
+      attempts+=score.attempts;passed+=score.passed;
+    }
+    return attempts?`<span class="dx-meter">Первая проверка · ${passed} из ${attempts}</span>`:'';
+  }
+  function validFirst(data){
+    const r=data.current,first=data.first;
+    if(first===undefined)return !r||!Object.hasOwn(r,'first'); // pre-existing exam
+    if(!isRecord(first))return false;
+    for(const [topic,s] of Object.entries(first)){
+      if(!Object.hasOwn(topics,topic)||!isScore(s))return false;
+      const pending=r?.topic===topic&&!r.closed&&r.first&&r.first.stage!=='pick';
+      if(s.attempts>(data.byTopic[topic]?.attempts||0)+(pending?1:0))return false;
+    }
+    if(!r)return true;
+    const f=r.first;
+    if(!isRecord(f)||!['pick','feedback','done'].includes(f.stage))return false;
+    if(![f.check,f.reason].every(i=>i===null||isIndex(i,3)))return false;
+    if(!firstReady(r)&&(r.closed||r.seen.length||r.proof.length||r.input||r.action!==null||r.cause!==null))return false;
+    if(f.stage==='pick')return true;
+    const s=first[r.topic];
+    if(!s||!s.attempts||(f.check===null)!==(f.reason===null))return false;
+    return firstPassed(f)?s.passed>0:s.attempts>s.passed;
+  }
   const validNumber=text=>/^\d+(?:[.,]\d+)?$/.test(text.trim());
   function grade(c,r) {
     const checks={
@@ -561,12 +648,12 @@
     }
     if(n!==data.attempts||p!==data.passed)return false;
     const r=data.current;
-    if(r===null)return true;
+    if(r===null)return validFirst(data);
     if(!isRecord(r)||!Object.hasOwn(topics,r.topic)||!isIndex(r.seed,2**32)||typeof r.closed!=='boolean')return false;
     const c=buildExam(r.topic,r.seed);
     if(!isList(r.seen,c.checks.length)||!isList(r.proof,c.checks.length)||r.proof.some(i=>!r.seen.includes(i)))return false;
     if(![r.action,r.cause].every(i=>isIndex(i,3)||i===null)||typeof r.input!=='string'||r.input.length>16)return false;
-    return !r.closed||!!(data.byTopic[r.topic]?.attempts&&(!grade(c,r).passed||data.byTopic[r.topic].passed>0));
+    return validFirst(data)&&(!r.closed||!!(data.byTopic[r.topic]?.attempts&&(!grade(c,r).passed||data.byTopic[r.topic].passed>0)));
   };
   function independent(box) {
     const {get,set,esc:e,route}=Lab;
@@ -576,17 +663,66 @@
       if(data.current&&!data.current.closed)return;
       let seed=Math.floor(Math.random()*2**32);
       if(data.current?.seed===seed)seed=(seed+1)>>>0;
-      data.current={topic,seed,closed:false,seen:[],proof:[],input:'',cause:null,action:null};
+      data.first??={};
+      data.current={topic,seed,closed:false,seen:[],proof:[],input:'',cause:null,action:null,
+        first:{stage:'pick',check:null,reason:null}};
       save();draw();
     }
     function chooseTopic(){
       return `<div class="dx-grid">${Object.entries(topics).map(([key,[area,title]])=>{
-        const t=data.byTopic[key];
+        const t=data.byTopic[key],s=data.first?.[key];
         return `<button class="panel dx-item" data-exam-start="${key}">
           <span class="dx-topic">${area}</span><strong>${title}</strong>
+          ${s?'<span class="dx-small">Первая проверка · '+s.passed+' из '+s.attempts+'</span>':''}
           <span class="dx-foot">${t?'Зачтено '+t.passed+' из '+t.attempts:'Новая тема'}<span>Начать →</span></span>
         </button>`;
       }).join('')}</div>`;
+    }
+    function firstReview(r){
+      const f=r.first,{checks,reasons}=firstSteps[r.topic],s=data.first[r.topic];
+      const row=(label,items,index,explain)=>{
+        const wrong=index!==null&&index!==0;
+        return `<div class="dx-first-row"><b>${label}</b>
+          ${wrong?`<p class="dx-first-error">Твой выбор — ${e(items[index][0])}</p><p>${e(items[index][explain])}</p>`:''}
+          <p class="dx-ok">${index===0?'✓ ':''}${e(items[0][0])}</p></div>`;
+      };
+      return `<div class="dx-first-review"><span class="dx-meter">По теме · ${s.passed} из ${s.attempts}</span>
+        ${row('Первая проверка',checks,f.check,2)}
+        ${row('Обоснование',reasons,f.reason,1)}</div>`;
+    }
+    function firstSummary(r){
+      return r.first?`<details class="dx-first-summary"><summary>Первая проверка · ${firstPassed(r.first)?'зачтено':'разобрать'}</summary>
+        ${firstReview(r)}</details>`:'';
+    }
+    function firstForm(c,r){
+      const f=r.first,task=firstSteps[r.topic];
+      if(f.stage==='feedback'){
+        return `<section class="panel dx-task dx-first">
+          <span class="eyebrow">Первая проверка</span>
+          <h2>${firstPassed(f)?'Проверка и довод верны':f.check===null?'Как начать поиск':'Разберём выбор'}</h2>
+          ${firstReview(r)}
+          <p class="muted dx-small">Теперь определи причину по протоколам. Оценка за заявку впереди.</p>
+          <button class="btn primary" data-first-next>Перейти к протоколам →</button></section>`;
+      }
+      return `<form class="panel dx-task dx-first" id="dx-first">
+        <h2>С чего начнёшь?</h2>
+        <p>Выбери проверку и объясни, что она покажет. За два верных ответа получишь один балл отдельно от заявки.</p>
+        ${choices(f,'check','Какую запись откроешь первой?',task.checks.map(x=>x[0]),c.checkOrder)}
+        ${choices(f,'reason','Как обоснуешь выбор?',task.reasons.map(x=>x[0]),c.reasonOrder)}
+        <div class="dx-actions"><button type="submit" class="btn primary">Проверить выбор</button>
+          <button type="button" class="btn light" data-first-skip>Не знаю · разбор без балла</button></div>
+      </form>`;
+    }
+    function submitFirst(skip){
+      const r=data.current,f=r?.first;
+      if(!f||f.stage!=='pick')return;
+      if(skip)f.check=f.reason=null;
+      else if(f.check===null||f.reason===null)return;
+      const s=data.first[r.topic]??={attempts:0,passed:0};
+      s.attempts++;
+      if(firstPassed(f))s.passed++;
+      f.stage='feedback';
+      save();draw();
     }
     function report(c,r) {
       const {checks,passed}=grade(c,r);
@@ -597,6 +733,7 @@
         <div class="eyebrow">Попытка завершена · ${Object.values(checks).filter(Boolean).length} из 4</div>
         <h2>${passed?'Решено самостоятельно':'Разбор заявки'}</h2>
         <ul class="dx-results">${Object.entries(checks).map(([name,ok])=>`<li class="${ok?'dx-ok':'dx-bad'}">${ok?'✓':'×'} ${name}</li>`).join('')}</ul>
+        ${firstSummary(r)}
         <h3>Расчёт</h3><p>${e(c.question)} · твой ответ ${e(r.input||'—')}</p><p>${e(c.calc)}</p>
         <h3>Достаточные доказательства</h3>
         <ol class="dx-facts">${c.required.map(i=>`<li><b>${e(c.checks[i][0])}</b><br>${e(c.checks[i][1])}</li>`).join('')}</ol>
@@ -616,20 +753,23 @@
         </div>
       </section>`;
     }
-    function worksheet(c,r) {
-      const group=(name,label,options,order)=>`<fieldset class="dx-choice"><legend>${label}</legend>
+    function choices(r,name,label,options,order){
+      return `<fieldset class="dx-choice"><legend>${label}</legend>
         ${order.map(i=>`<label><input type="radio" name="${name}" value="${i}" ${r[name]===i?'checked':''} required><span>${e(options[i])}</span></label>`).join('')}</fieldset>`;
+    }
+    function worksheet(c,r) {
       return `<form class="panel dx-task" id="dx-exam">
         <h2>Какие записи нужны?</h2>
         <p>Открывай протоколы в любом порядке. Отметь только минимальный набор для расчёта и обоснования вывода. ${e(c.evidenceRule)}</p>
+        ${firstSummary(r)}
         ${c.order.map(i=>`<div class="dx-check ${r.proof.includes(i)?'dx-marked':''}">
           ${r.seen.includes(i)?`<div class="dx-reading"><h3>${e(c.checks[i][0])}</h3><p>${e(c.checks[i][1])}</p>
             <label><input type="checkbox" data-exam-proof="${i}" ${r.proof.includes(i)?'checked':''}>Включить в обоснование</label></div>`:
             `<button type="button" class="dx-toggle" data-exam-read="${i}">${e(c.checks[i][0])}<span>+</span></button>`}
         </div>`).join('')}
         <label class="dx-note">${e(c.question)}<input inputmode="decimal" autocomplete="off" maxlength="16" id="dx-number" required placeholder="Число без единиц" value="${e(r.input)}"></label>
-        ${group('cause','Какой вывод подтверждают данные?',c.causes,c.causesOrder)}
-        ${group('action','Что предложишь мастеру?',c.actions,c.actionsOrder)}
+        ${choices(r,'cause','Какой вывод подтверждают данные?',c.causes,c.causesOrder)}
+        ${choices(r,'action','Что предложишь мастеру?',c.actions,c.actionsOrder)}
         <p class="dx-small muted">Зачёт за все четыре пункта. После отправки изменить ответы нельзя. При выходе черновик сохранится.</p>
         <div role="status" id="dx-exam-error"></div>
         <div class="dx-actions"><button type="submit" class="btn primary">Сдать на проверку</button>
@@ -641,7 +781,7 @@
     }
     function submit(skip) {
       const r=data.current;
-      if(!r||r.closed)return;
+      if(!r||r.closed||!firstReady(r))return;
       if(!skip&&(!r.proof.length||!validNumber(r.input)||r.cause===null||r.action===null)){
         const error=box.querySelector('#dx-exam-error');
         error.className='dx-msg dx-bad';
@@ -657,33 +797,48 @@
     function draw(opened){
       const r=data.current,c=r&&buildExam(r.topic,r.seed);
       box.innerHTML=`<div class="dx-bar"><button class="btn" data-training>${Lab.icon('back',16)} К тренировке</button>
-        <span class="dx-meter">Самостоятельно · ${data.passed} из ${data.attempts} сданных</span></div>`+
+        ${firstMeter(data)}<span class="dx-meter">Заявки · ${data.passed} из ${data.attempts} сданных</span></div>`+
         (r?`<div class="dx-work">
           <section class="panel dx-order"><span class="eyebrow">${topics[r.topic][0]} · ${e(c.model)}</span>
-          <h2>${e(topics[r.topic][1])}</h2><p>${e(c.problem)}</p>
+          <h2>${e(topics[r.topic][1])}</h2><p>${e(firstReady(r)?c.problem:firstSteps[r.topic].goal)}</p>
           <p class="dx-warning"><b>Безопасность.</b> ${e(c.safety)}</p>
           <h3>Учебная карта</h3><p>${e(c.guide)}</p>
           <p class="dx-small muted">Вымышленные данные архива. К реальным машинам эти пределы не применяют.</p>
           ${r.closed?`<details><summary>Все протоколы этой заявки</summary>${c.checks.map(([name,value])=>`<p><b>${e(name)}</b><br>${e(value)}</p>`).join('')}</details>`:''}
           </section>
-          ${r.closed?report(c,r):worksheet(c,r)}
+          ${r.closed?report(c,r):firstReady(r)?worksheet(c,r):firstForm(c,r)}
         </div>${r.closed?'<h2>Новая заявка</h2>'+chooseTopic():''}`:
         `<section class="panel dx-intro"><div><span class="eyebrow">Самостоятельная диагностика</span><h2>Заявка без подсказок</h2>
           <p>Прими одну из четырёх заявок. При повторе меняются показания, причина может совпасть. Работаем с записями мастера без ограничения времени.</p>
           <button class="btn primary" data-exam-random>Случайная заявка</button></div>
           <div class="dx-method"><b>Одна попытка на протокол</b><ol>
+          <li>Выбери первую проверку и объясни её смысл. Этот навык оценивается отдельно.</li>
           <li>Собери доказательства, сверь режим и пределы.</li>
           <li>Посчитай результат и сделай вывод.</li>
           <li>Обоснуй следующий шаг. Сдай ответы вместе.</li>
           <li>Изучи разбор и попробуй другой набор показаний.</li></ol></div></section>${chooseTopic()}`);
       if(opened!==undefined){
         box.querySelector('[data-exam-proof="'+opened+'"]').focus({preventScroll:true});
+      } else if(r?.first?.stage==='feedback'){
+        box.querySelector('[data-first-next]').focus({preventScroll:true});
+        box.querySelector('.dx-first').scrollIntoView({block:'start'});
       } else box.scrollIntoView({block:'start'});
     }
-    box.onsubmit=event=>{event.preventDefault();submit(false)};
+    box.onsubmit=event=>{
+      event.preventDefault();
+      if(event.target.id==='dx-first')submitFirst(false);
+      else submit(false);
+    };
     box.oninput=event=>{
       const r=data.current,el=event.target;
       if(!r||r.closed)return;
+      if(!firstReady(r)){
+        if(r.first.stage==='pick'&&(el.name==='check'||el.name==='reason')){
+          r.first[el.name]=Number(el.value);
+          save();
+        }
+        return;
+      }
       if(el.id==='dx-number')r.input=el.value;
       else if(el.name==='cause'||el.name==='action')r[el.name]=Number(el.value);
       else if(el.hasAttribute('data-exam-proof')){
@@ -708,6 +863,15 @@
           answer:c.calc+' '+c.causes[c.fault]+' '+c.why,context:'Диагностика',source:'#workshop/exam'});
       }
       if(!r||r.closed)return;
+      if(!firstReady(r)){
+        if('firstSkip'in d)return submitFirst(true);
+        if('firstNext'in d&&r.first.stage==='feedback'){
+          if(r.first.check!==null)r.seen=[...firstSteps[r.topic].checks[r.first.check][1]];
+          r.first.stage='done';
+          save();draw();
+        }
+        return;
+      }
       if('examRead'in d){
         const i=Number(d.examRead);
         if(!r.seen.includes(i))r.seen.push(i);
@@ -747,7 +911,7 @@
             <li>Повтори исходную пробу после ремонта.</li></ol></div>
         </section>
         <section class="panel dx-bar dx-independent"><div><span class="eyebrow">Зачтено ${exam.passed} из ${exam.attempts} сданных</span>
-          <h2>Самостоятельная диагностика</h2><p>Четыре направления, разные показания и одна попытка без подсказок.</p></div>
+          <h2>Самостоятельная диагностика</h2><p>С чего начнёшь? Обоснуй первую проверку, затем реши заявку по протоколам.</p>${firstMeter(exam)}</div>
           <button class="btn primary" data-start="exam">${exam.current?(exam.current.closed?'Разбор и новая заявка':'Продолжить заявку'):'Попробовать самостоятельно'} ${icon('next',16)}</button></section>
         <div class="dx-bar"><h2>Заявки в мастерскую</h2>
         <button class="btn" data-start="random">${icon('chart',17)} Случайная заявка</button></div>

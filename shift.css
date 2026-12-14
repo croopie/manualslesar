@@ -1,0 +1,90 @@
+.sh-layout{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(280px,1fr);align-items:start;gap:20px}
+.sh-board{background:#332775;color:#fff;padding:22px;border-radius:19px}
+.sh-board a,.sh-board button,.sh-tile,.sh-row,.sh-counts a{text-decoration:none;display:flex;align-items:center;gap:12px;text-align:left}
+.sh-date{display:flex;align-items:center;gap:7px;color:#dfdafe;font-size:14px}
+.sh-date::first-letter{text-transform:uppercase}
+#sh-search,.sh-new{padding:14px;border-radius:12px;font-weight:650;min-height:54px;width:100%;font-size:16px}
+.sh-board svg,.sh-row svg{flex-shrink:0}
+#sh-search{color:#292342;background:white;margin:16px 0 10px}
+#sh-search svg:last-child,.sh-new svg:last-child,.sh-row svg{margin-left:auto}
+.sh-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sh-chips button{border:1px solid #7970bd;color:#fff;background:#483a90;border-radius:20px;padding:7px 11px;font-size:13px;min-height:35px}
+.sh-new{border:1px solid #9385ec;color:#fff;background:#6049d3;margin-top:18px}
+.sh-tiles,.sh-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.sh-tile,.sh-counts a{flex-direction:column;gap:4px;align-items:flex-start;border-radius:15px;background:#fff;padding:17px;border:1px solid var(--line);color:var(--ink);line-height:1.35}
+.sh-tile small,.sh-row small,.sh-row span{color:var(--muted);font-size:13px}
+.sh-tile svg{color:var(--accent);margin-bottom:5px}
+.sh-tile:nth-child(2) svg{color:#167d66}
+.sh-tile:nth-child(3) svg{color:#b15b13}
+.sh-block,.sh-block>form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;overflow-wrap:anywhere}
+.sh-block .jr-between,.sh-counts{margin:0}
+.sh-counts a{color:#5c4218;background:#fff4e1;border:0;font-size:13px}
+.sh-counts a:first-child{color:#12624c;background:#e1f6ee}
+.sh-counts b{font-size:26px;line-height:1}
+.sh-alert,#sh-gap output:not(:empty){padding:14px;background:var(--soft);border-radius:10px}
+#sh-gap output:empty,#sh-coach:empty{display:none}
+.sh-row{color:var(--ink);padding:11px 0;border-top:1px solid var(--line)}
+.sh-row>div{display:grid;gap:3px;min-width:0}
+.sh-row svg,.sh-row:hover strong{color:var(--accent)}
+.sh-tile:hover{border-color:var(--accent)}
+.sh-nav.tabs{display:flex;gap:6px;margin-bottom:17px;flex-wrap:wrap}
+.sh-nav button{min-height:42px}
+@media(max-width:850px){.sh-layout{grid-template-columns:minmax(0,1fr);gap:15px}}
+@media(max-width:580px){
+ .sh-board,.sh-tile,.sh-counts a{padding:14px}
+ .sh-tile b{font-size:15px}
+ .sh-nav.tabs{gap:2px}
+ .sh-nav.tabs button{flex:1;min-width:max-content;font-size:13px;padding:9px 6px}
+ .sh-tiles{gap:10px;margin-top:10px}
+ .sh-board #sh-search,.sh-board .sh-new{font-size:15px;padding:13px;gap:8px}
+ .sh-chips button{font-size:12px}
+ .sh-today{padding:16px}
+}
+.sh-coaching{background:#f3f0ff;color:#3b3567;padding:16px;border-radius:12px;font-size:14px;overflow-wrap:anywhere}
+.sh-coaching p,.sh-coaching details,.sh-coaching a,.sh-rating,.sh-rating p{margin-top:9px}
+.sh-coaching summary,.sh-block summary{cursor:pointer;font-weight:600}
+.sh-rating .flow-btns{margin-top:12px}
+.sh-repairs{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:650;color:var(--accent);border-radius:14px;border:1px solid var(--line);background:white;text-decoration:none;padding:16px;margin-top:12px}
+.sh-repairs svg{flex-shrink:0}
+.sh-repairs svg:last-child{margin-left:auto}
+.jr-cue{max-height:220px;display:block;margin:0 auto 12px;object-fit:contain;border-radius:12px}
+@media(max-width:440px){
+ .sh-board .sh-chips{gap:4px}
+ .sh-board .sh-chips button{padding-inline:7px}
+ .sh-coaching{padding:13px}
+}
+
+#heading:has(.sh-title){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}
+#heading:has(.sh-title)>:is(p,.eyebrow){grid-column:1/-1}
+#heading:has(.sh-title)>p{margin:0}
+.sh-theme{font-size:13px;padding:8px 12px;min-height:40px}
+@media(max-width:550px){#heading .sh-title{font-size:22px}.sh-theme{font-size:12px;padding-inline:8px}}
+.sh-night{color-scheme:dark;--ink:#f1f1fb;--muted:#c2c4d7;--line:#393e58;--accent:#c2b6ff;--soft:#302c50;--wash:#121623;background:var(--wash);color:var(--ink)}
+.sh-night :is(#header,#aside,.panel,.sh-tile,.sh-repairs,.sh-coaching,.jr-counters button,.rp-process section,.rp-task th,.rp-task td){background:#1e2336;border-color:var(--line)}
+.sh-night :is(.nav-link,.logo,.crumb a,.profile,.head-right,.sh-coaching,.side-note,.logo-mark,.nav-label){color:#e3e1fb}
+.sh-night :is(.nav-link.active,.nav-link:hover,.side-note,.rp-option>span,.sh-coaching,.sh-repairs:hover){background:#373058}
+.sh-night :is(.shell,#aside) :is(input,textarea,select,.search-open,.btn,.tabs button,.icon-btn,#memo-open){background:#292e46;border-color:#505570;color:var(--ink)}
+.sh-night .shell :is(.btn.primary,.tabs button.active,.rp-selected){background:#6550c8;color:white;border-color:#a599f0}
+.sh-night :is(.jr-mini,.sh-tile svg,.sh-repairs,.rp-detail a.text-link,.side-note a,.logo b){color:var(--accent)}
+.sh-night :is(.sh-counts a,.jr-warning,.jr-draft,.rp-safety,.rp-feedback){background:#492e1d;color:#ffdbac}
+.sh-night :is(.sh-counts a:first-child,.fg-verify,.rp-good){background:#143d39;color:#a8f1d4}
+.sh-night :is(#jr-delete,#jr-errors,#jr-image-note){color:#ffafa8}
+.sh-night .sh-board{background:#2e275b}
+.sh-night #sh-search{background:#211f40;color:#f1f1fa;border:1px solid #7970bd}
+.sh-night #overlay{color-scheme:light;--ink:#22253b;--muted:#687086;--accent:#6049d3;--line:#e2e4ed;--soft:#f1edff;color:var(--ink);background:#fff}
+.sh-night #header .search-open kbd{color:#292e46}
+.sh-night #aside .logo-mark{background:#6049d3}
+
+.sh-night .shell .jr-save{background:#1e2336}
+.sh-night .shell :is(input,textarea)::placeholder{color:#aeb3ca}
+.sh-night .shell :is(.btn,.tabs button,.icon-btn){transition:none}
+.sh-night .shell #root .btn.primary{background:#6550c8;color:#fff;border-color:#a599f0}
+.sh-night .shell .rp-task th{color:var(--ink)}
+.sh-night .shell #jr-editor [data-phase]{color:var(--ink)}
+.sh-night .shell .jr-transfer a:not(.btn){color:var(--accent)}
+@media(max-width:395px){
+ .sh-board .sh-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+ .sh-board .sh-chips button{justify-content:center;min-height:36px}
+ .jr-save{display:grid;grid-template-columns:1fr auto}
+ .jr-save #jr-save{grid-column:1/-1}
+}

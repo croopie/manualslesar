@@ -30,13 +30,14 @@ async function main(){
       englishPrint.reports.length,document.querySelectorAll('script[src],link[rel=stylesheet]').length
     ];
   });
-  assert.deepEqual(check,[107,214,28,19,230,208,872,872,12,8,0]);
+  assert.deepEqual(check,[107,214,28,19,230,217,872,872,12,8,0]);
   const sections=await p.locator('a.nav-link').evaluateAll(links=>links.map(a=>a.dataset.key));
-  assert.equal(sections.length,15);
+  assert.equal(sections.length,16);
   for(const width of [360,768,1280]){
     await p.setViewportSize({width,height:900});
     for(const key of sections){
       await go(key);
+      if(key==='shift')await p.locator('#sh-search').waitFor();
       if(key==="journal")await p.locator("#jr-query").waitFor();
       assert.ok(await p.evaluate(()=>document.querySelector('#root').innerText.trim().length>40),key);
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),key+' overflows at '+width);
@@ -114,7 +115,7 @@ async function main(){
   assert.ok(pdf.equals(fs.readFileSync(path.resolve(__dirname,'../manual.pdf'))),'PDF differs');
   const [tab]=await Promise.all([p.context().waitForEvent('page'),click('a[href="manual.html"]')]);
   await tab.waitForLoadState();
-  assert.equal(await tab.locator('.sheet').count(),311);
+  assert.equal(await tab.locator('.sheet').count(),312);
   await tab.close();
   await go('progress');
   assert.equal(await p.locator('.evidence button').count(),21);
@@ -136,7 +137,7 @@ async function main(){
   await Promise.all([p.waitForEvent('load'),click('#restore-data')]);
   assert.deepEqual(await p.evaluate(()=>Lab.snapshot()),initial.data);
   assert.deepEqual(errors,[]);
-  console.log('Проверены автономные файлы, 15 разделов на трёх экранах, повторение, 5 опытов, 4 фрагмента, экспорт и восстановление.');
+  console.log('Проверены автономные файлы, 16 разделов на трёх экранах, повторение, 5 опытов, 4 фрагмента, экспорт и восстановление.');
  } finally {await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

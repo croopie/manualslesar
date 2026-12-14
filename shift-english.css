@@ -1,0 +1,41 @@
+.se-shift,.se-shift #se-stage,.se-shift #se-model{display:grid;gap:15px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;min-width:0}
+.se-shift [hidden]{display:none!important}
+.se-shift h3{font-size:21px;line-height:1.24;outline:none}
+.se-shift .flow-btns{margin:0;flex-wrap:wrap;gap:8px}
+.se-log{padding:14px 17px;background:var(--soft);border-radius:13px}
+.se-log strong,.se-log dd,.se-log small,.se-line small{display:block}
+.se-log small,.se-line small{color:var(--muted);font-size:13px}
+.se-log summary,.se-aid summary{cursor:pointer;color:var(--accent);font-weight:600}
+.se-log summary{font-size:14px;margin-top:7px}
+.se-log dl{max-height:210px;overflow:auto;margin:7px 0 0}
+.se-log dt{font-weight:650}
+.se-log dd{margin:0 0 9px;white-space:pre-wrap}
+.se-steps,.se-results,.se-chips{display:flex;gap:7px;flex-wrap:wrap}
+.se-steps .btn,.se-chips .btn,.se-task .btn{font-size:14px;padding:7px 12px;min-height:37px}
+.se-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.se-results p{grid-column:1/-1}
+.se-results button{border:1px solid var(--line);padding:10px 14px;text-align:left;border-radius:12px;font-weight:600;line-height:1.4}
+.se-results button:hover{border-color:var(--accent)}
+.se-results button span{display:block;font-size:12px;color:var(--accent)}
+.se-answer{padding:12px;border:1px dashed #bbb6ce;border-radius:12px;align-items:center;min-height:64px}
+.se-chips .btn{font-size:16px}
+.se-words button:disabled{opacity:.4}
+.se-task{display:grid;gap:9px;border-top:1px solid var(--line);padding-top:14px}
+.se-task [role=status]{font-size:14px;color:var(--ink)}
+.se-task [role=status]:empty,.se-shift #se-result:empty{display:none}
+.se-task .btn.se-good{color:#086344;background:#e7f8ef;border-color:#99d8bd}
+.se-task .btn.se-bad{color:#874716;background:#fff0dd;border-color:#f0cbac}
+.se-gap{font-size:17px;font-weight:650}
+.se-aid>div,.se-line{margin-top:11px}
+.se-aid span[lang=en]{color:var(--accent)}
+.se-shift fieldset{display:grid;gap:9px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.se-shift fieldset label{display:flex;align-items:flex-start;gap:8px}
+.se-shift fieldset input{margin-top:6px;flex-shrink:0}
+.se-shift textarea{width:100%;max-width:100%;resize:vertical}
+@media(max-width:520px){
+ .se-results{grid-template-columns:minmax(0,1fr)}
+ .se-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .se-shift .btn{font-size:14px;padding:8px 10px}
+ .se-shift h3{font-size:18px}
+ .se-shift .se-chips .btn{font-size:16px}
+}

@@ -198,7 +198,16 @@ window.renderCoach=(root,detail='')=>{
     '<button type="button" data-go="coach" data-detail="'+k+'" '+(k===view?'class="active" aria-current="page"':'')+'>'+name+'</button>').join('')+
     '</nav><div class="co-content"></div></div>';
   const box=root.querySelector('.co-content');
-  const home=()=>{box.innerHTML=pages[view][1](profile())};
+  const home=()=>{
+    box.innerHTML=pages[view][1](profile());
+    if(view===''){
+      const block=document.createElement('section');
+      box.append(block);
+      JournalDB.list().then(rows=>{
+        if(block.isConnected&&rows.length){block.className='panel';ShiftCoach.plan(block,rows)}
+      }).catch(()=>{});
+    }
+  };
   const top=()=>root.scrollIntoView({block:'start'});
   function start(){
     const keys=sample(profile());

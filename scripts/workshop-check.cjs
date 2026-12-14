@@ -40,9 +40,23 @@ async function main(){
         } finally{Math.random=random}
         const opened=run().current;
         check(opened.seed===seed,'seed');
+        check(validExam(run())&&opened.first.stage==='pick'&&!root.querySelector('#dx-exam,[data-exam-read]'),'early access to answers');
+        const firstCheck=[0,1,0,2][i],reason=[0,0,1,2][i];
+        $('#dx-first input[name=check][value="'+firstCheck+'"]').click();
+        check(validExam(run()),'partial first step');
+        $('#dx-first input[name=reason][value="'+reason+'"]').click();
+        check(document.documentElement.scrollWidth<=innerWidth+1,'first choice overflow '+topic);
+        $('#dx-first button[type=submit]').click();
+        const feedback=run();
+        check(feedback.current.first.stage==='feedback'&&validExam(feedback),'feedback invalid');
+        check(feedback.attempts===total&&feedback.first[topic].attempts===i+1&&feedback.first[topic].passed===1,'first score '+topic);
+        check(root.querySelectorAll('.dx-first-error').length===Number(firstCheck!==0)+Number(reason!==0),'wrong explanation');
+        check(document.documentElement.scrollWidth<=innerWidth+1,'first feedback overflow '+topic);
+        $('[data-first-next]').click();
+        check(run().current.seen.length>0&&run().current.proof.length===0&&validExam(run()),'first evidence must be selected manually');
         const raw={};
         for(let j=0;j<5;j++){
-          $('[data-exam-read="'+j+'"]').click();
+          root.querySelector('[data-exam-read="'+j+'"]')?.click();
           const el=$('[data-exam-proof="'+j+'"]');
           if(set.includes(j))el.click();
           raw[j]=[...el.closest('.dx-reading').querySelector('p').textContent.matchAll(/\d+(?:,\d+)?/g)].map(a=>Number(a[0].replace(',','.')));
@@ -72,13 +86,31 @@ async function main(){
     }
     const invalid=run();invalid.current.seen=[7];
     check(!validExam(invalid),'unexpected index');
+    const badFirst=run();badFirst.current.first.check=3;
+    check(!validExam(badFirst),'unknown first choice');
+    const badScore=run();badScore.first.engine.passed=5;
+    check(!validExam(badScore),'impossible first score');
+    const legacy=run();delete legacy.current.first;delete legacy.first;
+    check(validExam(legacy),'legacy result');
     return run();
   });
   assert.equal(result.attempts,16);assert.equal(result.passed,12);
   await p.reload();
   assert.equal(await p.locator('.dx-results .dx-bad').count(),1);
   await p.click('[data-exam-start=engine]');
-  await p.click('[data-exam-read="0"]');
+  await p.check('#dx-first [name=check][value="0"]');
+  await p.reload();
+  assert.ok(await p.isChecked('#dx-first [name=check][value="0"]'));
+  await p.check('#dx-first [name=reason][value="0"]');
+  await p.click('#dx-first button[type=submit]');
+  await p.reload();
+  assert.ok(await p.isVisible('[data-first-next]'));
+  assert.deepEqual(await p.evaluate(()=>Lab.get('exam',null).first.engine),{attempts:5,passed:2});
+  assert.ok(await p.evaluate(()=>{
+    const copy=backupTools.parseBackup(JSON.stringify(backupTools.backup()));
+    return copy.data.exam.current.first.stage==='feedback'&&copy.data.exam.first.engine.passed===2;
+  }));
+  await p.click('[data-first-next]');
   await p.click('[data-exam-proof="0"]');
   await p.fill('#dx-number','1,9');
   const draft=await p.evaluate(()=>Lab.get('exam',null));
@@ -89,8 +121,20 @@ async function main(){
   await p.click('[data-exam-skip]');
   await p.click('[data-exam-confirm]');
   assert.equal(await p.evaluate(()=>Lab.get('exam',null).attempts),17);
+  await p.click('[data-exam-start=engine]');
+  await p.click('[data-first-skip]');
+  assert.ok(await p.evaluate(()=>validExam(Lab.get('exam',null))));
+  assert.match(await p.locator('.dx-bar .dx-meter').first().innerText(),/Первая проверка · 5 из 18/);
+  assert.deepEqual(await p.evaluate(()=>Lab.get('exam',null).first.engine),{attempts:6,passed:2});
+  await p.click('[data-first-next]');
+  assert.equal(await p.locator('[data-exam-read]').count(),5);
+  // A draft started in the previous version must resume at the worksheet.
+  await p.evaluate(old=>{delete old.current.first;delete old.first;Lab.set('exam',old)},draft);
+  await p.reload();
+  assert.equal(await p.inputValue('#dx-number'),'1,9');
+  assert.ok(await p.evaluate(()=>validExam(Lab.get('exam',null))));
   assert.deepEqual(errors,[]);
-  console.log('Самостоятельная диагностика. 12 вариантов, 4 ошибки, 1 отказ, чтение таблички и восстановление черновика проверены.');
+  console.log('Проверены выбор первой проверки и обоснования в 4 темах, 12 вариантов диагноза, ошибки, пропуск, чтение таблички и старый черновик.');
  }finally{await browser.close()}
 }
 main().catch(err=>{console.error(err);process.exitCode=1});

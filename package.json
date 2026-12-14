@@ -1,11 +1,11 @@
 {
   "name": "manualslesar",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "description": "Автономная учебная мастерская механика",
   "scripts": {
     "build": "node scripts/manual.cjs && node scripts/field-pdf.cjs && node scripts/pack.cjs",
-    "test": "node scripts/course-check.cjs && node scripts/language-check.cjs && node scripts/garage-check.cjs && node scripts/a2-check.cjs && node scripts/workshop-check.cjs && node scripts/hydro-check.cjs && node scripts/memo-check.cjs && node scripts/coach-check.cjs && node scripts/search-check.cjs --packed && node scripts/journal-db-check.cjs && node scripts/journal-check.cjs && node scripts/check.cjs"
+    "test": "node scripts/course-check.cjs && node scripts/language-check.cjs && node scripts/garage-check.cjs && node scripts/a2-check.cjs && node scripts/workshop-check.cjs && node scripts/hydro-check.cjs && node scripts/memo-check.cjs && node scripts/coach-check.cjs && node scripts/search-check.cjs --packed && node scripts/journal-db-check.cjs && node scripts/journal-check.cjs && node scripts/shift-check.cjs && node scripts/shift-english-check.cjs --packed && node scripts/repairs-check.cjs --packed && node scripts/install-check.cjs && node scripts/check.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
