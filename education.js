@@ -18,6 +18,12 @@ function evidence(l,good,blind){
  const due=good?(old.passed&&!late?Math.max(old.due,old.due<=now?now+day:0):now+day*[1,3,7,14,30][Math.min(4,retained)]):now+day;
  all[l.id]={tried:(old.tried||0)+1,first:old.first??good,passed:good,retained,due,at:now};set('lessons',all);return all[l.id]
 }
+// Both the career and the reading view require the same two independent answers.
+window.scoreLesson=(l,picks,blind=false)=>{
+ if(picks.length!==l.quiz.length||!l.quiz.every((q,k)=>Number.isInteger(picks[k])&&picks[k]>=0&&picks[k]<q.options.length))throw Error('Нет ответа на вопрос');
+ l.quiz.forEach((q,k)=>Coach.record(l,q,picks[k]));
+ return evidence(l,l.quiz.every((q,k)=>picks[k]===q.correct),blind);
+};
 function lesson(root,l,review=false){
  const prev=ids(l)-1,after=lessons[ids(l)+1],art=figureFor(l),source=lessonSource(l);
  const item=atlasItems.find(p=>p.id===art);
@@ -54,9 +60,9 @@ function lesson(root,l,review=false){
  form.onsubmit=e=>{
  e.preventDefault();if(send.disabled)return;send.disabled=true;send.hidden=true;
  const answers=new FormData(form);let count=0;
- form.querySelectorAll('fieldset').forEach((el,i)=>{el.disabled=true;const q=qs[i],ok=+answers.get('q'+i)===q.correct;if(ok)count++;Coach.record(l,q,+answers.get('q'+i));
+ form.querySelectorAll('fieldset').forEach((el,i)=>{el.disabled=true;const q=qs[i],ok=+answers.get('q'+i)===q.correct;if(ok)count++;
  el.querySelector('.explain').innerHTML='<div class="learn-box '+(ok?'good':'retry')+'"><strong>'+(ok?'Верно':'Разберём ошибку')+'</strong><p>'+esc(q.options[q.correct])+'. '+esc(q.why)+'</p></div>'});
- const record=evidence(l,count===qs.length,review);
+ const record=scoreLesson(l,l.quiz.map(q=>+answers.get('q'+qs.indexOf(q))),review);
  form.querySelector('#result').innerHTML='<h3>'+count+' из '+qs.length+' · '+(record.passed?'Самостоятельная проверка пройдена':'Повторите сложный момент')+'</h3><p>'+(record.passed?'Вернитесь к теме '+new Date(record.due).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Повторение сразу не повышает оценку памяти.':'Прочитайте объяснения. Следующая попытка начнётся из урока.')+'</p><div class="flow-btns">'+(record.passed&&after?navBtn(after,'Следующий урок'):'')+'<a class="btn" href="#progress">Мои результаты</a></div>';
  qs.forEach((q,i)=>{
   if(+answers.get('q'+i)===q.correct)return;

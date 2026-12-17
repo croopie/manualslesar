@@ -42,7 +42,7 @@ aside.innerHTML=`<button class="logo"><span class="logo-mark">${icon('wrench',24
  <div class="nav-label">На работе</div>${link('shift')}${link('journal')}
  <div class="rail-rule"></div>${link('dashboard')}
  <div id="cr-library">${link('guide')}${groups.map(([name,keys])=>'<div class="nav-label">'+name+'</div>'+keys.map(link).join('')).join('')}</div>
-</nav><div class="side-foot"><a class="cr-copy" href="#progress/backup">${icon('download',16)} Копия на ПК</a><div class="version">Учебная мастерская · 3.5</div></div>`;
+</nav><div class="side-foot"><a class="cr-copy" href="#progress/backup">${icon('download',16)} Копия на ПК</a><div class="version">Учебная мастерская · 3.6</div></div>`;
 function mode(value,remember=false){
  guided=value;
  if(remember)try{localStorage.setItem('mechanic-mode',guided?'guided':'free')}catch{}
@@ -102,12 +102,16 @@ function status(){
  const link=$('[data-key="memo"]'),reviews=Memo.due().length;
  link.querySelector('.note-badge')?.remove();
  if(reviews)link.insertAdjacentHTML('beforeend','<span class="note-badge">'+reviews+'</span>');
- const done=Object.values(get('lessons',{})).filter(v=>v?.passed).length;const box=$('#header-count');if(box)box.textContent=guided?Career.summary().won+' из 12 заявок':done+' из '+lessons.length+' уроков'}
+ const done=Object.values(get('lessons',{})).filter(v=>v?.passed).length;const box=$('#header-count');if(!box)return;
+ if(!guided){box.textContent=done+' из '+lessons.length+' уроков';return}
+ const initial=Career.summary(),extra=Campaign.summary();
+ box.textContent=initial.bays<4?initial.won+' из 12 заявок':(12+extra.won)+' из '+(12+extra.total)+' заявок';
+}
 window.addEventListener('mlprogress',status);
 window.renderRoute=()=>{
- Career.leave();
+ Campaign.leave();
  if(active==='journal')Journal.release();
- if(active==='english'&&window.speechSynthesis)window.speechSynthesis.cancel();
+ if((active==='english'||active==='career')&&window.speechSynthesis)window.speechSynthesis.cancel();
  if(window.stopLabMotion)window.stopLabMotion();
  if($('#overlay').open)$('#overlay').close();
  let [page,detail='']=location.hash.slice(1).split('/');try{detail=decodeURIComponent(detail)}catch{detail=''}
@@ -115,7 +119,7 @@ window.renderRoute=()=>{
  if(page==='career'&&!guided)mode(true,true);
  if(page==='dashboard'&&guided)mode(false,true);
  // The career lobby is navigation. Only time spent solving a task is study time.
- studyTime.enter(page==='career'&&!['job','challenge','review'].includes(detail)?'':page);
+ studyTime.enter(page==='career'&&!detail.startsWith('replay-')&&!['job','challenge','review','mission','final','recall'].includes(detail)?'':page);
  active=page;const [label,,title,desc]=pages[page];
  document.title=label+' · Механик.лаб';
  document.querySelectorAll('.nav-link').forEach(a=>{a.classList.toggle('active',a.dataset.key===page);if(a.dataset.key===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -135,7 +139,7 @@ window.renderRoute=()=>{
    $('#heading').insertAdjacentHTML('beforebegin','<a id="cr-return" href="#career">'+icon('back',16)+' К карьере</a>');
  }
  const renders={career:Career.render,dashboard,damage:Damage.render,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
- window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);Career.guidance();
+ window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);
 };
 window.addEventListener('hashchange',window.renderRoute);
 setInterval(()=>{status();if(active==='career')Career.refresh();if(active==='dashboard'){const a=document.querySelector('.study-strip a[href="#memo/review"]'),n=Memo.due().length;if(a&&n){a.innerHTML=icon('bookmark',17)+' Повторить · '+n;a.classList.add('due')}}},30000);

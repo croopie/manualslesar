@@ -1,0 +1,49 @@
+.cf-case{max-width:810px;margin-inline:auto;container-type:inline-size;overflow-wrap:anywhere;scroll-margin-top:14px}
+.cf-case.panel{padding:0;overflow:hidden}
+.cf-brief{background:linear-gradient(120deg,#f2efff,#f9f8ff);border-bottom:1px solid #dedaf2;padding:clamp(17px,4cqi,28px)}
+.cf-top,.cf-top span,.cf-controls,.cf-field,.cf-options button{display:flex;align-items:center;gap:10px}
+.cf-top{justify-content:space-between;flex-wrap:wrap;gap:6px;color:#5745ac;font-size:13px;font-weight:650}
+.cf-meter>span{gap:4px}
+.cf-meter i{height:7px;width:19px;background:#e0ddf0;border-radius:8px}
+.cf-meter .cf-active{background:#6549d8}
+.cf-meter .cf-done{background:#229674}
+.cf-brief h2{font-size:clamp(21px,4cqi,28px);line-height:1.22;margin:12px 0 8px}
+.cf-case p,.cf-feedback{font-size:15px;line-height:1.52}
+.cf-body{padding:clamp(17px,4cqi,28px)}
+.cf-mode{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.cf-stage h3{font-size:clamp(18px,3.5cqi,22px);line-height:1.35;margin:8px 0 5px}
+.cf-instruction{color:#62697f}
+.cf-options{display:grid;gap:9px;margin-top:15px}
+.cf-options button{padding:13px;min-height:48px;line-height:1.4;font-weight:550;font-size:15px;border:1px solid #d7dae8;border-radius:13px;text-align:left;background:#fff}
+.cf-options button:hover:enabled{background:#f8f7ff;border-color:#9985e9}
+.cf-mark{display:grid;place-items:center;background:#f8f9fc;color:var(--accent);border:1px solid #c7cada;width:25px;height:25px;font-weight:700;font-size:14px;border-radius:8px;flex-shrink:0}
+.cf-stage[data-mode="choice"] .cf-mark{border-radius:50%}
+.cf-options button[aria-pressed=true]{border-color:#7860d3;background:#f4f2ff;color:#483591;opacity:1}
+.cf-options button[aria-pressed=true] .cf-mark{background:var(--accent);color:white;border-color:var(--accent)}
+.cf-controls{justify-content:flex-end;flex-wrap:wrap;margin-top:17px}
+.cf-count{color:#62697f;font-size:14px;font-weight:600}
+.cf-undo{margin-right:auto}
+.cf-given{padding:14px 16px;margin:15px 0;border-radius:12px;background:#f3f5fa}
+.cf-given div{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;align-items:baseline}
+.cf-given div+div{padding-top:9px;margin-top:9px;border-top:1px solid #e0e2ee}
+.cf-given dt{font-size:15px;color:#525975}
+.cf-given dd{margin:0;font-weight:700;color:#403891;font-size:17px;font-variant-numeric:tabular-nums}
+.cf-field{font-weight:600;flex-wrap:wrap}
+.cf-field input.cf-value{flex:1 1 95px;max-width:230px;font-variant-numeric:tabular-nums;font-size:16px}
+.cf-field strong{color:#55438f}
+.cf-hint{margin-top:10px}
+.cf-hint summary{padding:9px 0;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}
+.cf-hint p{color:#4f456e}
+.cf-feedback:not(:empty){margin-top:16px;border-radius:12px;color:#7d3d02;background:#fff1db;padding:14px}
+.cf-feedback.cf-right{background:#e0f6ee;color:#135d4a}
+.cf-next,.cf-finish{margin-top:16px}
+@container(max-width:500px){
+ .cf-controls{justify-content:space-between}
+ .cf-options button{font-size:14px;padding:11px}
+ .cf-controls .cf-check,.cf-next,.cf-finish{width:100%}
+ .cf-meter i{width:12px}
+ .cf-count{font-size:13px}
+ .cf-field input.cf-value{max-width:none}
+ .cf-field span{width:100%}
+ .cf-given dd{font-size:16px}
+}

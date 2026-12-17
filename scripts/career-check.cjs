@@ -57,7 +57,7 @@ async function main(){
     return Career.jobs;
   });
   // Never award equipment or open a trial merely by following a link.
-  for(const detail of ['earned','challenge','review']){
+  for(const detail of ['earned','challenge','review','replay-intro-0']){
     await go(detail);
     assert.deepEqual(await read(),{jobs:[],bays:0,active:null},detail);
     assert.equal(await page.locator('.ct-bench').count(),0);
@@ -183,9 +183,13 @@ async function main(){
     assert.equal((await read()).bays,record.bays+1);
     await go('challenge');
     assert.equal(await page.locator('[id^="qa-trial-"]').count(),0,'Повторный зачёт испытания');
+    const unlocked=await read();
+    await go('replay-intro-'+record.bays);
+    await click('#qa-trial-'+record.bays);
+    assert.deepEqual(await read(),unlocked,'Разминка изменила вводную карьеру');
   }
   await go();
-  await page.waitForSelector('.cr-path');
+  await page.waitForSelector('.cp-hero');
   await fit('продолжение');
   assert.deepEqual(await summary(),{won:12,bays:4,remembered:1,due:0});
   assert.deepEqual(await page.evaluate(()=>Lab.get('lessons',{})),before,'Карьера влияет на зачёты уроков');
@@ -201,20 +205,18 @@ async function main(){
   assert.equal(coverage.extra,56);
   assert.equal(coverage.count,1);
   assert.equal(coverage.next,'#course/l01');
-  await click('.cr-path-main a');
-  await page.waitForSelector('#cr-return.cr-guidance');
-  await click('#test-lesson');
-  await page.evaluate(()=>{
-    const lesson=lessons.find(l=>l.id==='l01');
-    for(const el of document.querySelectorAll('.lesson-quiz fieldset')){
-      const question=lesson.quiz.find(q=>el.querySelector('legend').textContent.endsWith(q.q));
-      el.querySelector('input[value="'+question.correct+'"]').click();
-    }
-  });
-  await click('#score');
-  await page.waitForSelector('#cr-return.cr-passed');
-  await click('#result .btn.primary[href="#career"]');
-  await page.waitForSelector('.cr-path-main a[href="#course/l03"]');
+  // Keep playing through the transition from the introductory jobs.
+  await click('[data-cr-start]');
+  await click(first);
+  await click(next);
+  await click(first);
+  await click(first);
+  await click(next);
+  const length=await page.evaluate(()=>Campaign.next(Campaign.state()).words.length);
+  for(let i=0;i<length;i++)await click('[data-word="'+i+'"]');
+  await click('[data-cr-submit]');
+  await page.waitForURL('**#career/receipt');
+  assert.equal(await page.evaluate(()=>Campaign.next(Campaign.state()).id),'course/l03');
   assert.equal(await page.evaluate(()=>Career.path().count),2);
   const saved=await read();
   await page.evaluate(()=>{
@@ -228,7 +230,7 @@ async function main(){
       try{backupTools.parseBackup(JSON.stringify(copy))}catch{rejected=true}
       if(!rejected)throw Error('Повреждённая карьера принята');
     }
-    const old=JSON.parse(json);delete old.data.career;
+    const old=JSON.parse(json);delete old.data.career;delete old.data.campaign;
     backupTools.restore(backupTools.parseBackup(JSON.stringify(old)).data);
     if(Career.summary().won||!Lab.get('lessons',{}).l02?.passed)throw Error('Перенос прежней версии');
     backupTools.restore(backupTools.parseBackup(json).data);

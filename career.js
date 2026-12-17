@@ -33,8 +33,11 @@ function kit(s){
 function collection(){
  const s=state();
  const body=modal('Коллекция',`<p>${summary(s).remembered} из ${jobs.length} тем удалось вспомнить после перерыва от суток. Выбери предмет, чтобы узнать, когда он нужен.</p>
- ${chapters.map((c,k)=>`<section class="cr-group"><h3>${esc(c)}</h3><div class="cr-shelf">${jobs.slice(3*k,3*k+3).map((_,i)=>bits(s,i+k*3)).join('')}</div></section>`).join('')}`);
+ ${chapters.map((c,k)=>`<section class="cr-group"><h3>${esc(c)}</h3>
+ ${k<s.bays?`<button class="text-link" data-intro-replay="${k}">Повторить испытание «${esc(CareerTrials.names[k])}»</button>`:''}
+ <div class="cr-shelf">${jobs.slice(3*k,3*k+3).map((_,i)=>bits(s,i+k*3)).join('')}</div></section>`).join('')}`);
  bindKit(body);
+ body.querySelectorAll('[data-intro-replay]').forEach(b=>b.onclick=()=>go('replay-intro-'+b.dataset.introReplay));
 }
 function detail(i){
  const s=state(),j=jobs[i],r=s.jobs[i],[name,what,action,href]=j.reward;
@@ -82,7 +85,7 @@ function rules(){
  <h3>2. Реши похожий случай сам</h3><p>Обстоятельства изменятся. Объясни своё решение вслух, потом выбери вариант. В конце собери короткую фразу на английском. Ошибки можно исправить.</p>
  <h3>3. Собери верстак</h3><p>Каждое дело приносит предмет. Нажми на него, чтобы перейти к связанной тренировке. После трёх заявок пройди испытание и открой новую главу.</p>
  <h3>4. Вспомни через время</h3><p>С подсказкой или ошибкой тема вернётся через 10 минут. При успехе интервалы растут до 1, 3, 7, 14 и 30 дней. Звезда означает, что ты ответил верно после перерыва от суток. Предметы за ошибку не пропадают.</p>
- <p>После четырёх испытаний пойдём по полному курсу. Его зачёты учитываются отдельно. Свободный режим и помощь на смене доступны сразу.</p>
+ <p>После четырёх испытаний откроются ещё 20 глав с заявками, проверками на стендах и новыми предметами. Зачёты уроков и упражнений сохраняются. Свободный режим и помощь на смене доступны сразу.</p>
  <p class="muted fine">Это учебные задачи. Для работы на машине нужны допуск, наставник и руководство изготовителя.</p></div>`);
 }
 function memory(s){
@@ -93,23 +96,9 @@ function memory(s){
  <p>${queue.length?'Один короткий случай без конспекта. Можно продолжить и вернуться позже.':'До повтора можно брать следующие задания.'}</p></div>
  ${queue.length?button('review','Вспомнить',''):''}</div>`;
 }
-function roadmap(){
- const p=path(),{next,current,all,count}=p;
- const lesson=next?.href.startsWith('#course/');
- return `<section class="cr-path"><div class="cr-row"><h1>Работа по специальности</h1><button class="text-link" data-collection>${icon('case',16)} Коллекция</button></div>
- <div class="cr-path-main panel">${label(current?'Глава '+(p.chapters.indexOf(current)+1)+' · '+current.title:'Все главы пройдены')}
- <h2>${esc(next?.title||'Маршрут завершён')}</h2>
- <p>${esc(next?.why||'Вернись к сложным случаям и проверь себя на смешанном экзамене.')}${lesson?' Для зачёта ответь на оба вопроса урока.':''}</p>
- <div class="flow-btns"><a class="btn primary" href="${next?.href||'#coach/exam'}">${next?'Приступить':'К экзамену'} ${icon('next',16)}</a></div></div>
- <div class="cr-row"><b>Полный курс</b><span>${count} из ${all.length} шагов</span></div>
- <progress value="${count}" max="${all.length}"></progress>
- <p class="muted fine">Это отдельный зачёт за реальные решения в разделах. Уже выполненные задания учтены.</p>
- <details><summary>Все главы маршрута</summary>${p.chapters.map(c=>`<div class="cr-row"><span>${esc(c.title)}</span><b>${c.steps.filter(x=>x.done).length} / ${c.steps.length}</b></div>`).join('')}</details></section>`;
-}
 function home(root,s){
  root.dataset.reminders=due(s).length;
- const full=stage(s)==='path';
- root.innerHTML=(full?roadmap():intro(s))+memory(s)+(full?'':kit(s));
+ root.innerHTML=intro(s)+memory(s)+kit(s);
  bindKit(root);
  const start=root.querySelector('[data-cr-start]');
  if(start)start.onclick=()=>nextAction(s);
@@ -140,11 +129,11 @@ const structure=[
  'Что возвращается? → действие → куда? Перед направлением поставь to.',
  'Расход — flow rate. Сначала назови параметр, затем поставь is и дай оценку.'
 ];
-function sentence(box,j,s){
+function sentence(box,j,s,store=save,submitOrder=Career.complete,done=()=>finish('earned')){
  const a=s.active,picked=a.words,indices=j.words.map((_,i)=>i);
  const bank=shuffle(indices);
  if(bank.every((v,i)=>v===i))bank.push(bank.shift());
- box.innerHTML=`${label('Передай мастеру · English A1')}<h2>${esc(j.ru)}</h2>
+ box.innerHTML=`${label('Передай мастеру · English')}<h2>${esc(j.ru)}</h2>
  <p>Собери фразу по словам. Нажми на выбранное слово, чтобы убрать его.</p>
  <div class="cr-line" aria-live="polite" lang="en"></div>
  <div class="cr-bank" lang="en">${bank.map(i=>`<button type="button" data-word="${i}">${esc(j.words[i])}</button>`).join('')}</div>
@@ -152,21 +141,21 @@ function sentence(box,j,s){
  <div class="flow-btns">${button('submit','Передать мастеру')}<button class="cr-info" data-hint>${icon('guide',16)} Как построить фразу</button></div>`;
  const line=box.querySelector('.cr-line'),tip=box.querySelector('.cr-tips'),submit=box.querySelector('[data-cr-submit]');
  function redraw(){
-   save(s);
-   line.innerHTML=picked.map((v,i)=>`<button data-remove="${i}" aria-label="Убрать ${esc(j.words[v])}">${esc(j.words[v])}</button>`).join('')+(picked.length===indices.length?'.':'');
+   store(s);
+   line.innerHTML=picked.map((v,i)=>`<button data-remove="${i}" aria-label="Убрать ${esc(j.words[v])}">${esc(j.words[v])}</button>`).join('')+(picked.length===indices.length?j.en.slice(-1):'');
    line.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{picked.splice(+b.dataset.remove,1);redraw()});
    box.querySelectorAll('[data-word]').forEach(b=>b.disabled=picked.includes(+b.dataset.word));
    submit.disabled=picked.length!==indices.length;
  }
  box.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.word);redraw()});
  const hint=()=>{
-   a.help=true;save(s);
-   tip.textContent=structure[s.jobs.length];
+   a.help=true;store(s);
+   tip.textContent=j.hint||structure[s.jobs.length];
  };
  box.querySelector('[data-hint]').onclick=hint;
  submit.onclick=()=>{
-   if(Career.complete(s))return finish('earned');
-   const k=picked.findIndex((v,i)=>v!==i);
+   if(submitOrder(s))return done();
+   const k=picked.findIndex((v,i)=>j.words[v]!==j.words[i]);
    picked.splice(k);
    hint();
    tip.textContent+=' Попробуй со слова «'+j.words[k]+'». Верную часть оставили.';
@@ -250,10 +239,17 @@ function review(root,s){
    box.querySelector('[data-cr-next]').onclick=()=>go(more?'review':'');
  });
 }
-function trial(root,s){
- const n=s.bays;
+function replayDone(root){
+ root.innerHTML=header('Повтор испытания')+`<section class="cr-win panel">
+ ${icon('check',36)}<h1>Испытание пройдено ещё раз</h1>
+ <p>Награда уже в коллекции. Текущая заявка и сроки повторения сохранились.</p>
+ <a href="#career" class="btn primary">Вернуться в карьеру</a></section>`;
+ window.scrollTo(0,0);
+}
+function trial(root,s,n=s.bays){
  root.innerHTML=header('Испытание '+(n+1)+' / 4')+`<h1 class="cr-trial-heading">${esc(CareerTrials.names[n])}</h1><div class="cr-trial"></div>`;
  CareerTrials.render(root.querySelector('.cr-trial'),n,()=>{
+   if(n<s.bays)return replayDone(root);
    const fresh=state();
    if(!root.isConnected||stage(fresh)!=='challenge'||fresh.bays!==n)return;
    fresh.bays++;
@@ -266,8 +262,8 @@ function unlocked(root,s){
  <section class="panel cr-win"><div class="cr-prizes">${jobs.slice((n-1)*3,n*3).map(art).join('')}</div>
  ${label('Пройдено глав · '+n+' / 4')}<h1>${esc(chapters[n-1])} ✓</h1>
  <h2>${esc(full?'Открыт полный маршрут':'Открыта глава «'+chapters[n]+'»')}</h2>
- <p>${full?'Теперь работаем с задачами всей мастерской. Пройденные уроки и упражнения уже учтены.':esc(notes[n])}</p>
- ${button('next',full?'Перейти к маршруту':'Перейти к новой главе')}</section>`;
+ <p>${full?'Впереди 20 глав. Бери заявки, решай дела в конце каждой главы и собирай оборудование. Пройденные раньше уроки и упражнения зачтём.':esc(notes[n])}</p>
+ ${button('next',full?'Взять новую смену':'Перейти к новой главе')}</section>`;
  root.querySelector('[data-cr-next]').onclick=()=>go('');
 }
 function render(root,where){
@@ -276,48 +272,15 @@ function render(root,where){
  if(where==='job'&&at==='job')return job(root,s);
  if(where==='earned'&&s.jobs.length>s.bays*3&&!s.active)return earned(root,s);
  if(where==='challenge'&&at==='challenge')return trial(root,s);
+ const replay=/^replay-intro-([0-3])$/.exec(where);
+ if(replay&&+replay[1]<s.bays)return trial(root,s,+replay[1]);
  if(where==='unlocked'&&s.bays)return unlocked(root,s);
  if(where==='review'&&due(s).length)return review(root,s);
+ if(at==='path')return Campaign.render(root,where);
  home(root,s);
 }
-// Follow existing assessments. A page visit by itself cannot complete a step.
-function guidance(){
- const bar=document.querySelector('#cr-return');
- if(!bar||state().bays!==chapters.length)return;
- const {next,current}=path();
- if(!next||next.href!==location.hash)return;
- const initial=next.href;
- bar.classList.add('cr-guidance');
- bar.innerHTML=icon('back',16)+'<span><b>К карьере · '+esc(current.title)+'</b><small>'+esc(next.why)+'</small></span>';
- const update=e=>{
-   if(!bar.isConnected||initial!==location.hash)return;
-   if(e.detail==='times')return;
-   const after=path();
-   if(!after.all.find(task=>task.href===initial)?.done)return;
-   bar.classList.add('cr-passed');
-   const done=after.current?.title!==current.title;
-   bar.innerHTML=icon('check',19)+'<span><b>'+(done?'Глава пройдена · '+esc(current.title):'Шаг пройден')+'</b><small>'+
-     (after.next?'Дальше · '+esc(after.next.title):'Все задачи маршрута решены')+'</small></span>'+icon('next',18);
-   if(initial.startsWith('#course/')){
-     const controls=document.querySelector('#result .flow-btns');
-     if(controls){
-       controls.querySelector('[data-go="course"]')?.remove();
-       controls.insertAdjacentHTML('afterbegin','<a class="btn primary" href="#career">Продолжить карьеру '+icon('next',16)+'</a>');
-     }
-   }
-   bar.setAttribute('aria-live','polite');
-   off();
- };
- const listener=e=>queueMicrotask(()=>update(e));
- const off=()=>window.removeEventListener('mlprogress',listener);
- window.addEventListener('mlprogress',listener);
- cleanup=off;
-}
-let cleanup=null;
-function leave(){
- cleanup?.();cleanup=null;
-}
 function refresh(){
+ Campaign.refresh();
  const root=document.querySelector('.cr-root[data-reminders]');
  if(!root||document.hidden)return;
  const s=state(),n=due(s).length;
@@ -334,9 +297,9 @@ function refresh(){
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('focus',refresh);
 window.addEventListener('storage',e=>{
- if(e.key!==Lab.prefix+'career')return;
- Lab.cache.delete('career');
+ if(![Lab.prefix+'career',Lab.prefix+'campaign'].includes(e.key))return;
+ Lab.cache.delete(e.key.slice(Lab.prefix.length));
  if(document.querySelector('.cr-root'))window.renderRoute();
 });
-Object.assign(Career,{render,guidance,leave,refresh});
+Object.assign(Career,{render,refresh,sentence,collection,options,feedback,header,finish,replayDone});
 })();

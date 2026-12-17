@@ -16,7 +16,7 @@ const skills=window.practicalSkills=[
  ['Объясниться с мастером на английском','Понять просьбу на слух и уточнить незнакомую часть команды.','Назвать узел, симптом, обстоятельства и результат проверки.','Отличить I think от I checked и попросить повторить важные числа.']
 ];
 const states=['Ещё не выполнял','Наблюдал работу','Выполнил с помощью','Выполнил самостоятельно под наблюдением'];
-const validKeys=['career','damage','coach','memo','exam','garage','bench','a2','times','english','math','lessons','diagnostics','atlas','hydraulics','readings','practice'];
+const validKeys=['campaign','career','damage','coach','memo','exam','garage','bench','a2','times','english','math','lessons','diagnostics','atlas','hydraulics','readings','practice'];
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const isInt=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
 const list=(v,ok)=>Array.isArray(v)&&v.every(ok);
@@ -28,7 +28,8 @@ function validData(d){
  if('readings'in d&&!list(d.readings,x=>readings.some(r=>r.id===x)))return false;
  for(const [key,item] of Object.entries(d.lessons||{}))if(!obj(item)||!lessons.some(l=>l.id===key)||item.passed!==undefined&&typeof item.passed!=='boolean'||item.due!==undefined&&!Number.isFinite(item.due))return false;
  for(const [key,v] of Object.entries(d.practice||{}))if(!isInt(+key,skills.length-1)||!obj(v)||!isInt(v.stage,3)||typeof v.note!=='string')return false;
- for(const [key,check] of Object.entries({career:Career.valid,damage:Damage.valid,coach:Coach.valid,memo:Memo.valid,exam:window.validExam,garage:window.validGarage,bench:window.validBench,a2:window.validA2}))if(key in d&&(!check||!check(d[key])))return false;
+ for(const [key,check] of Object.entries({campaign:Campaign.valid,career:Career.valid,damage:Damage.valid,coach:Coach.valid,memo:Memo.valid,exam:window.validExam,garage:window.validGarage,bench:window.validBench,a2:window.validA2}))if(key in d&&(!check||!check(d[key])))return false;
+ if(d.campaign&&d.career?.bays!==4)return false;
  if(d.math?.series&&(!obj(d.math.series)||!Object.entries(d.math.series).every(([id,r])=>mathTopics.some(t=>t.id===id)&&list(r,v=>isInt(v,9)&&v>=7)&&r.length<=3&&new Set(r).size===r.length)))return false;
  if('times'in d&&!studyTime.valid(d.times))return false;
  const en=d.english;
@@ -63,7 +64,7 @@ function restore(data){
 window.backupTools={parseBackup,backup,restore};
 window.renderProgress=(root,detail)=>{
  const d=snapshot(),done=Object.values(d.lessons||{}),en=d.english||{},cards=Object.values(en.cards||{}),count=x=>Object.keys(x||{}).length,dx=Object.values(d.diagnostics||{}),pr=d.practice||{},due=lessons.filter(l=>d.lessons?.[l.id]?.due<=Date.now()),stats=[
- ['career',Career.summary().won+' / '+Career.jobs.length,'Заявки в карьере · испытаний пройдено '+Career.summary().bays+' из 4'],
+ ['career',(Career.summary().won+Campaign.summary().won)+' / '+(Career.jobs.length+Campaign.summary().total),'Карьера · испытаний пройдено '+(Career.summary().bays+Campaign.summary().cleared)+' из '+(4+Campaign.chapters.length)],
  ['coach',Object.values(d.coach?.mistakes||{}).filter(x=>!x.fixedAt).length,'Ошибки уроков для разбора','errors'],
  ['coach',d.coach?.attempts||0,'Смешанные экзамены','exam'],
  ['course',done.filter(l=>l.passed).length+' / '+lessons.length,'Уроки с самостоятельной проверкой'],
