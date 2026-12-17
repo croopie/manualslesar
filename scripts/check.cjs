@@ -32,7 +32,7 @@ async function main(){
   });
   assert.deepEqual(check,[107,214,28,19,230,217,872,872,12,8,0]);
   const sections=await p.locator('a.nav-link').evaluateAll(links=>links.map(a=>a.dataset.key));
-  assert.equal(sections.length,17);
+  assert.equal(sections.length,18);
   for(const width of [360,768,1280]){
     await p.setViewportSize({width,height:900});
     for(const key of sections){
@@ -118,7 +118,7 @@ async function main(){
   assert.equal(await tab.locator('.sheet').count(),312);
   await tab.close();
   await go('progress');
-  assert.equal(await p.locator('.evidence button').count(),22);
+  assert.equal(await p.locator('.evidence button').count(),23);
   await click('.study-time summary');
   await p.locator('#study-pace').selectOption({label:'60'});
   assert.match(await p.locator('#pace-result').innerText(),/47–94/);
@@ -137,7 +137,7 @@ async function main(){
   await Promise.all([p.waitForEvent('load'),click('#restore-data')]);
   assert.deepEqual(await p.evaluate(()=>Lab.snapshot()),initial.data);
   assert.deepEqual(errors,[]);
-  console.log('Проверены автономные файлы, 17 разделов на трёх экранах, повторение, 5 опытов, 4 фрагмента, экспорт и восстановление.');
+  console.log('Проверены автономные файлы, 18 разделов на трёх экранах, повторение, 5 опытов, 4 фрагмента, экспорт и восстановление.');
  } finally {await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

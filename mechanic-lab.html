@@ -1056,6 +1056,273 @@ main{max-width:1500px;margin:auto;padding:32px clamp(22px,3.2vw,56px) 72px;outli
 }
 
 </style>
+<style>
+/* Career navigation */
+#aside .nav-link>span:first-of-type{min-width:0}
+#aside .nav-link small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1.35;margin-top:3px}
+#aside:not(.cr-compact) .nav-link{padding-block:7px;margin:1px 0}
+#aside:not(.cr-compact) .nav-link small{display:none}
+#aside:not(.cr-compact) #cr-guided small{display:block}
+#aside .nav-label{margin-top:15px;text-transform:uppercase;padding-bottom:6px}
+#aside:not(.cr-compact) .nav-label{margin-top:8px}
+#aside.cr-compact .nav-link{padding-block:14px;font-weight:600}
+#aside.cr-compact svg{align-self:center}
+#aside .logo{padding-bottom:25px}
+.cr-copy,.cr-back,.cr-info,#cr-return{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;text-decoration:none;color:var(--accent);min-height:36px}
+.cr-copy,.cr-info{color:var(--muted);font-size:13px}
+.cr-copy{padding-left:6px}
+.cr-info:hover,.cr-back:hover,.cr-copy:hover{color:var(--accent);text-decoration:underline}
+#cr-return{margin-bottom:10px}
+#content:has(.cr-root){max-width:1360px}
+.cr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cr-top{margin-bottom:22px}
+.cr-top h1{letter-spacing:-.038em}
+.cr-label{font-size:12px;line-height:1.45;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#6251bc}
+.cr-strip,.cr-steps{display:flex;gap:clamp(10px,1.5vw,24px);margin-bottom:22px}
+:is(.cr-strip,.cr-steps) span{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.35;font-weight:600;color:#666f86}
+:is(.cr-strip,.cr-steps) span:not(:last-child){flex:1}
+:is(.cr-strip,.cr-steps) span:not(:last-child):after{content:"";flex:1;height:1px;background:#dcdfe9;min-width:8px;margin-left:6px}
+:is(.cr-strip,.cr-steps) span.current{color:#5d43ce}
+:is(.cr-strip,.cr-steps) span.done{color:#127453}
+.cr-root i,.cr-options i{font-style:normal}
+:is(.cr-strip,.cr-steps,.cr-options) i{width:29px;height:29px;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:700;background:#eaecf3;color:#70778e;border-radius:50%}
+:is(.cr-strip,.cr-steps) .current i{background:#6347da;color:white;box-shadow:0 0 0 4px #ece8fd}
+:is(.cr-strip,.cr-steps) .done i{background:#def3ec;color:#127453}
+.cr-hero{position:relative;isolation:isolate;border-radius:24px;background:linear-gradient(108deg,#272248 0%,#372b72 55%,#5240a6);color:white;overflow:hidden;display:grid;grid-template-columns:1.08fr 1fr;align-items:center;box-shadow:0 5px 18px #312a680d}
+.cr-copybox{padding:clamp(24px,3.25vw,53px) 0 clamp(24px,3.25vw,53px) clamp(24px,3.25vw,53px);z-index:1}
+.cr-badge{font-size:13px;font-weight:600;line-height:1.5;color:#e4e1ff;display:flex;gap:11px;align-items:center}
+.cr-badge i{width:4px;height:4px;border-radius:50%;background:#b0a4e4}
+.cr-hero h2{font-size:clamp(29px,3vw,47px);margin:16px 0;line-height:1.11;letter-spacing:-.039em;max-width:19ch;text-wrap:balance}
+.cr-hero p{font-size:clamp(15px,1.2vw,18px);color:#ebe9ff;line-height:1.55;max-width:49ch}
+.cr-play{margin-top:26px}
+.btn.cr-primary{background:#ffcc5c;border-color:#ffcc5c;color:#2c2340;font-size:16px;padding:14px 21px;gap:18px;box-shadow:0 4px 0 #17102e45;border-radius:12px}
+.btn.cr-primary:hover{background:#ffda7e;color:#1d1942}
+.cr-machine{position:relative;display:flex;align-items:center;justify-content:center;height:100%;min-width:0;padding:0 5% 16px 0}
+.cr-machine:before{position:absolute;content:"";inset:0 0 0 -20%;z-index:-1;background:linear-gradient(90deg,#c9c2ff20 1px,transparent 1px),linear-gradient(#c9c2ff20 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(90deg,transparent,#000 75%)}
+.cr-machine>svg{filter:drop-shadow(0 14px 11px #12102d47);max-height:310px}
+.cr-vehicle>svg{width:100%;max-width:575px}
+.cr-vehicle>svg>g:last-child,.cr-vehicle>svg>g[stroke="#6952bd"],.cr-vehicle>svg>circle{display:none}
+.cr-blueprint{position:absolute;inset:12% 4% 15% 0;z-index:-1;background:radial-gradient(ellipse,#a69aff4f,transparent 72%)}
+.cr-blue-label{font-size:12px;letter-spacing:.04em;color:#e2dcff;position:absolute;bottom:8%;text-align:center}
+.cr-art{display:block;max-width:100%;width:100%}
+.cr-machine .cr-art{width:51%;max-height:235px}
+.cr-bundle .cr-art{width:30%}
+.cr-bundle .cr-art:nth-of-type(2){margin-top:-40px}
+.cr-bench{margin-top:30px}
+.cr-bench h2{font-size:22px}
+.cr-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:15px}
+.cr-slot,.cr-final{display:flex;align-items:center;gap:11px;padding:16px 13px;border:1px solid var(--line);border-radius:16px;text-align:left;background:white;min-width:0}
+.cr-slot:not(.locked):hover,.cr-slot.locked:hover{border-color:#aa9bef;box-shadow:0 3px 10px #43389710}
+.cr-slot.current{border-color:#c3b9fc}
+.cr-item{width:clamp(48px,4.2vw,68px);flex:none}
+.cr-slot.locked .cr-art{filter:grayscale(100%);opacity:.5}
+.cr-slot b,.cr-final b{font-size:14px;line-height:1.35;display:block}
+.cr-slot small,.cr-final small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.cr-slot.current small{color:#6547c9}
+.cr-slot.earned small,.cr-final.complete{color:var(--green)}
+.cr-final{background:#efedf9;border:1px dashed #c5bdea;color:#50436f}
+.cr-final small{margin:0 0 4px;color:#655982}
+.cr-group{margin-top:22px}
+.cr-group .cr-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cr-group .cr-slot{padding:9px;gap:8px}
+.cr-group .cr-item{width:43px}
+.cr-memory{display:flex;align-items:center;gap:13px;color:#676e85;border-left:3px solid #d4cee9;margin-top:22px;padding:4px 17px;font-size:14px}
+.cr-memory div{flex:1}
+.cr-memory p{font-size:13px;margin-top:3px}
+.cr-memory.ready{background:#f1eeff;padding:14px 17px;border-radius:12px;color:#50438d;border-color:var(--accent)}
+.cr-memory.ready b{font-size:16px}
+.cr-rules p,.cr-tool p{margin:6px 0 18px}
+.cr-tool{display:grid;grid-template-columns:135px 1fr;gap:22px}
+.cr-tool h3{margin-top:8px}
+.cr-tool .cr-english{font-weight:650;margin-bottom:2px}
+.cr-tool .cr-back{margin-top:15px}
+.cr-tool .cr-medal{width:100%;height:auto}
+.cr-medal,.cr-prizes{display:flex;align-items:center;justify-content:center;gap:10px;width:128px;aspect-ratio:1;margin:auto;border-radius:50%;background:radial-gradient(#fff7ce,#ffefba);padding:15px;box-shadow:0 0 0 7px #fffbeb}
+.cr-medal .cr-art,.cr-prizes .cr-art{filter:drop-shadow(0 4px 1px #48392720)}
+.cr-prizes{width:min(290px,85%);aspect-ratio:auto;border-radius:22px}
+.cr-prizes .cr-art{width:30%}
+.cr-win{max-width:690px;margin:auto;text-align:center;padding:clamp(22px,3.8vw,55px);background:radial-gradient(ellipse at top,#f2efff 0%,transparent 62%),white}
+.cr-win :is(.cr-medal,.cr-prizes){margin-bottom:25px;animation:cr-award .38s ease-out}
+@keyframes cr-award{0%{opacity:0;transform:scale(.75) rotate(-8deg)}80%{transform:scale(1.06) rotate(2deg)}}
+.cr-win h1,.cr-win p{margin:10px auto}
+.cr-win p{max-width:54ch}
+.cr-win h2{font-size:18px;margin-top:23px}
+.cr-win .flow-btns{justify-content:center}
+.cr-phrase{margin:18px 0;padding:14px;border-radius:10px;background:#f5f5fa}
+.cr-phrase p{margin:6px 0 0}
+.cr-win>.btn{margin-top:15px}
+.cr-path{max-width:890px;margin:auto}
+.cr-path-main{margin:24px 0;border-left:4px solid var(--accent)}
+.cr-path-main h2{margin:11px 0}
+.cr-path progress{margin:12px 0 6px;width:100%;accent-color:var(--accent)}
+.cr-path details{margin-top:24px}
+.cr-path summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.cr-path details .cr-row{padding:10px 0;border-bottom:1px solid var(--line)}
+
+.cr-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start;gap:20px}
+.cr-note{background:linear-gradient(135deg,#eeebff,#f9f8ff);border-color:#dfd9f5}
+.cr-stamp{width:66px;float:right;margin-left:12px}
+.cr-note h1{font-size:clamp(23px,2vw,32px);margin:12px 0 14px}
+.cr-brief{margin-top:16px;border-top:1px solid #d7d3ef;padding-top:16px}
+.cr-task h2,.cr-review>h1{font-size:clamp(20px,1.6vw,26px);margin-bottom:17px;line-height:1.32}
+.cr-task .cr-label{margin-bottom:12px}
+.cr-task p,.cr-feedback p,.cr-note p,.cr-brief{line-height:1.6}
+.cr-review{max-width:740px;margin:auto}
+.cr-review h1{font-size:14px;color:var(--accent);margin-bottom:12px}
+.cr-review p{margin-top:10px}
+.cr-review .btn{margin-top:15px}
+.cr-options{display:grid;gap:10px}
+.cr-options button{display:flex;gap:11px;align-items:center;text-align:left;border:1px solid #dbdfea;background:white;border-radius:13px;padding:14px;line-height:1.45;font-weight:550}
+.cr-options button:hover,.cr-bank button:hover:enabled{border-color:#9887ef;background:#f7f5ff}
+.cr-options button:hover i{background:var(--accent);color:white}
+.cr-task>.cr-info{margin-top:13px}
+.cr-feedback,.cr-tips:not(:empty){margin:18px 0;padding:16px;border-radius:12px;background:#fff4de;color:#783f15}
+.cr-feedback.correct{background:#e5f6ee;color:#135943}
+.cr-feedback p{margin-top:6px}
+.cr-tips:not(:empty){background:#f1effe;color:#4f4293;margin-top:12px}
+.cr-bank,.cr-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cr-line{padding:11px;margin:18px 0;min-height:70px;border:1px dashed #bcb1eb;background:#f7f6ff;border-radius:13px}
+.cr-line:empty:after{content:"…";padding-left:9px;color:var(--muted)}
+.cr-bank button,.cr-line button{font-weight:600;border:1px solid #d3d5e3;border-radius:10px;padding:9px 12px;min-height:42px;box-shadow:0 2px 0 #dedeea}
+.cr-line button{background:white;color:#5740b2}
+.cr-trial-heading{margin-bottom:18px}
+@media(max-width:1260px){
+ .cr-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cr-strip{gap:12px}
+ .cr-strip span{font-size:13px}
+ .cr-strip span:not(:last-child):after{margin-left:0}
+}
+@media(max-width:820px){
+ .cr-work{grid-template-columns:1fr;gap:14px}
+ .cr-top,.cr-steps,.cr-strip{margin-bottom:16px}
+ .cr-strip span{font-size:12px;gap:5px}
+ .cr-group .cr-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cr-item{width:50px}
+ .cr-note h1{font-size:21px}
+ .cr-stamp{width:52px}
+ .cr-note p,.cr-brief{font-size:15px}
+}
+@media(max-width:690px){
+ .cr-hero{grid-template-columns:1fr;border-radius:19px}
+ .cr-copybox{padding:18px 22px 24px}
+ .cr-hero h2{font-size:28px;max-width:none;margin:12px 0}
+ .cr-machine{grid-row:1;height:150px;padding:0}
+ .cr-machine:before{mask-image:linear-gradient(transparent,#000,transparent)}
+ .cr-machine>svg{height:100%;width:100%}
+ .cr-vehicle>svg{margin-top:13px}
+ .cr-machine .cr-art{height:85%;margin-top:15px}
+ .cr-bundle .cr-art{max-width:95px}
+ .cr-bundle .cr-art:nth-of-type(2){margin-top:-5px}
+ .cr-blue-label{display:none}
+ .cr-play{margin-top:18px}
+ .cr-primary{width:100%}
+ .cr-strip,.cr-steps{gap:8px}
+ .cr-steps span,.cr-strip span{flex-direction:column;flex:1;font-size:11px;position:relative;text-align:center}
+ .cr-steps span:not(:last-child):after,.cr-strip span:not(:last-child):after{position:absolute;top:14px;left:calc(50% + 20px);width:calc(100% - 32px);margin:0}
+ .cr-top h1{font-size:24px}
+ .cr-top{gap:4px}
+ .cr-top .cr-label{font-size:11px;letter-spacing:.035em}
+ .cr-info{font-size:12px;gap:4px}
+ .cr-slot,.cr-final{flex-direction:column;align-items:flex-start;padding:13px;gap:6px}
+ .cr-final{justify-content:center}
+ .cr-shelf{gap:10px}
+ .cr-slot b,.cr-final b{font-size:13px}
+ .cr-bench{margin-top:22px}
+ .cr-bench h2{font-size:19px}
+ .cr-bench .text-link{font-size:13px}
+ .cr-memory{flex-wrap:wrap;gap:9px;padding:4px 10px}
+ .cr-memory>div{min-width:160px}
+ .cr-memory .btn{width:100%}
+ .cr-tool{grid-template-columns:1fr}
+ .cr-tool .cr-medal{width:95px}
+ .cr-tool .cr-back{margin-top:6px}
+ .cr-work .cr-task h2{font-size:19px}
+ .cr-options button{font-size:15px;padding:12px}
+ .cr-note .cr-brief{margin-top:10px;padding-top:10px}
+}
+@media(max-width:370px){
+ .cr-strip span{font-size:10px}
+ .cr-strip,.cr-steps{gap:4px}
+ .cr-shelf{gap:8px}
+ .cr-item{width:42px}
+ .cr-copybox{padding-inline:17px}
+ .cr-steps span{min-width:0;font-size:10px}
+}
+
+.cr-lab{background:white;margin-top:15px;padding:12px;border-radius:14px;text-align:center}
+.cr-lab figure svg{display:block;width:100%;max-width:370px;margin:auto}
+.cr-lab .btn{margin-top:10px;color:var(--accent);font-size:13px}
+.cr-lab [role=status]:not(:empty){margin-top:10px;color:var(--muted);font-size:13px}
+.cr-gear{transition:transform .85s ease-in-out}
+.cr-intake{font-size:14px;font-weight:600;line-height:1.65;color:#5744ac}
+.cr-amount{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:14px}
+.cr-amount b,.cr-amount span{display:block;border-radius:6px;padding:6px;background:#f3f0ff}
+.cr-amount span{background:#ffde93;margin-top:4px}
+#cr-return.cr-guidance{display:flex;gap:14px;padding:12px 17px;background:#efecff;border:1px solid #d9d3ff;border-radius:14px;line-height:1.4;color:#5846b2;margin-bottom:18px}
+#cr-return.cr-guidance span{flex:1}
+#cr-return.cr-guidance small{display:block;color:#4f566f;font-weight:500;margin-top:4px;font-size:13px}
+#cr-return.cr-guidance.cr-passed{position:sticky;top:5px;background:#ddf6ed;border-color:#b6e4d3;color:#145640;z-index:4;box-shadow:0 4px 14px #1e24420f}
+
+</style>
+<style>
+.ct-bench{container-type:inline-size;max-width:760px;margin-inline:auto}
+.ct-work,.ct-work form,.ct-socket,.ct-why{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ct-work h3{font-size:clamp(18px,3.8cqi,23px);letter-spacing:-.02em;line-height:1.3}
+.ct-work p,.ct-feedback{font-size:15px;line-height:1.52}
+.ct-work small{font-size:13px;color:var(--muted);text-align:center}
+.ct-kicker{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.ct-work button:not(.btn){padding:12px;background:#fff;border:1px solid #d9dcef;color:var(--ink);border-radius:12px;line-height:1.4;font-weight:600;min-height:46px}
+.ct-work button:not(.btn):hover:enabled{border-color:var(--accent);background:#f7f5ff}
+.ct-work button:not(.btn)[aria-pressed=true]{color:#4632a1;background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ct-work button[aria-pressed=true]:disabled{opacity:1}
+.ct-feedback:not(:empty){margin-top:15px;padding:14px;border-radius:12px;background:#fff3df;color:#7c410c;overflow-wrap:anywhere}
+.ct-feedback.ct-good{background:#e6f8ee;color:#11583f}
+.ct-finish{margin-top:16px}
+.ct-steps,.ct-picks{display:grid;gap:7px;list-style:none;padding:0;margin:0}
+.ct-steps li,.ct-picks button{display:flex;gap:10px;align-items:center;text-align:left;font-size:14px;line-height:1.4}
+.ct-steps li{padding:9px 12px;border:1px dashed #ccd0e5;border-radius:12px;color:#626b87}
+.ct-steps .ct-filled{background:#f4f3fc;color:#43377f;border-style:solid}
+.ct-steps span,.ct-picks span{display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;width:24px;height:24px;border-radius:7px;background:#edeef6;color:#525779}
+.ct-filled span,.ct-picks span{background:var(--accent);color:white}
+.ct-actions,.ct-limits,.ct-heads,.ct-vessels,.ct-drawing{display:flex;align-items:stretch;gap:10px;justify-content:center}
+.ct-actions,.ct-limits{flex-wrap:wrap}
+.ct-actions button,.ct-heads button,.ct-limits button{flex:1 1 0}
+.ct-limits button{font-size:14px}
+.ct-actions button{flex-basis:150px}
+.ct-heads button{display:grid;justify-items:center;gap:7px}
+.ct-heads svg{width:100%;max-width:96px;display:block}
+.ct-drawing{background:#f5f7fe;border-radius:14px;padding:8px 6px 13px;gap:0}
+.ct-drawing figure{flex:1;max-width:250px;text-align:center;font-size:14px}
+.ct-drawing figcaption b{display:block;font-size:18px;line-height:1.45;color:#4732b3}
+.ct-drawing svg{width:98%;max-width:180px}
+.ct-measure{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-weight:600}
+.ct-measure input{flex:1 1 120px;font-weight:400;font-size:16px;font-variant-numeric:tabular-nums}
+.ct-inspect{width:min(100%,500px);margin:0 auto}
+.ct-photo{position:relative;width:100%;margin-top:16px}
+.ct-photo img{width:100%;border-radius:13px;display:block}
+.ct-inspect figcaption{font-size:12px;margin-top:9px;color:#59607a}
+.ct-inspect figcaption a{white-space:nowrap}
+.ct-work .ct-photo button[data-ct-tooth],.ct-work .ct-photo button[data-ct-tooth]:is(:hover:enabled,[aria-pressed=true]){position:absolute;display:grid;place-items:start center;transform:translate(-50%,-39px);width:19%;min-width:40px;height:calc(17% + 39px);padding:0;background:transparent;box-shadow:none;border:0;color:white}
+.ct-photo button span{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#312369;color:white;border:2px solid white;box-shadow:0 1px 5px #12162788;position:relative}
+.ct-photo button span:after{content:"";width:0;height:0;border:6px solid transparent;border-top:9px solid #312369;position:absolute;top:calc(100% + 1px)}
+.ct-photo button:hover span,.ct-photo button:focus-visible span{background:#7254ec}
+.ct-photo button[aria-pressed=true] span{background:#91500f}
+.ct-found{position:absolute;border-radius:4px;border:2px solid #ffdf48;box-shadow:0 0 0 1.5px #161b31,inset 0 0 0 1px #161b31}
+.ct-vessels button{display:grid;justify-items:center;gap:10px;min-width:0;flex:1 1 0;max-width:250px;font-size:15px}
+.ct-jar{position:relative;background:#e8f2fa;display:block;width:80%;max-width:104px;aspect-ratio:4/5;border-bottom:4px solid #384964;border-inline:3px solid #384964;border-radius:0 0 12px 12px;overflow:hidden}
+.ct-oil{position:absolute;inset:auto 0 0;background:linear-gradient(90deg,#f5b340,#ffcc72 30%,#ffb535);border-top:2px solid #b97312}
+.ct-jar i{position:absolute;left:0;width:15%;background:#384964;height:2px}
+.ct-jar i:nth-of-type(even){width:25%}
+@container(max-width:410px){
+ .ct-steps li,.ct-work .ct-picks button:not(.btn){padding:9px}
+ .ct-limits{flex-direction:column;gap:7px}
+ .ct-heads,.ct-vessels{gap:6px}
+ .ct-work :is(.ct-heads,.ct-vessels) button:not(.btn){font-size:14px;padding:10px 4px}
+ .ct-drawing figcaption b{font-size:16px}
+ .ct-finish{width:100%}
+}
+
+</style>
 </head>
 <body>
 <a class="skip" href="#content">Перейти к занятию</a>
@@ -1088,6 +1355,9 @@ main{max-width:1500px;margin:auto;padding:32px clamp(22px,3.2vw,56px) 72px;outli
   }
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const paths={
+    lock:'M5 10H19V21H5Z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+    levels:'M4 4h6v6H4Z M14 4h6v6h-6Z M4 14h6v6H4Z M14 14h6v6h-6Z',
+    case:'M3 7h18v14H3Z M9 7V4h6v3 M3 12h18 M10 11h4v3h-4Z',
     journal:'M5 3H20V21H5Z M3 7H7 M3 12H7 M3 17H7 M10 8H16 M10 12H16 M10 16H14',
     camera:'M3 7H7L9 4H15L17 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 0 1 16 13Z',
     guide:'M4 4H20V16H10L5 21V16H4Z M9 8A3 2 0 1 1 12 10V11 M12 13V13.1',
@@ -14147,7 +14417,7 @@ window.renderCourse=(root,detail)=>{
 (() => {
 'use strict';
 const sections = {
-  damage:'Дефектовка по фото',coach:'Мой план и экзамены',guide:'Поиск по симптомам',
+  career:'Карьера механика',damage:'Дефектовка по фото',coach:'Мой план и экзамены',guide:'Поиск по симптомам',
   memo:'Повторение по карточкам', garage:'Гараж', a2:'Шаг к A2',
   course:'Маршрут обучения', atlas:'Атлас деталей', english:'Английский',
   math:'Математика', workshop:'Диагностика', hydraulics:'Гидролаборатория',
@@ -14256,7 +14526,7 @@ const skills=window.practicalSkills=[
  ['Объясниться с мастером на английском','Понять просьбу на слух и уточнить незнакомую часть команды.','Назвать узел, симптом, обстоятельства и результат проверки.','Отличить I think от I checked и попросить повторить важные числа.']
 ];
 const states=['Ещё не выполнял','Наблюдал работу','Выполнил с помощью','Выполнил самостоятельно под наблюдением'];
-const validKeys=['damage','coach','memo','exam','garage','bench','a2','times','english','math','lessons','diagnostics','atlas','hydraulics','readings','practice'];
+const validKeys=['career','damage','coach','memo','exam','garage','bench','a2','times','english','math','lessons','diagnostics','atlas','hydraulics','readings','practice'];
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const isInt=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
 const list=(v,ok)=>Array.isArray(v)&&v.every(ok);
@@ -14268,7 +14538,7 @@ function validData(d){
  if('readings'in d&&!list(d.readings,x=>readings.some(r=>r.id===x)))return false;
  for(const [key,item] of Object.entries(d.lessons||{}))if(!obj(item)||!lessons.some(l=>l.id===key)||item.passed!==undefined&&typeof item.passed!=='boolean'||item.due!==undefined&&!Number.isFinite(item.due))return false;
  for(const [key,v] of Object.entries(d.practice||{}))if(!isInt(+key,skills.length-1)||!obj(v)||!isInt(v.stage,3)||typeof v.note!=='string')return false;
- for(const [key,check] of Object.entries({damage:Damage.valid,coach:Coach.valid,memo:Memo.valid,exam:window.validExam,garage:window.validGarage,bench:window.validBench,a2:window.validA2}))if(key in d&&(!check||!check(d[key])))return false;
+ for(const [key,check] of Object.entries({career:Career.valid,damage:Damage.valid,coach:Coach.valid,memo:Memo.valid,exam:window.validExam,garage:window.validGarage,bench:window.validBench,a2:window.validA2}))if(key in d&&(!check||!check(d[key])))return false;
  if(d.math?.series&&(!obj(d.math.series)||!Object.entries(d.math.series).every(([id,r])=>mathTopics.some(t=>t.id===id)&&list(r,v=>isInt(v,9)&&v>=7)&&r.length<=3&&new Set(r).size===r.length)))return false;
  if('times'in d&&!studyTime.valid(d.times))return false;
  const en=d.english;
@@ -14303,6 +14573,7 @@ function restore(data){
 window.backupTools={parseBackup,backup,restore};
 window.renderProgress=(root,detail)=>{
  const d=snapshot(),done=Object.values(d.lessons||{}),en=d.english||{},cards=Object.values(en.cards||{}),count=x=>Object.keys(x||{}).length,dx=Object.values(d.diagnostics||{}),pr=d.practice||{},due=lessons.filter(l=>d.lessons?.[l.id]?.due<=Date.now()),stats=[
+ ['career',Career.summary().won+' / '+Career.jobs.length,'Заявки в карьере · испытаний пройдено '+Career.summary().bays+' из 4'],
  ['coach',Object.values(d.coach?.mistakes||{}).filter(x=>!x.fixedAt).length,'Ошибки уроков для разбора','errors'],
  ['coach',d.coach?.attempts||0,'Смешанные экзамены','exam'],
  ['course',done.filter(l=>l.passed).length+' / '+lessons.length,'Уроки с самостоятельной проверкой'],
@@ -15256,11 +15527,1616 @@ window.renderShift=async(root,detail='')=>{
 
 </script>
 <script>
+'use strict';
+// Первый вариант верный. Отзывы идут в том же порядке, что и варианты.
+window.careerStart = [
+  {
+    id:'l01',
+    title:'Можно подойти к погрузчику?',
+    machine:'Фронтальный погрузчик',
+    brief:'Мастер просит осмотреть колесо. Ты за ограждением. Кабину видно, а машинист на твой сигнал не ответил.',
+    explain:'Слепая зона — место, где машинист тебя не видит. Жди за ограждением, пока с машинистом и ответственным не согласованы остановка, путь и сигналы. Нужно знать, где каждый участник работы.',
+    hint:'Ты видишь кабину. Как узнать, видят ли тебя в ответ?',
+    practice:{
+      q:'Что нужно выяснить в первую очередь?',
+      options:['Есть ли связь с машинистом','С какой стороны ближе колесо','Как давно стоит погрузчик'],
+      why:[
+        'Без ответа контакт не подтверждён. Оставайся за ограждением и сообщи мастеру.',
+        'Самый короткий путь может проходить через слепую зону. Сначала нужна связь.',
+        'Даже после долгой стоянки машина может тронуться. Дождись согласования в безопасном месте.'
+      ]
+    },
+    trial:{
+      q:'Машинист видит тебя. Напарник ушёл за машину и не отвечает. Чего сейчас не хватает?',
+      options:['Подтверждения, где напарник','Номера осматриваемого колеса','Оценки длительности осмотра'],
+      why:[
+        'Сообщи ответственному о потере связи. Движение и подход исключены, пока не выяснено, где все люди.',
+        'Колесо можно уточнить позже. Пока напарника не видно, предупреди машиниста и ответственного.',
+        'Даже для короткого осмотра нужно знать, где напарник. До выяснения исключите движение.'
+      ]
+    },
+    recall:{
+      q:'Во время перерыва сменился машинист. Что нужно заново согласовать из безопасного места?',
+      options:['Остановку, путь и сигналы со всей бригадой','Время осмотра и номер колеса с мастером','Маршрут погрузчика с прошлым машинистом'],
+      why:[
+        'Новый машинист должен участвовать в согласовании. Без подтверждения от всех оставайся за ограждением.',
+        'План осмотра не говорит новому машинисту, где будут люди и как с ними связаться.',
+        'Теперь машиной управляет другой человек. Прошлая договорённость на него не распространяется.'
+      ]
+    },
+    en:'The operator did not answer.',
+    ru:'Машинист не ответил.'
+  },
+  {
+    id:'l03',
+    title:'Мотор заглушили. Риск остался?',
+    machine:'Фронтальный погрузчик',
+    brief:'Машинист оставил ковш поднятым и заглушил мотор. Мастер просит объяснить, откуда всё ещё грозит опасность.',
+    explain:'Тяжёлый ковш тянет вниз даже при выключенном моторе. Если механизм перестанет его удерживать, ковш может упасть. Сжатый воздух и сжатая пружина тоже хранят энергию и могут сдвинуть детали.',
+    hint:'Представь, что ковш больше ничто не держит.',
+    practice:{
+      q:'Что может произойти без запуска двигателя?',
+      options:['Ковш опустится под своим весом','Ковш поднимется от своего веса','Ковш станет легче без тяги мотора'],
+      why:[
+        'Вес остаётся. Не входи в зону падения и сообщи мастеру. Подготовку машины и проверку защиты выполняет специалист.',
+        'Сила тяжести направлена вниз. Ковш может опуститься, поэтому оставайся вне зоны падения.',
+        'Остановка двигателя не меняет вес ковша. Под поднятый ковш заходить нельзя.'
+      ]
+    },
+    trial:{
+      q:'На учебном стенде питание отключено. Пружина сжата. Что может толкнуть стержень, если крепление сломается?',
+      options:['Пружина при распрямлении','Указатель положения стержня','Корпус выключенного мотора'],
+      why:[
+        'Сжатая пружина способна резко распрямиться. Учитывай её даже при отключённом питании.',
+        'Указатель показывает положение. Толкнуть стержень может сжатая пружина.',
+        'Корпус удерживает детали. Здесь энергию запасла пружина, когда её сжали.'
+      ]
+    },
+    recall:{
+      q:'Компрессор остановили. Прибор на воздушном баллоне всё ещё показывает давление. Что может сдвинуть механизм?',
+      options:['Оставшийся сжатый воздух','Стрелка прибора на баллоне','Отключённый кабель питания'],
+      why:[
+        'В баллоне остался воздух под давлением. Жди, пока специалист обезопасит систему, проверит её и даст допуск.',
+        'Стрелка показывает давление. Источник движения — сжатый воздух внутри баллона.',
+        'Даже без электричества воздух остаётся под давлением. Именно он может привести механизм в движение.'
+      ]
+    },
+    en:'The bucket can fall.',
+    ru:'Ковш может упасть.'
+  },
+  {
+    id:'l13',
+    title:'Какая головка подойдёт?',
+    machine:'Учебный стенд',
+    brief:'На столе образец гайки от погрузчика. Между её плоскими гранями 17 мм. Подбери головку к ручному воротку с квадратом 1/2 дюйма.',
+    explain:'Головка — сменная насадка. Один конец охватывает гайку, в другой входит квадрат ручки — воротка. На коробке «17 мм × 1/2» первое число относится к гайке, второе к ручке.',
+    hint:'Сверь два размера по очереди. Дробь здесь просто метка, считать не нужно.',
+    practice:{
+      q:'Какую коробку возьмёшь для этой пары без переходника?',
+      options:['17 мм × 1/2','17 мм × 3/8','19 мм × 1/2'],
+      why:[
+        '17 мм совпадает с размером гайки, а 1/2 — с квадратом воротка. Подходят оба конца.',
+        'Со стороны гайки всё верно. Для ручки нужен квадрат 1/2, а здесь 3/8.',
+        'Квадрат подходит, но 19 мм слишком свободно для гайки 17 мм. Можно повредить грани.'
+      ]
+    },
+    trial:{
+      q:'Головка «19 мм × 3/8» подходит к новой гайке. На ручке квадрат 1/2. Как сохранить эту ручку без переходника?',
+      options:['Взять головку 19 мм × 1/2','Взять головку 17 мм × 1/2','Взять головку 19 мм × 3/4'],
+      why:[
+        'Размер со стороны гайки остался 19 мм. Теперь квадрат тоже подходит к ручке.',
+        'К ручке такая головка подойдёт, но на гайку 19 мм она не сядет.',
+        'Размер под гайку верный. Со стороны ручки нужен квадрат 1/2, а здесь 3/4.'
+      ]
+    },
+    recall:{
+      q:'На болте метка резьбы М12. Что нужно узнать, чтобы выбрать часть головки, которая охватит болт?',
+      options:['Расстояние между плоскими гранями','Расстояние между дальними углами','Диаметр резьбы на стержне болта'],
+      why:[
+        'Головка садится на параллельные плоские грани. Размер между ними и есть размер под ключ.',
+        'Между углами расстояние больше. Для подбора нужна ширина между плоскими гранями.',
+        'М12 относится к резьбе. Размер под ключ определяют по граням головки болта.'
+      ]
+    },
+    en:'I need a socket.',
+    ru:'Мне нужна торцевая головка.'
+  },
+  {
+    id:'l07',
+    title:'Два пальца на столе',
+    machine:'Измерительный стол',
+    brief:'Палец — круглый стальной стержень, на котором поворачивается деталь. На одном образце указана длина 8,5 см, на другом — 82 мм. Найди более длинный.',
+    explain:'В одном сантиметре 10 миллиметров. Значит, 8 см — это 80 мм, а ещё полсантиметра — 5 мм. Сначала запиши обе длины в миллиметрах.',
+    hint:'Прибавь 5 к 80 и сравни результат с 82.',
+    practice:{
+      q:'Какой из двух пальцев длиннее?',
+      options:['Первый, длиной 8,5 см','Второй, длиной 82 мм','Оба одинаковой длины'],
+      why:[
+        '80 + 5 = 85 мм. Первый палец длиннее второго на 3 мм.',
+        'Число 82 кажется больше, пока единицы разные. В миллиметрах первый палец имеет длину 85 мм.',
+        '8,5 см — это 85 мм. У второго пальца 82 мм, между ними есть разница в 3 мм.'
+      ]
+    },
+    trial:{
+      q:'На другом пальце записано 6,2 см. Как перенести длину в графу «мм»?',
+      options:['62 мм','602 мм','6,2 мм'],
+      why:[
+        '6 см дают 60 мм. Две десятых сантиметра дают ещё 2 мм. Вместе 62 мм.',
+        'В 6 сантиметрах 60 мм. Прибавь 2 мм к 60, и получится 62 мм.',
+        'При переходе к миллиметрам число становится в десять раз больше. 6,2 см — это 62 мм.'
+      ]
+    },
+    recall:{
+      q:'На чертеже длина пальца 90 мм. Какая надпись на бирке означает ту же длину?',
+      options:['9 см','90 см','0,9 см'],
+      why:[
+        'Из 90 миллиметров получается девять групп по 10 мм. Каждая группа — один сантиметр.',
+        'В 90 сантиметрах уже 900 мм. Для перевода из миллиметров в сантиметры раздели число на 10.',
+        '0,9 см — это 9 мм. Для длины 90 мм нужно девять целых сантиметров.'
+      ]
+    },
+    en:'The first pin is longer.',
+    ru:'Первый палец длиннее.'
+  },
+  {
+    id:'l15',
+    title:'Измерь толщину пальца',
+    machine:'Измерительный стол',
+    brief:'Мастер положил на стол снятый палец и штангенциркуль. Нужен наружный диаметр — толщина пальца поперёк через центр.',
+    explain:'Губки — две части штангенциркуля, которые касаются детали. Большие охватывают деталь снаружи, маленькие измеряют отверстие изнутри. У чистого исправного прибора сомкнутые губки дают ноль.',
+    hint:'Представь, что обхватываешь стержень двумя пальцами снаружи.',
+    practice:{
+      q:'Чем измеришь наружный диаметр пальца?',
+      options:['Большими губками','Малыми губками','Стержнем глубиномера'],
+      why:[
+        'Большие губки касаются пальца с двух сторон. Держи их поперёк пальца без перекоса, с лёгким касанием.',
+        'Малые губки раздвигают внутри отверстия. Для наружного размера нужны большие.',
+        'Выдвижной стержень измеряет глубину. Для толщины нужно охватить палец с двух сторон.'
+      ]
+    },
+    trial:{
+      q:'После очистки сомкнутые губки показывают 0,12 мм. При повторе то же число. Что сообщишь мастеру?',
+      options:['Ноль сбит, нужен проверенный прибор','У пальца износ ровно 0,12 мм','У пальца есть запас в 0,12 мм'],
+      why:[
+        'Ошибка видна ещё без детали. Отложи прибор и сообщи мастеру, чтобы взять исправный.',
+        'Пальца между губками нет. По этой цифре нельзя судить об износе, проверь прибор с мастером.',
+        'Запас определяют по размеру детали и допуску. Сейчас обнаружена проблема самого прибора.'
+      ]
+    },
+    recall:{
+      q:'Теперь на столе втулка — деталь с отверстием под палец. Как измерить диаметр отверстия?',
+      options:['Малыми губками через центр','Большими губками снаружи','Глубиномером до дна'],
+      why:[
+        'Малые губки раздвигают внутри отверстия. Замер проходит через центр поперёк оси. Повтори его в другом направлении.',
+        'Так узнаешь наружный диаметр втулки. Для отверстия нужны малые губки внутри.',
+        'Глубиномер показывает расстояние до дна. Диаметр измеряют между стенками через центр отверстия.'
+      ]
+    },
+    en:'Check the outside diameter.',
+    ru:'Проверь наружный диаметр.'
+  }
+];
+
+</script>
+<script>
+window.careerNext = [
+  {
+    id: 'l09',
+    title: 'Хватит ли места пальцу?',
+    machine: 'Палец и втулка',
+    brief: 'На столе две круглые детали. Мастер просит сверить зазор с учебной картой.',
+    explain: 'Палец входит в отверстие втулки. Вычти диаметр пальца из диаметра отверстия и получишь диаметральный зазор. У отверстия 20,03 мм и пальца 20,00 мм разница в три сотых, то есть 0,03 мм.',
+    hint: 'Сначала сравни целые миллиметры. Если они одинаковые, посмотри, на сколько отличаются цифры после запятой.',
+    practice: {
+      q: 'Отверстие 30,08 мм, палец 30,00 мм. Какой диаметральный зазор записать?',
+      options: ['0,08 мм', '0,04 мм', '0,80 мм'],
+      why: [
+        '30,08 − 30,00 = 0,08 мм. Осталось восемь сотых миллиметра.',
+        'Половина нужна для зазора с одной стороны, если палец точно по центру. Здесь нужна вся разница диаметров.',
+        'В числе 30,08 после запятой стоит ноль и затем восьмёрка. Это восемь сотых. 0,80 мм в десять раз больше.'
+      ]
+    },
+    trial: {
+      q: 'У второй пары диаметральный зазор 0,07 мм. По учебной карте нужно от 0,04 до 0,06 мм. Какой вывод?',
+      options: ['Зазор слишком большой', 'Зазор в пределах нормы', 'Зазор слишком маленький'],
+      why: [
+        'Семь сотых больше шести. Зазор выше верхней границы на 0,01 мм.',
+        'Допустимы четыре, пять или шесть сотых. Семь сотых уже за границей.',
+        'Слишком маленьким был бы зазор меньше 0,04 мм. Здесь превышена верхняя граница.'
+      ]
+    },
+    recall: {
+      q: 'На новой паре отверстие 40,06 мм, палец 40,02 мм. Нужен диаметральный зазор от 0,03 до 0,05 мм. Что запишешь?',
+      options: ['0,04 мм, в пределах нормы', '0,08 мм, выше нормы', '0,02 мм, ниже нормы'],
+      why: [
+        'Из шести сотых вычитаем две. Получаются четыре сотых, как раз между тремя и пятью.',
+        'Восемь получается при сложении. Чтобы найти свободное место, из диаметра отверстия вычитают диаметр пальца.',
+        'Две сотых остались бы с каждой стороны при точном совпадении центров. В карте указана полная разница диаметров.'
+      ]
+    },
+    en: 'The clearance is too large.',
+    ru: 'Зазор слишком большой.'
+  },
+  {
+    id: 'l21',
+    title: 'На чём крутится вал?',
+    machine: 'Макет опоры вала',
+    brief: 'Мастер снял крышку учебного узла. Найди деталь, которая поддерживает вращающийся вал.',
+    explain: 'Вал передаёт вращение. Подшипник поддерживает вал и уменьшает трение. В одном типе опоры шарики или ролики катятся между кольцами, в другом вал скользит внутри гладкой втулки.',
+    hint: 'Присмотрись к деталям между кольцами. Они похожи на мячики или на маленькие катки?',
+    practice: {
+      q: 'Вокруг вала видны два кольца и ряд шариков между ними. Что это за опора?',
+      options: ['Шариковый подшипник', 'Втулка скольжения', 'Роликовый подшипник'],
+      why: [
+        'Шарики катятся между кольцами. Они помогают валу вращаться с меньшим трением.',
+        'Во втулке вал скользит по внутренней поверхности. Здесь между кольцами видны шарики.',
+        'Ролики похожи на маленькие катки. На этом макете между кольцами лежат шарики.'
+      ]
+    },
+    trial: {
+      q: 'В шарнире ковша палец движется прямо по смазанной внутренней поверхности втулки. Как работает эта опора?',
+      options: ['Палец скользит по втулке', 'Шарики катятся по кольцу', 'Ролики катятся по пальцу'],
+      why: [
+        'Это опора скольжения. Смазка помогает уменьшить трение при движении пальца.',
+        'Для такого движения нужны шарики. Здесь палец опирается на внутреннюю поверхность втулки.',
+        'В роликовой опоре между деталями были бы катки. Здесь зазор заполнен смазкой.'
+      ]
+    },
+    recall: {
+      q: 'На разрезе коробки видны вал, зубчатое колесо и опора с роликами. Какая деталь удерживает вал в корпусе и облегчает вращение?',
+      options: ['Подшипник с роликами', 'Зубчатое колесо', 'Вращающийся вал'],
+      why: [
+        'Ролики катятся по дорожкам подшипника. Через опору нагрузка от вала передаётся корпусу.',
+        'Зубчатое колесо передаёт вращение другому колесу. Опорой здесь служит подшипник.',
+        'Сам вал передаёт вращение. Его поддерживает деталь, в которой катятся ролики.'
+      ]
+    },
+    en: 'Bearings reduce friction.',
+    ru: 'Подшипники уменьшают трение.'
+  },
+  {
+    id: 'l24',
+    title: 'Какая шестерня медленнее?',
+    machine: 'Учебная коробка передач',
+    brief: 'На макете коробки две шестерни сцеплены зубьями. Узнай, как получить медленное вращение на выходе.',
+    explain: 'Ведущая шестерня крутит ведомую. Если первая протолкнула 20 зубьев, у второй тоже прошло 20 зубьев. Для колеса с 40 зубьями это полкруга.',
+    hint: 'Представь метку на большом колесе. Сколько зубьев нужно пропустить, чтобы метка вернулась к началу?',
+    practice: {
+      q: 'Ведущая шестерня с 20 зубьями сделала один оборот. На сколько повернулась ведомая с 40 зубьями?',
+      options: ['Половину оборота', 'Один полный оборот', 'Два полных оборота'],
+      why: [
+        'Прошло 20 зубьев из 40. Ещё столько же, и большое колесо сделает целый оборот.',
+        'Для полного оборота большого колеса должны пройти все 40 зубьев. Пока прошло 20.',
+        'Два оборота сделало бы маленькое колесо за один оборот большого. Здесь ведёт маленькое.'
+      ]
+    },
+    trial: {
+      q: 'Для макета лебёдки нужен медленный выход. Какую пару поставить на схеме, если первым указано ведущее колесо?',
+      options: ['20 зубьев → 60 зубьев', '40 зубьев → 40 зубьев', '60 зубьев → 20 зубьев'],
+      why: [
+        'За оборот первого колеса второе пройдёт 20 из 60 зубьев, то есть треть круга. Выход вращается медленнее.',
+        'У колёс поровну зубьев. За полный оборот одного второе тоже пройдёт полный круг.',
+        'Большое колесо протолкнёт 60 зубьев. Маленькое за это время сделает три оборота, и выход станет быстрее.'
+      ]
+    },
+    recall: {
+      q: 'На новом стенде ведущее колесо с 30 зубьями сделало круг. Ведомое имеет 15 зубьев. Сколько раз метка на нём вернулась к началу?',
+      options: ['Два раза', 'Один раз', 'Три раза'],
+      why: [
+        'Сначала прошли 15 зубьев, потом ещё 15. Получилось два полных круга.',
+        'Один круг закончился уже после 15 зубьев. Ведущее колесо протолкнуло ещё столько же.',
+        'Для трёх кругов нужно 15 + 15 + 15 = 45 зубьев. За один оборот ведущего прошло 30.'
+      ]
+    },
+    en: 'The larger gear turns slowly.',
+    ru: 'Большая шестерня вращается медленно.'
+  },
+  {
+    id: 'l27',
+    title: 'Дизелю не хватает воздуха',
+    machine: 'Впуск дизельного двигателя',
+    brief: 'Грузовик слабо тянет на подъёме. Мастер просит отличить забитый впуск от утечки воздуха.',
+    explain: 'На входе фильтр задерживает пыль. Дальше компрессор сжимает воздух и по рукаву подаёт его к двигателю. Забитый фильтр мешает воздуху войти, а через трещину в рукаве сжатый воздух выходит наружу.',
+    hint: 'Проследи путь от улицы до двигателя. Найди место, где воздух ещё не сжат.',
+    practice: {
+      q: 'На схеме перед компрессором стоит складчатый элемент, который ловит пыль. Что это?',
+      options: ['Воздушный фильтр', 'Рукав наддува', 'Масляный фильтр'],
+      why: [
+        'Воздушный фильтр задерживает пыль до того, как воздух попадёт в компрессор.',
+        'Рукав наддува проводит уже сжатый воздух после компрессора. Пыль задерживает фильтр на входе.',
+        'Масляный фильтр очищает масло. На этой схеме через складки проходит воздух с улицы.'
+      ]
+    },
+    trial: {
+      q: 'В отчёте стенда фильтр пропускает воздух нормально. При проверке герметичности нашли утечку за компрессором. Куда смотреть на схеме?',
+      options: ['На стык рукава наддува', 'На крышку входного фильтра', 'На трубу забора воздуха с улицы'],
+      why: [
+        'За компрессором воздух уже сжат. Неплотный стык рукава может выпускать его до двигателя.',
+        'Входной фильтр находится перед компрессором. В отчёте утечка на другом участке.',
+        'От улицы воздух идёт к фильтру до сжатия. Ищи утечку дальше по ходу воздуха, за компрессором.'
+      ]
+    },
+    recall: {
+      q: 'На другом макете потеря давления при проходе через фильтр выше нормы. Рукав после компрессора герметичен. Что проверить первым?',
+      options: ['Засорение элемента фильтра', 'Повреждение рукава наддува', 'Износ колеса компрессора'],
+      why: [
+        'Большая разница давления по обе стороны фильтра говорит о сопротивлении именно на этом участке. Сверь данные с картой обслуживания.',
+        'Герметичность рукава уже проверена. Отклонение нашли раньше по пути воздуха, на самом фильтре.',
+        'По разнице давления на фильтре нельзя оценить износ компрессора. Сначала разбираются с местом найденного отклонения.'
+      ]
+    },
+    en: 'Check the air filter.',
+    ru: 'Проверьте воздушный фильтр.'
+  },
+  {
+    id: 'l29',
+    title: 'Уровень нормальный, лампа горит',
+    machine: 'Система смазки дизеля',
+    brief: 'На тренажёре загорелась аварийная лампа давления масла. Разберись, о чём она предупреждает.',
+    explain: 'Щуп показывает уровень масла, датчик следит за давлением. Оно зависит от температуры масла и оборотов. При аварийном сигнале безопасно останови машину и заглуши двигатель по инструкции, сообщи мастеру и не запускай до проверки.',
+    hint: 'Масло может быть в поддоне, даже если к подшипникам оно почти не поступает.',
+    practice: {
+      q: 'Мотор остановлен. В записи мастера след на щупе между метками. Что уже известно?',
+      options: ['Уровень масла в норме', 'Давление масла в норме', 'Насос подаёт масло без перебоев'],
+      why: [
+        'По следу на щупе оценивают, сколько масла в поддоне. Причину сигнала ещё предстоит проверить.',
+        'Щуп показывает высоту уровня. Для проверки давления нужны измерения в масляном канале.',
+        'Даже если в поддоне достаточно масла, насос может плохо его подавать. Щуп этого не покажет.'
+      ]
+    },
+    trial: {
+      q: 'При работе на прогретом моторе загорелась лампа давления. Машина уже безопасно остановлена, мотор заглушён. Как передать случай мастеру?',
+      options: ['Сигнал после прогрева. Пуск запрещён до проверки', 'После прогрева отказал насос. Нужна его замена', 'После прогрева сломался датчик. Нужна его замена'],
+      why: [
+        'Ты сообщил наблюдение и условие появления сигнала. До проверки система остаётся остановленной.',
+        'Лампа предупреждает об опасности. Она не определяет, какая деталь виновата. Повторный пуск до проверки запрещён.',
+        'Датчик может ошибаться, но потеря давления тоже возможна. Мотор должен оставаться остановленным до проверки.'
+      ]
+    },
+    recall: {
+      q: 'В архиве стенда давление масла при холодном пуске выше, чем на горячем холостом ходу. Что нужно для сравнения с нормой?',
+      options: ['Температура масла и обороты по карте', 'Уровень топлива и пробег машины', 'Модель щупа и дата замены масла'],
+      why: [
+        'При нагреве масло легче течёт, а с оборотами меняется подача насоса. Сравнивают замеры при условиях из руководства.',
+        'Пробег полезен для истории обслуживания. Для оценки давления в момент замера важнее температура масла и обороты.',
+        'Дата замены пригодится для поиска причины. Чтобы выбрать норму давления, сначала нужно знать температуру масла и обороты.'
+      ]
+    },
+    en: 'The oil level is normal.',
+    ru: 'Уровень масла в норме.'
+  },
+  {
+    id: 'l49',
+    title: 'Куда уходит масло?',
+    machine: 'Гидросхема погрузчика',
+    brief: 'Проследи путь масла от насоса к цилиндру ковша и обратно в бак.',
+    explain: 'Насос берёт масло из бака. Распределитель, как стрелка на железной дороге, направляет его в одну из двух камер цилиндра. На этой схеме P означает подачу от насоса, T ведёт в бак, а A и B соединены с камерами.',
+    hint: 'T — первая буква английского слова tank, бак. Ищи стрелку, которая заканчивается у T.',
+    practice: {
+      q: 'В исходном положении P → A и B → T. Из какой камеры масло уходит в бак?',
+      options: ['Из камеры B', 'Из камеры A', 'Из обеих камер'],
+      why: [
+        'Стрелка B → T идёт от камеры B к баку. В это время насос подаёт масло в A.',
+        'В A приходит масло от насоса по стрелке P → A. Обратный путь начинается у B.',
+        'На этой схеме к баку идёт одна стрелка. Вторая камера получает масло от насоса.'
+      ]
+    },
+    trial: {
+      q: 'Распределитель переключили на макете. Теперь P → B и A → T. Какая камера получает масло от насоса?',
+      options: ['Камера B', 'Камера A', 'Обе камеры'],
+      why: [
+        'Начни с P и пройди по стрелке. Она заканчивается в B, пока из A масло уходит к баку.',
+        'По стрелке A → T масло покидает камеру A. От насоса оно сейчас идёт к B.',
+        'У P начинается один путь. Вторая линия ведёт из A к баку.'
+      ]
+    },
+    recall: {
+      q: 'На схеме другого погрузчика насос и бак остаются на месте. Какой узел меняет местами подачу и слив у цилиндра?',
+      options: ['Распределитель', 'Масляный фильтр', 'Гидравлический бак'],
+      why: [
+        'Распределитель меняет соединения каналов. Поток от насоса идёт то в одну камеру, то в другую.',
+        'Фильтр задерживает частицы в масле. Выбор пути между камерами выполняет распределитель.',
+        'Бак хранит запас масла и принимает слив. Путь к нужной камере открывает распределитель.'
+      ]
+    },
+    en: 'Oil returns to the tank.',
+    ru: 'Масло возвращается в бак.'
+  },
+  {
+    id: 'l12',
+    title: 'Хватит ли потока для ковша?',
+    machine: 'Виртуальный гидростенд',
+    brief: 'Цилиндр на макете движется медленно. Разберись, сколько масла к нему поступает за минуту.',
+    explain: 'Расход в л/мин показывает, сколько литров проходит за минуту. В минуте 60 секунд, то есть два отрезка по 30 секунд. Если поток постоянный и за первые 30 секунд прошли 3 литра, за минуту пройдут 3 + 3 = 6 литров.',
+    hint: 'Представь две одинаковые мерные ёмкости. По одной на каждую половину минуты.',
+    practice: {
+      q: 'На стенде ровный поток. За 30 секунд счётчик прибавил 4 литра. Какой расход?',
+      options: ['8 л/мин', '4 л/мин', '2 л/мин'],
+      why: [
+        'За первые полминуты пройдут 4 литра и за вторые ещё 4. Всего 8 литров за минуту.',
+        'Четыре литра прошли за полминуты. В целой минуте две такие половины.',
+        'На переходе от половины минуты к целой нужно добавить ещё один такой же объём. Получится 4 + 4.'
+      ]
+    },
+    trial: {
+      q: 'Новая настройка даёт ровно 10 л/мин. Сколько масла пройдёт за первые 30 секунд?',
+      options: ['5 литров', '10 литров', '20 литров'],
+      why: [
+        'За минуту проходят 10 литров. Разложи их на две равные части по 5 литров.',
+        'Все 10 литров пройдут за 60 секунд. Здесь прошла половина этого времени.',
+        'При таком расходе для 20 литров понадобятся две минуты. За полминуты успеют пройти 5 литров.'
+      ]
+    },
+    recall: {
+      q: 'По учебной карте цилиндру нужно получить 6 литров за минуту. Счётчик показал 2 литра за 30 секунд. При ровном потоке хватит масла за минуту?',
+      options: ['Нет, пройдут 4 литра', 'Да, пройдут 6 литров', 'Нет, пройдут 2 литра'],
+      why: [
+        '2 + 2 = 4 литра за минуту. До цели не хватает 2 литров. По одному замеру причина малого расхода ещё неизвестна.',
+        'Шесть литров — цель по карте. За две половины минуты при таком потоке пройдут 2 + 2 = 4 литра.',
+        'Два литра уже прошли за первые 30 секунд. Ещё столько же пройдёт за оставшиеся 30.'
+      ]
+    },
+    en: 'The flow rate is low.',
+    ru: 'Расход жидкости низкий.'
+  }
+];
+
+</script>
+<script>
+(() => {
+'use strict';
+// The same drawings appear in the tool drawer and the larger reward view.
+const ink='#262942',steel='#cad9e8',edge='#849ab5',snow='#f6fcff';
+const gold='#ffbf32',amber='#e6871f',lemon='#ffe680',violet='#8063ed',purple='#5741ae';
+const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+const circle=(x,y,r,fill,w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke-width="${w}"/>`;
+const path=(d,fill='none',w=0,color=ink)=>`<path d="${d}" fill="${fill}" stroke="${color}" stroke-width="${w}"/>`;
+const line=(d,w=2,color=ink)=>path(d,'none',w,color);
+const fit=(body,scale,dx=0,dy=0)=>`<g transform="translate(${48+dx} ${48+dy}) scale(${scale}) translate(-48 -48)">${body}</g>`;
+const rotate=(a,body,x=48,y=48)=>`<g transform="rotate(${a} ${x} ${y})">${body}</g>`;
+const ring=(x,y,r,fill,w=3)=>circle(x,y,r,fill,w)+circle(x,y,r*.45,snow,w*.75);
+
+function vest(){
+ const half=path('M34 10 22 15Q25 38 12 43V82L43 86 48 83V36Q37 25 34 10Z',gold,3)
+  +path('M14 47 20 43V81L14 80ZM43 34 46.5 38V81L43 83Z',amber)
+  +path('M27 14 32 12Q36 25 36 42V51H27Z',snow,1.5)
+  +path('M13 51H45V60H13ZM13 68H45V76L13 75Z',snow,1.6)
+  +line('M20 52v7m0 10v5',3,steel);
+ return path('M32 10Q48 15 64 10L48 55Z',purple,3)+half+`<g transform="translate(96 0) scale(-1 1)">${half}</g>`
+  +line('M48 37V83',4)+path('M44 37H52V45L48 48 44 45Z',steel,2)
+  +path('M58 33H75V44L66 48 58 44Z',violet,2.4)+line('M59 37H74',2);
+}
+
+function lock(){
+ const bow='M24 45V30a18 18 0 0 1 36 0V45';
+ return line(bow,15)+line(bow,9,edge)+line('M22 39V29A19 19 0 0 1 56 19',3,snow)
+  +path('M17 38H64Q71 38 71 45V77Q71 84 64 84H17Q10 84 10 77V45Q10 38 17 38Z',violet,3)
+  +path('M13 74Q14 77 19 77H63L64 40H69V78Q69 82 64 82H17Q12 82 12 78Z',purple)
+  +line('M16 51V46Q16 44 19 44H40',3,'#bdafff')
+  +circle(36,56,7,ink)+path('M34 55H38L41 71H31Z',ink)
+  +line('M60 29Q82 20 81 35Q80 42 67 43',3)
+  +rotate(-18,path('M57 46 64 38H76L84 46V84H57Z',gold,3)
+   +path('M59 76H82V82H59Z',amber)+circle(70,46,3,ink)
+   +line('M64 56 77 69M64 69 77 56',3.5),70,60)
+  +line('M70 46Q51 29 67 28',3);
+}
+
+function ratchet(){
+ const tool=path('M40 14H56V93Q48 100 40 93Z',edge,3)
+  +line('M45 28V65',4,snow)+path('M37 59 41 55H55L59 59 57 95Q48 100 39 95Z',violet,3)
+  +path('M53 65H57L55 94 50 95Z',purple)+line('M39 62H57',4,gold)
+  +line('M43 73H52M43 80H52M43 87H52',2)
+  +path('M31 15a17 17 0 1 1 34 0Q65 32 55 39H41Q31 32 31 15Z',steel,3)
+  +path('M34 22Q48 33 62 22L55 37H41Z',edge)
+  +circle(48,15,11,ink)+path('M42 9H54V21H42Z',gold,1.5)
+  +circle(48,15,2.1,snow)+line('M45 32H52',3);
+ const socket=path('M57 62H86V80C86 90 57 90 57 80Z',edge,3)
+  +path('M61 64H77V85H66L61 83Z',steel)+line('M65 69V81',3,snow)
+  +line('M58 77Q72 82 85 77',2)
+  +`<ellipse cx="71.5" cy="62" rx="14.5" ry="7.5" fill="${snow}" stroke-width="3"/>`
+  +path('M67 58H76L81 62 76 66H67L62 62Z',ink);
+ return fit(rotate(43,tool)+socket,.95);
+}
+
+function ruler(){
+ return fit(rotate(-44,path('M0 33H96Q98 33 98 35V61Q98 64 95 64H0Q-2 64-2 61V35Q-2 33 0 33Z',gold,3.2)
+  +path('M0 58H96V62H0Z',amber)+path('M0 35H96V39H0Z',lemon)
+  +line('M0 59H96',1.7)
+  +repeat(18,i=>line(`M${7+i*5} 34v${i%5?6:13}`,i%5?1.5:2.5))
+  +circle(86,51,5,violet,2)+circle(86,51,2.6,snow)
+  +line('M7 53H28',2.5,snow)),.89);
+}
+
+function caliper(){
+ return fit(rotate(-29,path('M4 37H89V50H4Z',steel,2.6)+line('M7 40H87',2,snow)
+  +line('M73 45H96',2.5)+repeat(13,i=>line(`M${13+6*i} 37v${i%2?5:8}`,1.7))
+  +path('M3 49V32L9 19 15 14V37H11V77L3 63Z',steel,2.8)
+  +path('M5 53V62L9 70V53Z',edge)
+  +path('M35 37V14L43 21 49 37ZM35 51V77L43 68 49 51Z',steel,2.8)
+  +path('M42 56 37 70V56Z',edge)
+  +path('M47 36V31H55V36',gold,2)
+  +path('M32 34H60V55H32Z',violet,2.6)
+  +path('M36 38H56V46H36Z',snow,1.6)
+  +line('M40 50H43M49 50H52',2,gold)
+  +circle(52,57,4,gold,2)),.88,4,-2);
+}
+
+function pin(){
+ const rod=path('M17 16H43V75C43 85 17 85 17 75Z',edge,3)
+  +path('M20 17H35V80Q25 81 20 77Z',steel)+line('M25 22V76',4,snow)
+  +line('M18 26Q30 33 42 26M18 65Q30 72 42 65',2.5)
+  +`<ellipse cx="30" cy="16" rx="13" ry="6" fill="${snow}" stroke-width="2.8"/>`
+  +circle(30,16,3,ink);
+ const sleeve=path('M50 46H87V75C87 89 50 89 50 75Z',amber,3)
+  +path('M53 48H75V83Q58 85 53 77Z',gold)+line('M58 57V76',3.5,lemon)
+  +line('M51 68Q68 81 86 68',2)
+  +`<ellipse cx="68.5" cy="46" rx="18.5" ry="10" fill="${lemon}" stroke-width="3"/>
+    <ellipse cx="68.5" cy="46" rx="11" ry="5.2" fill="${purple}" stroke-width="2"/>`
+  +path('M59 45Q68 37 78 45Q70 43 59 49Z',ink);
+ return fit(rotate(-22,rod,30,48)+sleeve,1,2);
+}
+
+function bearing(){
+ return circle(48,48,40,steel,3.4)+line('M13 44A36 36 0 0 1 56 13',3,snow)
+  +line('M84 50A36 36 0 0 1 50 84',3,edge)
+  +circle(48,48,32,ink,2.5)
+  +circle(48,48,29,amber)+circle(48,48,24,ink)
+  +circle(48,48,20,steel,2)+circle(48,48,13,snow,2.5)
+  +line('M32 48A16 16 0 0 1 48 32',2,snow)
+  +repeat(10,i=>{
+    const a=i*Math.PI/5,x=+(48+26*Math.sin(a)).toFixed(2),y=+(48-26*Math.cos(a)).toFixed(2);
+    return circle(x,y,6.9,edge,1.8)+circle(x-1.3,y-1.5,5,steel)+circle(x-2.5,y-2.7,2.4,snow);
+  });
+}
+
+function gear(){
+ // Lay out a symmetrical tooth profile around the pitch circle.
+ const point=(a,r)=>[(48+r*Math.sin(a*Math.PI/180)).toFixed(2),(46-r*Math.cos(a*Math.PI/180)).toFixed(2)].join(' ');
+ const edgePath='M'+repeat(10,i=>[[-12,32],[-6,40],[6,40],[12,32]].map(([a,r])=>point(36*i+a,r)).join(' ')+' ')+'Z';
+ return `<g transform="translate(0 5)">${path(edgePath,purple,3)}</g>`+path(edgePath,steel,3)
+  +line('M23 43A26 26 0 0 1 59 22',4,snow)
+  +circle(48,46,23,edge,2)+circle(48,46,18,gold,2.6)
+  +path('M44 36V32H52V36a11 11 0 1 1-8 0Z',snow,2.5);
+}
+
+function filter(){
+ return fit(rotate(11,path('M20 68H76V75C76 93 20 93 20 75Z',purple,3)
+  +path('M23 22H73V69C73 83 23 83 23 69Z',amber,2.8)
+  +repeat(11,i=>{
+     const x=25+i*4.6,y=68+10*(1-((x-48)/25)**2);
+     return line(`M${x} 24V${y-2}`,3.1,i<3?lemon:i>8?'#ef9724':gold);
+  })
+  +path('M20 21H76V27C76 45 20 45 20 27Z',violet,2.6)
+  +`<ellipse cx="48" cy="21" rx="28" ry="12" fill="#b9adff" stroke-width="3"/>
+    <ellipse cx="48" cy="21" rx="17" ry="7" fill="${purple}" stroke-width="2"/>`
+  +path('M32 21Q47 9 64 21Q48 17 34 25Z',ink)
+  +line('M26 31Q30 34 37 35',2.4,'#baaaff')),.98);
+}
+
+function oilCan(){
+ return path('M57 58 78 18H86L61 72Z',steel,2.8)
+  +path('M69 45 82 20H84L69 51Z',edge)
+  +path('M72 21 77 14H88V21Z',gold,2.6)
+  +path('M24 44H15C1 44 6 71 25 71', 'none',9)
+  +line('M24 44H15C1 44 6 71 25 71',3.6,edge)
+  +path('M34 41V22H48V41Z',steel,2.6)+path('M32 27V15L58 8 60 14 42 21V27Z',violet,2.6)
+  +path('M26 43 32 34H51L57 43Z',edge,3)
+  +path('M25 42H56L64 60V79Q64 84 59 84H24Q19 84 19 79V60Z',gold,3)
+  +path('M53 44H55L62 61V79Q62 82 59 82H24L21 78H53Z',amber)
+  +line('M29 49 25 61V73',3.2,lemon)+line('M21 60H62',2)
+  +path('M41 63Q29 77 41 77Q53 77 41 63Z',ink)
+  +path('M83 29Q71 46 83 46Q95 46 83 29Z',gold,2.4);
+}
+
+function hydraulic(){
+ return fit(rotate(-43,
+  path('M1 41H92V54H1Z',edge,2.6)+line('M6 45H88',4,snow)
+  +ring(-1,47.5,9.5,steel,2.8)+ring(97,47.5,9.5,steel,2.8)
+  +path('M13 36V25H23V36ZM43 36V25H53V36Z',edge,2.6)
+  +line('M13 28H23M43 28H53',2,snow)
+  +path('M9 34H58V62H9Z',gold,3)+path('M10.5 53H54V60H10.5Z',amber)
+  +line('M13 40H52',3.6,lemon)
+  +path('M8 34H15V62H8ZM52 32H61V64H52Z',violet,2.5)
+  +line('M56.5 36V44',2.5,'#c3aeff')
+  +line('M64 41V54',2.5)),.92);
+}
+
+function watch(){
+ return path('M42 23V9H54V23ZM19 35 11 26 20 19 29 28ZM67 28 76 19 85 26 77 35Z',steel,2.6)
+  +path('M37 6H59V15H37Z',gold,2.6)
+  +line('M43 7V12M48 7V12M53 7V12',1.6)
+  +circle(48,54,36,violet,3.4)+circle(48,54,29,snow,2.5)
+  +path('M48 54V26A28 28 0 0 1 76 54Z',gold)
+  +repeat(12,i=>rotate(30*i,line(`M48 27V${i%3?31:34}`,i%3?1.7:2.8),48,54))
+  +line('M42 61 62 38',3.3)
+  +circle(48,54,5,gold,2.5)
+  +line('M25 72Q30 80 42 82',2.5,'#b6a8ff');
+}
+const drawings={l01:vest,l03:lock,l13:ratchet,l07:ruler,l15:caliper,l09:pin,
+ l21:bearing,l24:gear,l27:filter,l29:oilCan,l49:hydraulic,l12:watch};
+window.careerArt=id=>Object.hasOwn(drawings,id)
+ ?`<svg class="cr-art" viewBox="0 0 96 96" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${drawings[id]()}</svg>`
+ :'';
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const {esc,icon,shuffle}=Lab;
+const names=['Допуск и инструмент','Палец и втулка','Скол зуба','Два цилиндра'];
+const pick=options=>options[Math.floor(Math.random()*options.length)];
+const mm=n=>(n/100).toFixed(2).replace('.',',');
+const limit=`<span class="ct-kicker">На учебном стенде</span>`;
+
+function render(root,n,onPass){
+ const trial=[sequence,gap,gear,flow][n];
+ if(!trial)throw RangeError('Нет такого испытания');
+ root.innerHTML=`<section class="ct-bench panel">
+   <div class="ct-work"></div><div class="ct-feedback" role="status" aria-live="polite"></div>
+   <button type="button" class="btn primary ct-finish" hidden>Завершить испытание ${icon('check',18)}</button>
+ </section>`;
+ const bench=root.firstElementChild, work=bench.querySelector('.ct-work'), status=bench.querySelector('.ct-feedback'), finish=bench.querySelector('.ct-finish');
+ const tell=(message,ok=false)=>{
+  status.classList.toggle('ct-good',ok);
+  status.textContent=message;
+ };
+ function solved(message){
+  if(!finish.hidden)return;
+  work.querySelectorAll('button,input').forEach(el=>el.disabled=true);
+  tell(message,true);
+  finish.hidden=false;
+  finish.focus({preventScroll:true});
+  status.scrollIntoView({block:'nearest'});
+  finish.scrollIntoView({block:'nearest'});
+  finish.addEventListener('click',()=>{
+    finish.disabled=true;
+    if(root.contains(bench))onPass();
+  },{once:true});
+ }
+ trial(work,tell,solved);
+}
+
+function sequence(work,tell,solved){
+ const steps=[
+  'Из безопасной зоны согласовать связь и маршрут с мастером и машинистом',
+  'Дождаться, пока мастер проверит блокировки и защиту от остаточной энергии',
+  'Получить у мастера допуск и пройти к посту по согласованному пути'
+ ];
+ const why=[
+  'Сначала выясни, кто управляет погрузчиком и как вы будете связываться. Оставайся за границей опасной зоны.',
+  'Даже с выключенным двигателем стрела может опуститься. До допуска мастер должен изолировать источники энергии, зафиксировать оборудование и проверить защиту.'
+ ];
+ const size=pick([13,17,19]), options=shuffle([size-1,size,size+1]);
+ const order=shuffle([0,1,2]);
+ if(order.every((v,i)=>v===i))order.reverse();
+ work.innerHTML=`${limit}
+   <h3>Как попасть на пост у погрузчика?</h3>
+   <p>Пока машина работает, ты за ограждением. Расставь действия по порядку, затем подбери инструмент.</p>
+   <ol class="ct-steps"></ol>
+   <div class="ct-picks">${order.map((s,i)=>`<button type="button" data-ct-step="${s}"><span>${'АБВ'[i]}</span>${steps[s]}</button>`).join('')}</div>
+   <div class="ct-actions">
+    <button type="button" class="btn ct-undo">${icon('back',15)} Отменить шаг</button>
+    <button type="button" class="btn primary ct-check">Проверить порядок</button>
+   </div>
+   <div class="ct-socket" hidden>
+    <h3>Какая головка подойдёт?</h3>
+    <p>На учебном столе шестигранный болт. Между противоположными плоскими гранями ${size} мм. Все головки подходят к трещотке.</p>
+    <div class="ct-heads">${options.map(s=>`<button type="button" data-ct-size="${s}">
+     <svg viewBox="0 0 80 63" aria-hidden="true">
+      <ellipse cx="40" cy="56" rx="29" ry="5" fill="#e3e5f2"/>
+      <path d="M13 19V41a27 14 0 0 0 54 0V19" fill="#9baac0" stroke="#374460" stroke-width="2"/>
+      <path d="M21 26V50M27 31V52" stroke="#dce6f5" stroke-width="4"/>
+      <ellipse cx="40" cy="19" rx="27" ry="14" fill="#e4ebf3" stroke="#374460" stroke-width="2"/>
+      <path d="M${40-s} 19l${s/2} -${s*.5}h${s}l${s/2} ${s*.5} -${s/2} ${s*.5}h-${s}Z" fill="#374460"/>
+     </svg>${s} мм</button>`).join('')}</div>
+   </div>`;
+ const chain=[], list=work.querySelector('.ct-steps'), picks=work.querySelector('.ct-picks'), actions=work.querySelector('.ct-actions'), undo=work.querySelector('.ct-undo'), check=work.querySelector('.ct-check');
+ const draw=()=>{
+  list.innerHTML=steps.map((_,i)=>`<li class="${i<chain.length?'ct-filled':''}"><span>${i+1}</span>${steps[chain[i]]||'Выбери действие'}</li>`).join('');
+  for(const b of picks.children)b.hidden=chain.includes(+b.dataset.ctStep);
+  undo.disabled=!chain.length;
+  check.disabled=chain.length!==steps.length;
+  tell('');
+ };
+ picks.onclick=e=>{
+  const b=e.target.closest('[data-ct-step]');
+  if(!b||b.hidden)return;
+  chain.push(+b.dataset.ctStep);
+  draw();
+  (picks.querySelector('button:not([hidden])')||check).focus();
+ };
+ undo.onclick=()=>{
+  const back=chain.pop();
+  draw();
+  picks.querySelector(`[data-ct-step="${back}"]`).focus();
+ };
+ check.onclick=()=>{
+  if(chain.length!==steps.length)return;
+  const missed=chain.findIndex((v,i)=>v!==i);
+  if(missed!==-1){
+   chain.length=missed;
+   draw();
+   tell(why[missed]+' Попробуй ещё раз.');
+   picks.querySelector('button:not([hidden])').focus();
+   return;
+  }
+  actions.hidden=picks.hidden=true;
+  work.querySelector('.ct-socket').hidden=false;
+  tell('');
+  work.querySelector('[data-ct-size]').focus();
+ };
+ for(const b of work.querySelectorAll('[data-ct-size]'))b.onclick=()=>{
+  select(b);
+  if(+b.dataset.ctSize!==size)return tell(+b.dataset.ctSize<size?'Меньшая головка не сядет на грани. Подбери размер по расстоянию между ними.':'Лишний зазор может привести к срыву граней. Сверь размер головки с расстоянием между плоскими гранями.');
+  solved(`Верно. После допуска ты подобрал головку на ${size} мм по граням болта. Буква М с числом в обозначении резьбы описывает другую величину.`);
+ };
+ draw();
+}
+
+function select(btn){
+ for(const b of btn.parentElement.children)b.setAttribute('aria-pressed',String(b===btn));
+}
+
+function gap(work,tell,solved){
+ const pin=pick([1800,2000,2500,3000]), clearance=pick([5,10,15,20,25,30,35,40]), bore=pin+clearance;
+ const outcome=clearance<10?0:clearance>30?2:1;
+ const labels=['Меньше нормы','В пределах','Больше нормы'];
+ const part=(name,value,ring)=>`<figure>
+   <svg viewBox="0 0 150 126" aria-hidden="true">
+    <circle cx="75" cy="63" r="${ring?56:39}" fill="#a8b9d3" stroke="#364963" stroke-width="2"/>
+    ${ring?'<circle cx="75" cy="63" r="42" fill="#f5f7fe" stroke="#364963" stroke-width="2"/>':''}
+    <path d="M75 2V124M11 63H139" stroke="#53617f" stroke-dasharray="7 4 2 4" opacity=".6"/>
+    <path d="M${ring?33:36} 63h${ring?84:78}" stroke="#4732b3" stroke-width="2.5"/>
+    <path d="M${ring?33:36} 63l10 -5v10ZM${ring?117:114} 63l-10 -5v10Z" fill="#4732b3"/>
+   </svg><figcaption>${name}<b>${mm(value)} мм</b></figcaption></figure>`;
+ work.innerHTML=`${limit}
+   <h3>Пройдёт ли пара проверку?</h3>
+   <p>Вот два диаметра. Допустимый диаметральный зазор на стенде от 0,10 до 0,30 мм включительно.</p>
+   <div class="ct-drawing">${part('Отверстие',bore,true)}${part('Палец',pin,false)}</div>
+   <small>Эскиз без масштаба. Ориентируйся на числа.</small>
+   <form novalidate>
+    <label class="ct-measure">Зазор в мм<input type="text" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="0,00"></label>
+    <div class="ct-limits">${labels.map((t,i)=>`<button type="button" aria-pressed="false" data-ct-limit="${i}">${t}</button>`).join('')}</div>
+    <button class="btn primary" type="submit">Сверить с картой</button>
+   </form>`;
+ const input=work.querySelector('input'), form=work.querySelector('form');
+ input.oninput=()=>tell('');
+ for(const b of work.querySelectorAll('[data-ct-limit]'))b.onclick=()=>{select(b);tell('')};
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const value=input.value.trim().replace(',','.'), picked=form.querySelector('[aria-pressed=true]');
+  if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)){
+   tell('Введи число в миллиметрах. Дробную часть можно отделить запятой или точкой.');
+   input.focus();
+  }else if(Number(value)!==clearance/100){
+   tell(`Из диаметра отверстия вычти диаметр пальца. Здесь целая часть у них одинаковая. Сравни две цифры после запятой, это сотые доли миллиметра. Делить результат пополам не нужно.`);
+   input.focus();
+  }else if(!picked){
+   tell('Число верное. Сравни зазор с обеими границами и выбери результат.');
+   work.querySelector('[data-ct-limit]').focus();
+  }else if(+picked.dataset.ctLimit!==outcome){
+   tell('Зазор вычислен верно. Сравни его в сотых миллиметра с 10 и 30. Оба крайних значения входят в норму.');
+  }else{
+   solved(`${mm(bore)} − ${mm(pin)} = ${mm(clearance)} мм. ${['Зазор мал, при нагреве детали могут заклинить.','Зазор соответствует учебной карте.','Зазор велик, палец может стучать во втулке.'][outcome]} Для реального узла возьми пределы изготовителя.`);
+  }
+ };
+}
+
+function gear(work,tell,solved){
+ const c=window.damageAtlas.find(x=>x.id==='mech-gear-teeth');
+ const [x,y,w,h]=c.area;
+ const points=[[26,16],[47,14],[69,28],[89,50]], numbers=shuffle([1,2,3,4]);
+ const license=c.licenseUrl?`<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(c.license)}</a>`:esc(c.license);
+ work.innerHTML=`${limit}
+   <h3>У какого зуба отсутствует часть металла?</h3>
+   <p>Сравни вершины зубьев. Нажми на номер возле скола.</p>
+   <figure class="ct-inspect">
+    <div class="ct-photo">
+     <img src="${esc(c.src)}" alt="Четыре отмеченных зуба на верхнем краю шестерни">
+     ${points.map(([left,top],i)=>`<button type="button" data-ct-tooth="${i}" style="left:${left}%;top:${top}%" aria-label="Зуб ${numbers[i]}"><span>${numbers[i]}</span></button>`).join('')}
+     <span hidden class="ct-found" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></span>
+    </div>
+    <figcaption>Фото · ${esc(c.author)} · ${license} <a class="ct-source" hidden href="${esc(c.source)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></figcaption>
+   </figure>`;
+ for(const b of work.querySelectorAll('[data-ct-tooth]'))b.onclick=()=>{
+   const choice=+b.dataset.ctTooth;
+   if(choice!==2){
+    b.setAttribute('aria-pressed','true');
+    tell(['У этого зуба видна ровная верхняя площадка. Найди место, где от неё осталась острая кромка.','У этого зуба сверху видна грань. Сравни её контур с вершинами остальных зубьев.','','Из-за поворота колеса этот зуб наклонён. Смотри на форму площадки, ищи рваный край.'][choice]);
+    return;
+   }
+   work.querySelector('.ct-found').hidden=false;
+   work.querySelector('.ct-source').hidden=false;
+   for(const item of work.querySelectorAll('[data-ct-tooth]'))item.hidden=true;
+   solved(`Да, это зуб № ${numbers[choice]}. ${c.see} По фото причину не установить. ${c.check}`);
+ };
+}
+
+function flow(work,tell,solved){
+ const feeds=shuffle([pick([[6,2],[8,2]]),pick([[2,1],[5,1]])]);
+ const rates=feeds.map(([volume,time])=>volume/time);
+ const labels=['А','Б'], winner=rates[0]>rates[1]?0:1;
+ const reasons=['За минуту в него поступит больше масла','Давление этого цилиндра точно выше','У этого поршня меньше площадь'];
+ const compare=feeds.map(([volume,time],i)=>`${labels[i]} · ${volume} ÷ ${time} = ${rates[i]} л/мин`).join('. ');
+ work.innerHTML=`${limit}
+   <h3>Какой шток выдвинется быстрее?</h3>
+   <p>У двух одинаковых гидроцилиндров измерили подачу масла за разное время. Поток постоянный, потерь нет. Выбери ёмкость.</p>
+   <div class="ct-vessels">${feeds.map(([volume,time],i)=>`<button type="button" aria-pressed="false" data-ct-jar="${i}">
+    <b>Цилиндр ${labels[i]}</b>
+    <span class="ct-jar" aria-hidden="true">
+     <span class="ct-oil" style="height:${volume*10}%"></span>
+     ${Array.from({length:9},(_,j)=>`<i style="bottom:${(j+1)*10}%"></i>`).join('')}
+    </span>
+    <strong>${volume} л за ${time} мин</strong>
+   </button>`).join('')}</div>
+   <div class="ct-why" hidden>
+    <h3>Почему здесь шток быстрее?</h3>
+    <div class="ct-picks">${shuffle([0,1,2]).map(i=>`<button type="button" data-ct-reason="${i}">${reasons[i]}</button>`).join('')}</div>
+   </div>`;
+ const why=work.querySelector('.ct-why');
+ for(const b of work.querySelectorAll('[data-ct-jar]'))b.onclick=()=>{
+   select(b);
+   if(+b.dataset.ctJar!==winner){
+    why.hidden=true;
+    tell('Сравни объём за одну минуту. Если масло собирали две минуты, раздели число литров на два. Теперь сравни расходы.');
+    return;
+   }
+   tell('');
+   for(const reason of why.querySelectorAll('button'))reason.setAttribute('aria-pressed','false');
+   why.hidden=false;
+   why.querySelector('button').focus();
+ };
+ for(const b of why.querySelectorAll('[data-ct-reason]'))b.onclick=()=>{
+   select(b);
+   const i=+b.dataset.ctReason;
+   if(i!==0)return tell(i===1?'Давление зависит от нагрузки. Мы сравниваем объёмы масла за одно и то же время.':'По условию цилиндры одинаковы. Вспомни, чем отличаются их потоки.');
+   solved(`${compare}. У цилиндра ${labels[winner]} расход больше. За минуту масло сдвинет такой же поршень дальше.`);
+ };
+}
+window.CareerTrials={names,render};
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+// Второго журнала оценок нет. После импорта или повторной проверки читаем
+// те же результаты, которые видны в каждом разделе мастерской.
+window.careerPath=()=>{
+  const read=key=>Lab.get(key,{});
+  const course=read('lessons'), math=read('math'), garage=read('garage');
+  const practice=read('a2').practice||[], en=read('english'), photos=read('damage').results||{};
+  const diagnoses=read('diagnostics'), exam=read('exam');
+  const chapter=(title,...steps)=>({title,steps});
+  const step=(title,why,href,done)=>({title,why,href,done:!!done});
+  function lesson(id,why){
+    const row=lessons.find(l=>l.id===id);
+    return step(row.title,why,'#course/'+id,course[id]?.passed);
+  }
+  function numbers(id,why){
+    const row=mathTopics.find(t=>t.id===id);
+    return step('Счёт · '+row.title,why+' Пройди контроль из трёх задач.','#math/'+id,math.passed?.includes(id));
+  }
+  function locate(id,why){
+    const model=garagePrint.find(m=>m.id===id);
+    const known=model.parts.every((_,i)=>garage.passed?.includes(id+'-'+i));
+    return step('Гараж · '+model.title,why+' Нажми «Проверить себя» и найди все точки.','#garage/'+id,known);
+  }
+  function phrase(id,why){
+    const unit=a2Units.find(t=>t.id===id);
+    const done=unit.rows.slice(0,3).every(r=>practice.includes(r.id));
+    return step('Английский · '+unit.title,why+' Реши три упражнения темы.','#a2/'+id,done);
+  }
+  function caseFile(id,why){
+    const item=diagnosticCases.find(c=>c.id===id);
+    return step('Заявка · '+item.title,why+' Получи зачёт за любой вариант.','#workshop/'+id,diagnoses[id]?.passed?.length);
+  }
+  function english(title,why,mode,key,count=1){
+    return step('Английский · '+title,why,'#english/'+mode,Object.values(en[key]||{}).filter(v=>v===true).length>=count);
+  }
+  // У фото и самостоятельных заявок есть зачёты за разные попытки.
+  // Поздний промах остаётся в очереди повторения, пройденный этап сохраняется.
+  const photosPassed=damageAtlas.filter(c=>photos[c.id]?.wins>0).length;
+  const finalPassed=Object.keys(exam.byTopic||{}).some(id=>
+    exam.byTopic[id].passed>0 && exam.control?.[id]?.passed>0);
+  return [
+    chapter('Первый обход',
+      lesson('l01','Выясни, кто может запустить машину и где тебя не видно из кабины.'),
+      lesson('l02','Подбери защиту под работу, которую тебе поручили.'),
+      lesson('l03','Разберись, что может двинуться даже после остановки двигателя.'),
+      lesson('l04','Узнай, почему домкрат не заменяет опору.'),
+      lesson('l05','Научись замечать риск ожога и травмы от струи масла.'),
+      lesson('l06','Выясни, чем опасен воздух в повреждённой шине.'),
+      english('Первые три фразы','Собери по словам три разные фразы без подсказок.','phrases','build',3)),
+    chapter('Погрузчик в мастерской',
+      lesson('road04','Найди место, где при повороте сходятся две половины рамы.'),
+      locate('loader','Запомни, как называются части погрузчика.'),
+      lesson('l55','Переведи слова машиниста в описание того, что можно проверить.'),
+      lesson('l59','Разберись, какие детали записать, если поломка то появляется, то исчезает.'),
+      phrase('order','Скажи по порядку, кто что проверяет.'),
+      phrase('be','Назови место и состояние машины.')),
+    chapter('Счёт без спешки',
+      numbers('add','Научись считать общее количество деталей.'),
+      numbers('subtract','Узнай, сколько деталей не хватает.'),
+      numbers('groups','Научись считать одинаковые наборы.'),
+      numbers('multiply','Узнай, сколько крепежа в одинаковых коробках.'),
+      numbers('divide','Распредели гайки поровну по коробкам.'),
+      numbers('decimal','Различай десятые и сотые на шкале прибора.'),
+      lesson('l07','Научись читать размеры и записывать их без ошибки в запятой.'),
+      phrase('habit','Расскажи, что проверяешь каждый день.')),
+    chapter('Резьба и крепёж',
+      lesson('l13','Подбери головку к гайке и проверь, подходит ли привод.'),
+      lesson('l19','Научись различать резьбы одинакового диаметра.'),
+      lesson('l20','Разберись, за счёт чего болт удерживает детали вместе.'),
+      lesson('l10','Пойми, как длина рукоятки меняет действие силы.'),
+      numbers('torque','Свяжи усилие на рукоятке с моментом на гайке.'),
+      lesson('l14','Узнай, откуда брать момент затяжки и как проверить единицы.'),
+      phrase('negative','Скажи мастеру, что именно не работает.')),
+    chapter('Первые замеры',
+      numbers('ruler','Сними размер по двум отметкам на шкале.'),
+      lesson('l15','Различай губки для отверстия и наружного размера.'),
+      numbers('caliper','Проверь, как читаешь показания штангенциркуля.'),
+      lesson('l16','Научись замечать малую разницу между размерами вала.'),
+      lesson('l17','Реши, чем измерять зазор и чем отслеживать биение.'),
+      lesson('l18','Свяжи каждый размер с местом, где его получили.'),
+      lesson('l09','Сравни фактический зазор с разрешённым диапазоном.'),
+      lesson('spec01','Реши по двум диаметрам, как вал сядет во втулку.'),
+      phrase('questions','Уточни у коллеги, что уже проверено.')),
+    chapter('Износ и дефекты',
+      numbers('fraction','Узнай, как записать часть целого.'),
+      numbers('percent','Вычисли, какую часть партии составляют проверенные детали.'),
+      lesson('l08','Научись отличать потерянную часть размера от оставшейся.'),
+      lesson('l21','Проследи, на что опирается вращающийся вал.'),
+      lesson('spec02','Сопоставь замеры в разных местах шейки.'),
+      lesson('spec03','Отдели реальное биение от ошибки установки индикатора.'),
+      lesson('spec04','Выясни, как шайбы меняют свободный ход вдоль оси.'),
+      lesson('spec05','Найди признаки неправильной установки подшипника.'),
+      step('Дефектовка · пять снимков','На пяти разных снимках верно определи и признак, и нужную проверку. Можно за несколько заходов.','#damage/test',photosPassed>=5),
+      phrase('wh','Спроси, где, когда и при каких условиях появился шум.')),
+    chapter('Почему поломка вернулась',
+      lesson('l22','Проследи, где масло может уйти через уплотнение.'),
+      lesson('l23','Узнай, как грязь попадает в трущиеся детали.'),
+      lesson('spec06','Проверь, сняли ли причину повторной поломки.'),
+      lesson('l57','Сравни отказ одного узла с отказом сразу нескольких.'),
+      lesson('l58','Подбери проверку, которая разделит две версии.'),
+      caseFile('filter','Сверь данные машины с каталогом перед заказом фильтра.'),
+      phrase('can','Попроси напарника помочь с проверкой.'),
+      english('Ответ мастеру','Выбери подходящие ответы в трёх разных диалогах, чтобы понять поручение.','requests','requestChoice',3)),
+    chapter('Гидравлика с нуля',
+      lesson('l49','Проследи путь масла от бака до цилиндра и обратно.'),
+      locate('hydraulic','Свяжи обозначения гидросхемы с деталями привода стрелы.'),
+      lesson('l12','Отличай количество масла от подачи за минуту.'),
+      numbers('flow','Научись считать, сколько литров проходит за минуту.'),
+      step('Гидростенд · расход и скорость','Пройди опыт 1 и объясни, как подача меняет скорость цилиндра.','#hydraulics',Lab.get('hydraulics',[]).includes(0)),
+      numbers('gauge','Прочитай шкалу манометра по цене деления.'),
+      lesson('l11','Пойми, почему при одном давлении сила зависит от площади.'),
+      lesson('l50','Раздели роль насоса и сопротивления нагрузки.'),
+      phrase('now','Расскажи, что происходит прямо сейчас.')),
+    chapter('Сила и движение цилиндра',
+      lesson('hyd01','Проследи, как распределитель меняет направление потока.'),
+      numbers('pressure','Приведи показание и норму к одним единицам.'),
+      lesson('hyd02','Выясни, почему большой поршень может давить сильнее.'),
+      lesson('l51','Сравни рабочие площади со стороны поршня и штока.'),
+      lesson('hyd03','Учти давление, которое мешает маслу уйти из цилиндра.'),
+      lesson('hyd04','Предскажи время хода по объёму полости и подаче.'),
+      step('Гидростенд · обратный ход','Выбери опыт 1 «Обратный ход» и рассчитай, насколько изменится скорость.','#hydraulics/bench',read('bench').passed?.includes('reverse')),
+      lesson('hyd05','Проверь, хватит ли усилия для учебной нагрузки.'),
+      phrase('was','Сравни состояние машины до и после проверки.')),
+    chapter('Нагрев и потери в гидроприводе',
+      lesson('hyd06','Отличи давление под нагрузкой от предела системы.'),
+      lesson('l52','Проследи, куда уходит энергия при ограничении давления.'),
+      lesson('hyd07','Разбери, отчего масло нагревается в конце хода.'),
+      lesson('l54','Различай пузырьки воздуха, пара и следы загрязнения.'),
+      lesson('hyd08','Проверь, при каких условиях жидкость закипает у входа в насос.'),
+      lesson('spec22','Сравни расчётную подачу с полученной при замере.'),
+      lesson('spec23','Разберись, о чём говорит разница давлений до и после фильтра.'),
+      phrase('done','Объясни, что случилось с машиной в прошлую смену.')),
+    chapter('Медленная стрела',
+      lesson('spec24','Проверь, почему поток из цилиндра бывает больше подачи.'),
+      lesson('spec25','Сравни сигнал нагрузки с давлением насоса.'),
+      lesson('spec26','Найди причину потери усилия при ускоренном ходе.'),
+      lesson('l53','Проследи, как поток масла превращается во вращение.'),
+      lesson('spec27','Используй данные дренажа, чтобы оценить внутреннюю утечку.'),
+      caseFile('fluid','По показаниям найди причину медленного подъёма.'),
+      phrase('did','Спроси, что делали перед появлением неисправности.')),
+    chapter('Дизель в разрезе',
+      lesson('l25','Проследи, что происходит с воздухом и топливом за цикл.'),
+      locate('diesel','Найди детали, которые участвуют в каждом такте.'),
+      lesson('l26','Уточни, когда цилиндр впускает воздух и выпускает газы.'),
+      lesson('l27','Проследи путь воздуха от фильтра к цилиндру.'),
+      lesson('l28','Различай низкое и опасное высокое давление топлива.'),
+      lesson('l29','Выясни, как масло доходит до подшипников.'),
+      lesson('l30','Проследи путь тепла от блока до радиатора.'),
+      caseFile('temp','Сравни причины роста температуры на стоянке.'),
+      phrase('ongoing','Расскажи, что происходило в момент сбоя.')),
+    chapter('Дизель теряет мощность',
+      lesson('spec07','Узнай, как скорость прокрутки влияет на пуск.'),
+      lesson('spec08','Определи по данным проверки, где цилиндр теряет воздух.'),
+      lesson('spec09','Проверь, от какой точки отсчитывают давление наддува.'),
+      caseFile('boost','Раздели версии потери тяги под нагрузкой.'),
+      lesson('spec10','Сравни данные обратного слива по цилиндрам.'),
+      caseFile('fuel','Уточни причину долгого пуска после стоянки.'),
+      lesson('spec11','Сверь условия замера давления на прогретом масле.'),
+      lesson('spec12','Разберись, почему замена сальника может не убрать течь.'),
+      phrase('future','Скажи, что планируешь проверить дальше.')),
+    chapter('Как момент доходит до колёс',
+      lesson('l24','Научись предсказывать, какое колесо пары вращается быстрее.'),
+      lesson('l31','Сравни два способа передать вращение от двигателя.'),
+      lesson('l32','Пойми, зачем коробке несколько передач.'),
+      locate('gearbox','Проследи передачу вращения между валами.'),
+      lesson('spec13','Найди путь момента на выбранной передаче.'),
+      lesson('spec14','Узнай, что выравнивает скорости перед включением.'),
+      lesson('spec15','Отличи неполное выключение сцепления от пробуксовки.'),
+      lesson('spec16','Разберись, как грузовая коробка получает дополнительные ступени.'),
+      phrase('result','Объясни, какие проверки к этому моменту уже выполнены.')),
+    chapter('КПП под нагрузкой',
+      lesson('spec17','Найди этап, на котором прервалось автоматическое переключение.'),
+      lesson('spec18','Объясни, зачем блокируют гидротрансформатор.'),
+      lesson('spec19','Проследи, как связаны три звена планетарного ряда.'),
+      lesson('spec20','По пропавшим передачам найди общий пакет фрикционов.'),
+      lesson('spec21','Сопоставь задержку включения и скорость наполнения пакета.'),
+      lesson('l33','Проследи путь вращения от КПП к мосту.'),
+      lesson('l34','Выясни, как ведущие колёса проходят в повороте разный путь.'),
+      phrase('and','Соедини два наблюдения или предложи выбор.')),
+    chapter('Грузовик и прицеп',
+      lesson('truck01','Найди, куда передаётся нагрузка от кузова.'),
+      lesson('truck02','Определи ведущие оси по колёсной формуле.'),
+      lesson('l35','Различай детали, которые несут нагрузку и поворачивают колёса.'),
+      lesson('truck03','Сравни причины разной высоты левой и правой сторон.'),
+      caseFile('suspension','Сопоставь стук на неровностях с данными осмотра.'),
+      lesson('truck04','Отличи вибрацию карданной передачи от вибрации двигателя.'),
+      lesson('truck05','Пойми, что удерживает полуприцеп на тягаче.'),
+      lesson('truck06','Проследи связи между тягачом и прицепом.'),
+      locate('tractor','Найди узлы тягача рядом с седлом и ведущим мостом.'),
+      phrase('but','Объясни, что изменилось и что осталось прежним.')),
+    chapter('Воздух и тормоза',
+      lesson('l43','Узнай, где сжатый воздух накапливается для торможения.'),
+      lesson('l44','Разберись, зачем из воздуха удалять воду.'),
+      lesson('l45','Выясни, почему важно следить за каждым контуром.'),
+      caseFile('airbrake','Разбери предупреждение о давлении и запрет движения.'),
+      lesson('l46','Проследи путь усилия от камеры до тормоза.'),
+      lesson('l47','Запомни, откуда берётся усилие стояночного тормоза.'),
+      lesson('l48','Свяжи сигнал датчика с движением колеса.'),
+      phrase('because','Объясни причину остановки машины.')),
+    chapter('Дорожная техника',
+      lesson('l36','Узнай, какие узлы натягивают и направляют гусеницу.'),
+      lesson('road02','Отдели проблему тяги от неисправности отвала.'),
+      lesson('road03','Различай движения стрелы, рукояти и ковша.'),
+      locate('excavator','Проверь, где находятся части рабочего оборудования.'),
+      lesson('road01','Отдели вращение вальца от его вибрации.'),
+      lesson('road05','Проследи путь смеси к рабочей плите.'),
+      lesson('road06','Пойми, как положение отвала влияет на профиль дороги.'),
+      phrase('so','Объясни последствие отказа.'),
+      phrase('when','Уточни, в какой момент появился симптом.')),
+    chapter('Электрика для механика',
+      lesson('l37','Пойми, почему для тока нужен путь обратно к источнику.'),
+      lesson('l38','Различай три величины, которые встречаются на схеме.'),
+      lesson('l39','Определи безопасный режим прибора для учебной проверки.'),
+      lesson('l40','Отдели проблему пуска от проблемы зарядки.'),
+      lesson('l41','Найди, где под нагрузкой теряется напряжение.'),
+      lesson('l42','Проследи, как блок управления получает сведения от датчика.'),
+      caseFile('starter','Сравни данные аккумулятора и цепи стартера.'),
+      phrase('before','Передай последовательность событий до и после запуска.')),
+    chapter('Передача смены',
+      lesson('l56','Проверь, при каких условиях появился код неисправности.'),
+      lesson('l60','Сопоставь жалобу с результатом проверки после ремонта.'),
+      phrase('if','Уточни, при каком условии нужно остановить работу.'),
+      english('Отчёт мастеру','Напиши один отчёт без подсказок и получи самостоятельный зачёт.','reports','reportSolo'),
+      step('Самостоятельная диагностика','По одной теме получи зачёты за диагноз и за решение после ремонта. Можно в разных заявках.','#workshop/exam',finalPassed))
+  ];
+};
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const {get,set,day}=Lab;
+const chapters=['Первый осмотр','Замеры и допуски','Детали в движении','Масло и гидравлика'];
+const rewards={
+ l01:['Сигнальный жилет','Жилет помогает быть заметнее. В слепой зоне он не заменит связь с машинистом.','Выбрать безопасный путь на плане','#course/l01'],
+ l03:['Замок с биркой','Предупреждает о блокировке на время работ. Остаточное давление проверяют отдельно по инструкции машины.','Разобрать скрытые источники энергии','#course/l03'],
+ l13:['Трещотка с головкой','У головки два размера. Один под гайку, другой под квадрат привода.','Разобраться в маркировке инструмента','#course/l13'],
+ l07:['Линейка','Сначала найди ноль и цену деления. Через каждые 10 миллиметров начинается следующий сантиметр.','Прочитать настоящую шкалу на рисунке','#math/ruler'],
+ l15:['Штангенциркуль','Наружный диаметр измеряют большими губками. Для точного зазора может понадобиться более точный прибор.','Потренироваться читать размер','#math/caliper'],
+ l09:['Палец и втулка','Чтобы найти диаметральный зазор, вычти диаметр пальца из внутреннего диаметра втулки. Сверь единицы.','Сравнить зазор с картой ремонта','#course/l09'],
+ l21:['Подшипник','Позволяет валу вращаться в опоре. Если на дорожке трещина, каждый проход ролика через неё создаёт удар.','Найти повреждение на фото','#damage/mech-spalling'],
+ l24:['Шестерня','Маленькая шестерня приводит большую в движение. За один оборот маленькой большая делает лишь часть оборота.','Посмотреть, как работает коробка','#garage/gearbox'],
+ l27:['Воздушный фильтр','Ловит пыль на впуске. По одному цвету складок нельзя судить о сопротивлении потоку.','Рассмотреть фильтр на фото','#damage/motor-air-filter'],
+ l29:['Маслёнка','Так выглядит символ системы смазки. При тревоге давления нужно безопасно остановиться и заглушить двигатель по инструкции.','Разобрать сигнал давления масла','#guide/oil-pressure'],
+ l49:['Гидроцилиндр','Превращает энергию жидкости в прямое движение. На одной и той же стороне поршня больший расход даёт большую скорость.','Изменить подачу на стенде','#hydraulics'],
+ l12:['Секундомер','По времени и объёму можно узнать расход. Например, 2 литра за полминуты при ровном потоке дают 4 литра в минуту.','Рассчитать расход по шагам','#math/flow']
+};
+const jobs=[...careerStart,...careerNext].map(j=>({...j,reward:rewards[j.id],words:j.en.replace(/\.$/,'').split(' ')}));
+const empty=()=>({jobs:[],bays:0,active:null});
+const int=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+const shape=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join(' ')===keys;
+const delays=[10*60000,day,3*day,7*day,14*day,30*day];
+function valid(s){
+ if(!shape(s,'active bays jobs')||!Array.isArray(s.jobs)||!int(s.bays,chapters.length))return false;
+ const n=s.jobs.length,a=s.active;
+ if(n>jobs.length||n<s.bays*3||n>s.bays*3+3)return false;
+ if(!s.jobs.every((r,i)=>shape(r,'due id level reviews')&&r.id===jobs[i].id&&int(r.due,8640000000000000)&&
+   int(r.level,delays.length-1)&&int(r.reviews,1000000)&&r.level<=r.reviews+1))return false;
+ if(a===null)return true;
+ if(n===jobs.length||n===s.bays*3+3||!shape(a,'help pick step words')||!int(a.step,2)||typeof a.help!=='boolean'||
+   !(a.pick===null||int(a.pick,2))||!Array.isArray(a.words))return false;
+ if(a.step!==2)return a.words.length===0&&(a.pick===null||a.pick===0||a.help);
+ return a.pick===null&&new Set(a.words).size===a.words.length&&a.words.every(i=>int(i,jobs[n].words.length-1));
+}
+function state(){
+ const s=get('career',null);
+ return valid(s)?s:empty();
+}
+const save=s=>{
+ if(!valid(s))throw Error('Неверный этап карьеры');
+ set('career',s);
+};
+const due=(s,now=Date.now())=>s.jobs.filter(r=>r.due<=now).sort((a,b)=>a.due-b.due);
+const stage=s=>s.bays===chapters.length?'path':s.jobs.length===s.bays*3+3?'challenge':'job';
+function summary(s=state()){
+ return {won:s.jobs.length,bays:s.bays,remembered:s.jobs.filter(r=>r.level>=2).length,due:due(s).length};
+}
+function complete(s){
+ const j=jobs[s.jobs.length],a=s.active;
+ if(stage(s)!=='job'||a?.step!==2||a.words.map(i=>j.words[i]).join(' ')+'.'!==j.en)return false;
+ const level=a.help?0:1;
+ s.jobs.push({id:j.id,level,reviews:0,due:Date.now()+delays[level]});
+ s.active=null;save(s);
+ return true;
+}
+function review(s,r,ok){
+ if(!s.jobs.includes(r)||r.due>Date.now())return false;
+ r.level=ok?Math.min(r.level+1,delays.length-1):0;
+ r.due=Date.now()+delays[r.level];r.reviews++;save(s);
+ return true;
+}
+function practice(r){
+ const j=jobs.find(x=>x.id===r.id);
+ // Alternate a new situation with an earlier one. Reading the lesson never advances the schedule.
+ return r.reviews%2?j.trial:j.recall;
+}
+function path(){
+ const chapters=careerPath(),all=chapters.flatMap(c=>c.steps);
+ const current=chapters.find(c=>c.steps.some(x=>!x.done)),next=current?.steps.find(x=>!x.done);
+ return {chapters,all,current,next,count:all.filter(x=>x.done).length};
+}
+window.Career={chapters,jobs,state,save,valid,due,stage,summary,complete,review,practice,path};
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const {esc}=Lab;
+const svg=(alt,body,h=145)=>`<svg viewBox="0 0 330 ${h}" role="img" aria-label="${esc(alt)}" fill="#343058" text-anchor="middle" font-size="14" font-weight="600">${body}</svg>`;
+const text=(x,y,t)=>`<text x="${x}" y="${y}">${esc(t)}</text>`;
+function socket(){
+ return svg('Две стороны торцевой головки. Шестигранник под гайку и квадрат под ручку.',`
+ <g stroke="#393957" stroke-width="2">
+ <circle cx="82" cy="45" r="39" fill="#c3ccdc"/><path d="M52 45l15-26h30l15 26-15 26H67Z" fill="#f5faff"/>
+ <circle cx="248" cy="45" r="39" fill="#c3ccdc"/><path d="M228 25h40v40h-40z" fill="#f5faff"/>
+ <path d="M67 19v52m30 0V19" stroke="#cbd3e2" stroke-width="1"/>
+ <path d="M82 20v50m-5-43 5-7 5 7m-10 36 5 7 5-7 M229 45h38m-7-5 7 5-7 5m-24-10-7 5 7 5" fill="none" stroke="#6447cc"/></g>
+ ${text(82,106,'Под гайку · 17 мм')}${text(248,106,'Под ручку · 1/2″')}`,115);
+}
+function ruler(mm){
+ const unit=mm?'мм':'см';
+ return svg('Сравнение длин от общей отметки ноль',`
+ <rect x="16" y="60" width="298" height="42" rx="3" fill="#f7d482" stroke="#705136"/>
+ ${Array.from({length:91},(_,k)=>`<path d="M${21+k*3.2} 60v${k%10===0?19:k%5===0?13:7}" stroke="#73512c"/>${k%10?'':text(21+k*3.2,96,mm?k:k/10)}`).join('')}
+ ${[85,82].map((v,k)=>`<rect x="21" y="${k?109:28}" width="${v*3.2}" height="25" rx="4" fill="${k?'#b7c7da':'#cfc6ff'}" stroke="#454261"/>
+ <path d="M${21+v*3.2} ${k?109:53}V60" stroke="#464165" stroke-dasharray="3 2"/>
+ ${text(140,k?127:46,(k?'Второй':'Первый')+' · '+(mm?v:String(v/10).replace('.',','))+' '+unit)}`).join('')}
+ ${text(165,18,'Шкала в '+unit)}`);
+}
+// Equal tooth pitch and a 2:1 ratio. Each click turns the input by a quarter revolution.
+function gear(cx,r,count,offset){
+ const pitch=360/count;
+ return `<g transform="translate(${cx} 91)"><g class="cr-gear">
+ <g transform="rotate(${offset})" fill="${count===20?'#ffca63':'#b5a4f9'}" stroke="#322f54" stroke-width="1.6">
+ ${Array.from({length:count},(_,i)=>`<path d="M-3.8 ${-r+4}l1.7-7h4.2l1.7 7Z" transform="rotate(${i*pitch})"/>`).join('')}
+ <circle r="${r-3}"/><circle r="${r*.59}" fill="#fffcf6"/><circle r="${r*.24}" fill="#95a4b6"/></g>
+ <path d="M0 ${-r*.3}V${-r*.86}" stroke="#4c3456" stroke-width="4" stroke-linecap="round"/>
+ <circle cy="${-r*.78}" r="5" fill="#de5545" stroke="white" stroke-width="1.5"/></g></g>`;
+}
+function flowDiagram(reversed){
+ const a=reversed?'B':'A',b=reversed?'A':'B';
+ return svg('Поток через распределитель',`<rect x="14" y="4" width="302" height="96" rx="13" fill="#eeebff"/>
+ ${['P','T',a,b].map((letter,i)=>{
+  const x=i<2?39:291,y=i%2?74:30;
+  return `<circle cx="${x}" cy="${y}" r="16" fill="white"/>${text(x,y+5,letter)}`;
+ }).join('')}
+ <path d="M62 39H266l-7-5m7 5-7 5" fill="none" stroke="#d66a19" stroke-width="3"/>
+ <path d="M267 83H63l7-5m-7 5 7 5" fill="none" stroke="#2877b5" stroke-width="3"/>
+ ${text(165,28,'От насоса в цилиндр')}${text(165,73,'Из цилиндра в бак')}`,106);
+}
+window.careerLab=(box,id)=>{
+ const views={
+   l13:socket,
+   l07:()=>ruler(false),
+   l24:()=>svg('Маленькая шестерня передаёт вращение большой',gear(76,40,20,0)+gear(196,80,40,4.5)+text(68,191,'20 зубьев')+text(205,191,'40 зубьев'),199),
+   l27:()=>'<div class="cr-intake">Воздух → Фильтр → Компрессор<br>↓<br>Рукав → Цилиндры двигателя</div>',
+   l49:()=>flowDiagram(false),
+   l12:()=>'<div class="cr-amount"><div><b>30 секунд</b><span>3 литра</span></div><div><b>Ещё 30 секунд</b><span>3 литра</span></div></div>'
+ };
+ if(!views[id])return;
+ const action={l07:'Показать в миллиметрах',l24:'Повернуть малую на ¼ оборота',l49:'Переключить распределитель'}[id];
+ box.insertAdjacentHTML('beforeend',`<div class="cr-lab"><figure>${views[id]()}</figure>${action?`<button type="button" class="btn" data-lab-button>${action}</button><p role="status"></p>`:''}</div>`);
+ if(!action)return;
+ let turn=0;
+ const btn=box.querySelector('[data-lab-button]'),fig=btn.previousElementSibling,info=btn.nextElementSibling;
+ btn.onclick=()=>{
+   turn++;
+   const odd=turn%2===1;
+   if(id==='l24'){
+     fig.querySelectorAll('.cr-gear').forEach((el,i)=>el.style.transform='rotate('+(i?-45:90)*turn+'deg)');
+     info.textContent='Прошло зубьев · '+(turn*5)+'. Следи за красными метками.';
+   }else if(id==='l07'){
+     fig.innerHTML=ruler(odd);btn.textContent=odd?'Показать в сантиметрах':action;
+   }else{
+     fig.innerHTML=flowDiagram(odd);
+     btn.textContent=odd?'Вернуть исходное положение':action;
+     info.textContent=odd?'Сейчас наполняется B. Задание относится к исходному положению.':'Исходное положение. Наполняется A.';
+   }
+ };
+};
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const {esc,icon,shuffle,modal,route}=Lab;
+const {jobs,chapters,stage,state,save,summary,due,path}=Career;
+const art=j=>careerArt(j.id);
+const two=n=>String(n).padStart(2,'0');
+const go=detail=>route('career',detail);
+const label=txt=>`<div class="cr-label">${esc(txt)}</div>`;
+const back=`<a class="cr-back" href="#career">${icon('back',17)} К карьере</a>`;
+const time=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const button=(action,txt,style='primary')=>`<button type="button" class="btn ${style}" data-cr-${action}>${esc(txt)} ${icon('next',17)}</button>`;
+const nextTitle=s=>stage(s)==='path'?'Открыть маршрут':stage(s)==='challenge'?'Начать испытание':s.active?'Продолжить заявку':'Принять заявку';
+const nextAction=s=>go(stage(s)==='path'?'':stage(s));
+const currentChapter=s=>Math.min(chapters.length-1,s.bays);
+const slot=(s,i)=>i<s.jobs.length?'earned':i===s.jobs.length&&stage(s)==='job'?'current':'locked';
+const notes=['Подход к машине, скрытая энергия и подбор головки.','Чтение шкалы, размер пальца и зазор во втулке.','Подшипники, шестерни и подача воздуха в дизель.','Давление масла, путь потока и скорость цилиндра.'];
+function strip(s){
+ return `<div class="cr-strip" aria-label="Главы">${chapters.map((c,i)=>`<span class="${s.bays===i?'current':s.bays>i?'done':''}" ${s.bays===i?'aria-current="step"':''}><i>${s.bays>i?icon('check',15):s.bays<i?icon('lock',14):two(i+1)}</i>${esc(c)}</span>`).join('')}</div>`;
+}
+function bits(s,i){
+ const j=jobs[i],r=s.jobs[i],status=slot(s,i);
+ const desc=r?r.level>=2?'Вспомнил сам':r.due<=Date.now()?'Время повторить':'В коллекции':status==='current'?'За эту заявку':'После заявки '+(i+1);
+ return `<button class="cr-slot ${status}" data-tool="${i}"><span class="cr-item">${art(j)}</span>
+ <span><b>${esc(j.reward[0])}</b><small>${icon(!r?status==='current'?'flag':'lock':r.level>=2?'star':'check',14)} ${desc}</small></span></button>`;
+}
+function kit(s){
+ const i=currentChapter(s);
+ return `<section class="cr-bench"><div class="cr-row"><h2>Твой верстак</h2><button class="text-link" data-collection>${icon('case',17)} Коллекция · ${s.jobs.length} / ${jobs.length}</button></div>
+ <div class="cr-shelf">${jobs.slice(i*3,i*3+3).map((_,k)=>bits(s,i*3+k)).join('')}
+ <div class="cr-final ${s.bays>i?'complete':''}">${icon(s.bays>i?'check':stage(s)==='challenge'?'flag':'lock',20)}
+ <div><small>${s.bays>i?'Пройдено':stage(s)==='challenge'?'Испытание открыто':'Испытание за 3 заявки'}</small><b>${esc(CareerTrials.names[i])}</b></div></div></div></section>`;
+}
+function collection(){
+ const s=state();
+ const body=modal('Коллекция',`<p>${summary(s).remembered} из ${jobs.length} тем удалось вспомнить после перерыва от суток. Выбери предмет, чтобы узнать, когда он нужен.</p>
+ ${chapters.map((c,k)=>`<section class="cr-group"><h3>${esc(c)}</h3><div class="cr-shelf">${jobs.slice(3*k,3*k+3).map((_,i)=>bits(s,i+k*3)).join('')}</div></section>`).join('')}`);
+ bindKit(body);
+}
+function detail(i){
+ const s=state(),j=jobs[i],r=s.jobs[i],[name,what,action,href]=j.reward;
+ const body=modal(name,`<div class="cr-tool">
+ <div class="cr-medal">${art(j)}</div><div>${label(r?'Заявка '+two(i+1)+' закрыта':'Заявка '+two(i+1)+' · '+chapters[Math.floor(i/3)])}
+ <h3>${esc(j.title)}</h3><p>${esc(what)}</p>
+ ${r?`<p class="cr-english" lang="en">${esc(j.en)}</p><p>${esc(j.ru)}</p>
+ <p class="muted fine">${r.due<=Date.now()?'Пора вспомнить без подсказок.':'Следующий повтор · '+time(r.due)}</p>
+ <div class="flow-btns"><a href="${href}" class="btn primary">${esc(action)} ${icon('out',16)}</a>
+ <button class="btn" data-rehearse>Разминка</button></div>`:`<p class="muted">${slot(s,i)==='current'?'Заверши текущую заявку, чтобы получить предмет.':'Закрой заявку «'+esc(j.title)+'», когда дойдёшь до неё.'}</p>`}
+ <button data-collection class="cr-back">${icon('back',16)} Вся коллекция</button></div></div>`);
+ body.querySelector('[data-collection]').onclick=collection;
+ if(r)body.querySelector('[data-rehearse]').onclick=()=>{
+   const test=j.trial;
+   const box=modal('Разминка без зачёта',`<p>Срок повторения останется прежним.</p>${options(test)}<div role="status"></div>`);
+   box.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+     const k=+b.dataset.choice;
+     box.querySelector('[role=status]').innerHTML=feedback(k===0,test.why[k]);
+   });
+ };
+}
+function bindKit(box){
+ box.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>detail(+b.dataset.tool));
+ const all=box.querySelector('[data-collection]');if(all)all.onclick=collection;
+}
+function intro(s){
+ const k=currentChapter(s),n=s.jobs.length,j=jobs[n],trial=stage(s)==='challenge',active=s.active;
+ const title=trial?CareerTrials.names[k]:j.title;
+ const blurb=trial?['Собери по порядку безопасные действия и подбери инструмент для учебного крепежа.','Прочитай два размера на чертеже, найди зазор и сравни с учебным допуском.','По настоящей фотографии найди повреждённый зуб шестерни.','Сравни два потока и объясни, какой из одинаковых цилиндров движется быстрее.'][k]:j.brief;
+ const picture=!trial&&n===0?loaderDrawing():trial?jobs.slice(k*3,k*3+3).map(art).join(''):art(j);
+ return `<div class="cr-row cr-top"><h1>${n===0?'Первая смена':'Карьера механика'}</h1>
+ <button class="cr-info" data-rules>${icon('guide',17)} Как играть</button></div>
+ ${strip(s)}
+ <section class="cr-hero">
+ <div class="cr-copybox"><div class="cr-badge">${trial?icon('flag',15)+' Испытание главы':'Заявка '+two(n+1)+' / 12'}<i></i>${trial?'Практика':active?'Шаг '+(active.step+1)+' из 3':'3 шага'}</div>
+ <h2>${esc(title)}</h2><p>${esc(blurb)}</p>
+ <div class="cr-play">${button('start',nextTitle(s),'cr-primary')}</div></div>
+ <div class="cr-machine ${trial?'cr-bundle':!n?'cr-vehicle':''}"><div class="cr-blueprint"></div>${picture}
+ <span class="cr-blue-label">${esc(trial?chapters[k]:j.machine)}</span></div>
+ </section>`;
+}
+function rules(){
+ modal('Как играть',`<div class="cr-rules">
+ <h3>1. Прими одну заявку</h3><p>Мастер даст короткое объяснение. Выбери действие и узнай, к чему оно приведёт.</p>
+ <h3>2. Реши похожий случай сам</h3><p>Обстоятельства изменятся. Объясни своё решение вслух, потом выбери вариант. В конце собери короткую фразу на английском. Ошибки можно исправить.</p>
+ <h3>3. Собери верстак</h3><p>Каждое дело приносит предмет. Нажми на него, чтобы перейти к связанной тренировке. После трёх заявок пройди испытание и открой новую главу.</p>
+ <h3>4. Вспомни через время</h3><p>С подсказкой или ошибкой тема вернётся через 10 минут. При успехе интервалы растут до 1, 3, 7, 14 и 30 дней. Звезда означает, что ты ответил верно после перерыва от суток. Предметы за ошибку не пропадают.</p>
+ <p>После четырёх испытаний пойдём по полному курсу. Его зачёты учитываются отдельно. Свободный режим и помощь на смене доступны сразу.</p>
+ <p class="muted fine">Это учебные задачи. Для работы на машине нужны допуск, наставник и руководство изготовителя.</p></div>`);
+}
+function memory(s){
+ const queue=due(s),r=queue[0]||s.jobs.slice().sort((a,b)=>a.due-b.due)[0];
+ if(!r)return '';
+ return `<div class="cr-memory ${queue.length?'ready':''}">${icon(queue.length?'clock':'star',21)}
+ <div><b>${queue.length?'Повтор по памяти · '+queue.length:'Следующий повтор · '+time(r.due)}</b>
+ <p>${queue.length?'Один короткий случай без конспекта. Можно продолжить и вернуться позже.':'До повтора можно брать следующие задания.'}</p></div>
+ ${queue.length?button('review','Вспомнить',''):''}</div>`;
+}
+function roadmap(){
+ const p=path(),{next,current,all,count}=p;
+ const lesson=next?.href.startsWith('#course/');
+ return `<section class="cr-path"><div class="cr-row"><h1>Работа по специальности</h1><button class="text-link" data-collection>${icon('case',16)} Коллекция</button></div>
+ <div class="cr-path-main panel">${label(current?'Глава '+(p.chapters.indexOf(current)+1)+' · '+current.title:'Все главы пройдены')}
+ <h2>${esc(next?.title||'Маршрут завершён')}</h2>
+ <p>${esc(next?.why||'Вернись к сложным случаям и проверь себя на смешанном экзамене.')}${lesson?' Для зачёта ответь на оба вопроса урока.':''}</p>
+ <div class="flow-btns"><a class="btn primary" href="${next?.href||'#coach/exam'}">${next?'Приступить':'К экзамену'} ${icon('next',16)}</a></div></div>
+ <div class="cr-row"><b>Полный курс</b><span>${count} из ${all.length} шагов</span></div>
+ <progress value="${count}" max="${all.length}"></progress>
+ <p class="muted fine">Это отдельный зачёт за реальные решения в разделах. Уже выполненные задания учтены.</p>
+ <details><summary>Все главы маршрута</summary>${p.chapters.map(c=>`<div class="cr-row"><span>${esc(c.title)}</span><b>${c.steps.filter(x=>x.done).length} / ${c.steps.length}</b></div>`).join('')}</details></section>`;
+}
+function home(root,s){
+ root.dataset.reminders=due(s).length;
+ const full=stage(s)==='path';
+ root.innerHTML=(full?roadmap():intro(s))+memory(s)+(full?'':kit(s));
+ bindKit(root);
+ const start=root.querySelector('[data-cr-start]');
+ if(start)start.onclick=()=>nextAction(s);
+ const help=root.querySelector('[data-rules]');if(help)help.onclick=rules;
+ const recall=root.querySelector('[data-cr-review]');if(recall)recall.onclick=()=>go('review');
+}
+
+function options(q){
+ return `<h2>${esc(q.q)}</h2><div class="cr-options">${shuffle([0,1,2]).map((k,i)=>`<button data-choice="${k}"><i>${i+1}</i>${esc(q.options[k])}</button>`).join('')}</div>`;
+}
+function feedback(ok,msg){
+ return `<div class="cr-feedback ${ok?'correct':''}" role="status"><strong>${ok?'Верно':'Что упустили'}</strong><p>${esc(msg)}</p></div>`;
+}
+function header(text){
+ return `<div class="cr-row cr-top">${back}${label(text)}</div>`;
+}
+const structure=[
+ 'Начни с The operator. Для отрицания в прошлом поставь did not, затем глагол без окончания. Мы знаем, что ответа не было. Видел ли тебя машинист, пока неизвестно.',
+ 'Начни с предмета. После can («может») ставь действие без to.',
+ 'Сначала кто, потом что нужно. Перед одним предметом поставь a.',
+ 'О каком пальце речь? Потом is («есть»), затем сравнение.',
+ 'Просьба начинается с действия. Outside уточняет, какой именно диаметр.',
+ 'Что измерили? Затем is и оценка размера. Too означает «слишком».',
+ 'Кто выполняет действие? → что делает? → что уменьшает?',
+ 'Сначала какая шестерня, затем как она вращается. Slowly поставь в конце.',
+ 'Сначала попроси проверить, затем назови предмет. Air уточняет тип фильтра.',
+ 'Уровень масла — oil level. Соедини его с описанием через is.',
+ 'Что возвращается? → действие → куда? Перед направлением поставь to.',
+ 'Расход — flow rate. Сначала назови параметр, затем поставь is и дай оценку.'
+];
+function sentence(box,j,s){
+ const a=s.active,picked=a.words,indices=j.words.map((_,i)=>i);
+ const bank=shuffle(indices);
+ if(bank.every((v,i)=>v===i))bank.push(bank.shift());
+ box.innerHTML=`${label('Передай мастеру · English A1')}<h2>${esc(j.ru)}</h2>
+ <p>Собери фразу по словам. Нажми на выбранное слово, чтобы убрать его.</p>
+ <div class="cr-line" aria-live="polite" lang="en"></div>
+ <div class="cr-bank" lang="en">${bank.map(i=>`<button type="button" data-word="${i}">${esc(j.words[i])}</button>`).join('')}</div>
+ <div class="cr-tips" role="status"></div>
+ <div class="flow-btns">${button('submit','Передать мастеру')}<button class="cr-info" data-hint>${icon('guide',16)} Как построить фразу</button></div>`;
+ const line=box.querySelector('.cr-line'),tip=box.querySelector('.cr-tips'),submit=box.querySelector('[data-cr-submit]');
+ function redraw(){
+   save(s);
+   line.innerHTML=picked.map((v,i)=>`<button data-remove="${i}" aria-label="Убрать ${esc(j.words[v])}">${esc(j.words[v])}</button>`).join('')+(picked.length===indices.length?'.':'');
+   line.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{picked.splice(+b.dataset.remove,1);redraw()});
+   box.querySelectorAll('[data-word]').forEach(b=>b.disabled=picked.includes(+b.dataset.word));
+   submit.disabled=picked.length!==indices.length;
+ }
+ box.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.word);redraw()});
+ const hint=()=>{
+   a.help=true;save(s);
+   tip.textContent=structure[s.jobs.length];
+ };
+ box.querySelector('[data-hint]').onclick=hint;
+ submit.onclick=()=>{
+   if(Career.complete(s))return finish('earned');
+   const k=picked.findIndex((v,i)=>v!==i);
+   picked.splice(k);
+   hint();
+   tip.textContent+=' Попробуй со слова «'+j.words[k]+'». Верную часть оставили.';
+   redraw();
+ };
+ redraw();
+}
+// Replace completed work in the history so Back cannot start a fresh job.
+function finish(where){
+ location.replace('#career/'+where);
+}
+function job(root,s){
+ const j=jobs[s.jobs.length];
+ if(!s.active){s.active={step:0,pick:null,help:false,words:[]};save(s)}
+ const a=s.active;
+ function draw(){
+   const t=a.step,answered=a.pick!==null;
+   root.innerHTML=`${header('Заявка '+two(s.jobs.length+1)+' · '+j.machine)}
+   <div class="cr-steps">${['С мастером','Самостоятельно','Передача смены'].map((str,i)=>`<span class="${t===i?'current':t>i?'done':''}"><i>${t>i?icon('check',16):i+1}</i>${str}</span>`).join('')}</div>
+   <div class="cr-work">
+   <div class="cr-note panel"><div class="cr-stamp">${art(j)}</div>
+   ${label(t===0?'Слово мастера':t===1?'Новый случай':'По рации')}
+   <h1>${esc(j.title)}</h1>
+   ${t===0?`<p>${esc(j.brief)}</p><div class="cr-brief">${esc(j.explain)}</div>`:
+   t===1?'<p>Условия изменились. Сначала объясни вслух, что нужно выяснить, затем выбери ответ.</p>':'<p>Теперь потренируй фразу для работы. Можно взять подсказку и повторить позже.</p>'}</div>
+   <section class="cr-task panel"></section></div>`;
+   const box=root.querySelector('.cr-task');
+   if(!t)careerLab(root.querySelector('.cr-note'),j.id);
+   if(t===2)return sentence(box,j,s);
+   const q=t?j.trial:j.practice;
+   if(answered){
+     const ok=a.pick===0;
+     box.innerHTML=`<h2>${esc(q.q)}</h2><p>Твой ответ · ${esc(q.options[a.pick])}</p>${feedback(ok,q.why[a.pick])}
+       ${button('next',!ok?'Попробовать ещё раз':t?'К английской фразе':'Решить самому')}`;
+     box.querySelector('[data-cr-next]').onclick=()=>{
+       if(!box.isConnected)return;
+       if(ok)a.step++;
+       a.pick=null;save(s);draw();window.scrollTo(0,0);
+     };
+     box.querySelector('[data-cr-next]').focus({preventScroll:true});
+     box.querySelector('.cr-feedback').scrollIntoView({block:'nearest'});
+   }else{
+     box.innerHTML=options(q)+(t?'':`<button class="cr-info" data-hint>${icon('guide',16)} Нужен намёк</button><p role="status" class="cr-tips"></p>`);
+     if(!t)box.querySelector('[data-hint]').onclick=()=>{
+       a.help=true;save(s);box.querySelector('.cr-tips').textContent=j.hint;
+     };
+     box.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+       if(!b.isConnected)return;
+       a.pick=+b.dataset.choice;if(a.pick!==0)a.help=true;
+       save(s);draw();
+     });
+   }
+ }
+ draw();
+}
+function earned(root,s){
+ const r=s.jobs.at(-1),j=jobs[s.jobs.length-1],trial=stage(s)==='challenge';
+ root.innerHTML=`${header('Заявка '+two(s.jobs.length)+' закрыта')}
+ <section class="panel cr-win">
+ <div class="cr-medal">${art(j)}</div>${label('Новый предмет · '+s.jobs.length+' из '+jobs.length)}
+ <h1>${esc(j.reward[0])}</h1><p>${esc(j.reward[1])}</p>
+ <div class="cr-phrase"><strong lang="en">${esc(j.en)}</strong><p>${esc(j.ru)}</p></div>
+ <p class="fine muted">${r.due>Date.now()?'Повтор по памяти · '+time(r.due):'Повтор доступен в карьере'}</p>
+ <h2>${esc(trial?'Открыто испытание «'+CareerTrials.names[s.bays]+'»':'Дальше · '+jobs[s.jobs.length].title)}</h2>
+ <div class="flow-btns">${button('start',trial?'Начать испытание':'Следующая заявка')}<button class="btn" data-tool="${s.jobs.length-1}">Осмотреть предмет</button></div></section>`;
+ bindKit(root);root.querySelector('[data-cr-start]').onclick=()=>nextAction(s);
+}
+function review(root,s){
+ const queue=due(s),r=queue[0],q=Career.practice(r);
+ root.innerHTML=`${header('Повтор по памяти · осталось '+queue.length)}
+ <div class="panel cr-task cr-review"><h1>Вспомни без подсказки</h1>${options(q)}</div>`;
+ const box=root.querySelector('.cr-review');
+ box.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+   const k=+b.dataset.choice;
+   if(!b.isConnected||!Career.review(s,r,k===0))return;
+   const more=due(s).length;
+   box.innerHTML=`<h2>${esc(q.q)}</h2>${feedback(k===0,q.why[k])}
+   ${k!==0?`<p>Верный ответ · ${esc(q.options[0])}</p><p>${esc(q.why[0])}</p>`:''}
+   <p class="muted">${!k&&r.level>=2?'★ Вспомнил после перерыва. ':''}Следующий повтор · ${time(r.due)}</p>
+   ${button('next',more?'Ещё один случай':'Вернуться в карьеру')}`;
+   box.querySelector('[data-cr-next]').onclick=()=>go(more?'review':'');
+ });
+}
+function trial(root,s){
+ const n=s.bays;
+ root.innerHTML=header('Испытание '+(n+1)+' / 4')+`<h1 class="cr-trial-heading">${esc(CareerTrials.names[n])}</h1><div class="cr-trial"></div>`;
+ CareerTrials.render(root.querySelector('.cr-trial'),n,()=>{
+   const fresh=state();
+   if(!root.isConnected||stage(fresh)!=='challenge'||fresh.bays!==n)return;
+   fresh.bays++;
+   save(fresh);finish('unlocked');
+ });
+}
+function unlocked(root,s){
+ const n=s.bays,full=n===chapters.length;
+ root.innerHTML=`${header('Испытание пройдено')}
+ <section class="panel cr-win"><div class="cr-prizes">${jobs.slice((n-1)*3,n*3).map(art).join('')}</div>
+ ${label('Пройдено глав · '+n+' / 4')}<h1>${esc(chapters[n-1])} ✓</h1>
+ <h2>${esc(full?'Открыт полный маршрут':'Открыта глава «'+chapters[n]+'»')}</h2>
+ <p>${full?'Теперь работаем с задачами всей мастерской. Пройденные уроки и упражнения уже учтены.':esc(notes[n])}</p>
+ ${button('next',full?'Перейти к маршруту':'Перейти к новой главе')}</section>`;
+ root.querySelector('[data-cr-next]').onclick=()=>go('');
+}
+function render(root,where){
+ const s=state(),at=stage(s);
+ root.classList.add('cr-root');
+ if(where==='job'&&at==='job')return job(root,s);
+ if(where==='earned'&&s.jobs.length>s.bays*3&&!s.active)return earned(root,s);
+ if(where==='challenge'&&at==='challenge')return trial(root,s);
+ if(where==='unlocked'&&s.bays)return unlocked(root,s);
+ if(where==='review'&&due(s).length)return review(root,s);
+ home(root,s);
+}
+// Follow existing assessments. A page visit by itself cannot complete a step.
+function guidance(){
+ const bar=document.querySelector('#cr-return');
+ if(!bar||state().bays!==chapters.length)return;
+ const {next,current}=path();
+ if(!next||next.href!==location.hash)return;
+ const initial=next.href;
+ bar.classList.add('cr-guidance');
+ bar.innerHTML=icon('back',16)+'<span><b>К карьере · '+esc(current.title)+'</b><small>'+esc(next.why)+'</small></span>';
+ const update=e=>{
+   if(!bar.isConnected||initial!==location.hash)return;
+   if(e.detail==='times')return;
+   const after=path();
+   if(!after.all.find(task=>task.href===initial)?.done)return;
+   bar.classList.add('cr-passed');
+   const done=after.current?.title!==current.title;
+   bar.innerHTML=icon('check',19)+'<span><b>'+(done?'Глава пройдена · '+esc(current.title):'Шаг пройден')+'</b><small>'+
+     (after.next?'Дальше · '+esc(after.next.title):'Все задачи маршрута решены')+'</small></span>'+icon('next',18);
+   if(initial.startsWith('#course/')){
+     const controls=document.querySelector('#result .flow-btns');
+     if(controls){
+       controls.querySelector('[data-go="course"]')?.remove();
+       controls.insertAdjacentHTML('afterbegin','<a class="btn primary" href="#career">Продолжить карьеру '+icon('next',16)+'</a>');
+     }
+   }
+   bar.setAttribute('aria-live','polite');
+   off();
+ };
+ const listener=e=>queueMicrotask(()=>update(e));
+ const off=()=>window.removeEventListener('mlprogress',listener);
+ window.addEventListener('mlprogress',listener);
+ cleanup=off;
+}
+let cleanup=null;
+function leave(){
+ cleanup?.();cleanup=null;
+}
+function refresh(){
+ const root=document.querySelector('.cr-root[data-reminders]');
+ if(!root||document.hidden)return;
+ const s=state(),n=due(s).length;
+ if(+root.dataset.reminders===n)return;
+ root.dataset.reminders=n;
+ const old=root.querySelector('.cr-memory');
+ if(old)old.outerHTML=memory(s);
+ const recall=root.querySelector('[data-cr-review]');if(recall)recall.onclick=()=>go('review');
+ root.querySelectorAll('.cr-shelf [data-tool]').forEach(b=>{
+   const i=+b.dataset.tool;
+   if(s.jobs[i]?.due<=Date.now())b.querySelector('small').innerHTML=icon('clock',14)+' Время повторить';
+ });
+}
+document.addEventListener('visibilitychange',refresh);
+window.addEventListener('focus',refresh);
+window.addEventListener('storage',e=>{
+ if(e.key!==Lab.prefix+'career')return;
+ Lab.cache.delete('career');
+ if(document.querySelector('.cr-root'))window.renderRoute();
+});
+Object.assign(Career,{render,guidance,leave,refresh});
+})();
+
+</script>
+<script>
 (() => {
 'use strict';
 const {esc,icon,modal,route,get}=Lab;
 const pages={
- dashboard:['Моя мастерская','home','С чего начнём сегодня?','Учимся понимать грузовики и строительную технику шаг за шагом.'],
+ career:['Карьера','flag','Карьера механика',''],
+ dashboard:['Свободный режим','levels','С чего начнём сегодня?','Учимся понимать грузовики и строительную технику шаг за шагом.'],
  shift:['Моя смена','clock','Моя смена','Быстрый доступ к подсказкам, записям и технике.'],
  journal:['Бортовой журнал','journal','Бортовой журнал','Запишите неисправность, приложите фото и вернитесь к разбору после смены.'],
  guide:['По симптомам','guide','Поиск по симптомам','Короткие подсказки для мастерской. Нормы и порядок работ уточняйте в документации вашей машины.'],
@@ -15279,8 +17155,39 @@ const pages={
  progress:['Мой прогресс','progress','Мой прогресс','Здесь отдельно видны учебные результаты и наблюдения за работой с наставником.']
 };
 const $=s=>document.querySelector(s);
-const links=Object.entries(pages).map(([key,[name,ic]])=>(['memo','coach'].includes(key)?'<div class="rail-rule"></div>':'')+'<a class="nav-link" data-key="'+key+'" href="#'+key+'">'+icon(ic,19)+name+'</a>').join('');
-$('#aside').innerHTML='<button class="logo" data-go="dashboard"><span class="logo-mark">'+icon('wrench',24)+'</span><span>механик<b>.</b>лаб</span></button><div class="nav-label">Мастерская</div><nav>'+links+'</nav><div class="side-foot"><div class="side-note"><strong>'+icon('download',16)+' Копия на ПК</strong><p>Сохраняйте результаты, чтобы перенести их в новую версию.</p><a href="#progress/backup">Управлять копиями ↗</a></div><div class="version">Учебная мастерская · 3.4</div></div>';
+const hints={
+ career:'По одной заявке с наставником',shift:'Быстрый поиск у машины',journal:'Записи и фото поломок',guide:'С чего начать проверку',
+ coach:'Слабые места и повторы',course:'Теория и проверка знаний',garage:'Найти узел на машине',damage:'Узнать повреждение',
+ atlas:'Как выглядит деталь',english:'Слова и простые просьбы',a2:'Времена, фразы и связки',math:'Счёт и чтение шкал',
+ workshop:'Проверить причину отказа',hydraulics:'Опыты на стенде',library:'Книги и документация',memo:'Повторить по памяти',progress:'Результаты и копии'
+};
+let guided=true;
+try{guided=localStorage.getItem('mechanic-mode')!=='free'}catch{}
+const link=key=>{
+ const [name,ic]=pages[key],attrs=key==='career'?' id="cr-guided"':key==='dashboard'?' id="cr-free"':'';
+ return `<a class="nav-link" data-key="${key}" title="${hints[key]||'Все разделы и занятия'}" href="#${key}"${attrs}>${icon(ic,19)}<span>${name}<small>${hints[key]||'Все разделы и занятия'}</small></span></a>`;
+};
+const groups=[['Разобраться в устройстве',['course','garage','atlas','library']],['Отработать навык',['math','hydraulics','damage','workshop']],['Объяснить и запомнить',['english','a2','memo','coach']]];
+const aside=$('#aside');
+aside.innerHTML=`<button class="logo"><span class="logo-mark">${icon('wrench',24)}</span><span>механик<b>.</b>лаб</span></button>
+<nav aria-label="Мастерская">
+ ${link('career')}${link('progress')}
+ <div class="nav-label">На работе</div>${link('shift')}${link('journal')}
+ <div class="rail-rule"></div>${link('dashboard')}
+ <div id="cr-library">${link('guide')}${groups.map(([name,keys])=>'<div class="nav-label">'+name+'</div>'+keys.map(link).join('')).join('')}</div>
+</nav><div class="side-foot"><a class="cr-copy" href="#progress/backup">${icon('download',16)} Копия на ПК</a><div class="version">Учебная мастерская · 3.5</div></div>`;
+function mode(value,remember=false){
+ guided=value;
+ if(remember)try{localStorage.setItem('mechanic-mode',guided?'guided':'free')}catch{}
+ aside.classList.toggle('cr-compact',guided);
+ $('#cr-library').hidden=guided;
+ $('.logo').dataset.go=guided?'career':'dashboard';
+}
+mode(guided);
+for(const key of ['career','dashboard'])aside.querySelector('[data-key="'+key+'"]').onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();mode(key==='career',true);route(key);
+};
 const menu=show=>{$('#aside').classList.toggle('open',show);$('#shade').hidden=!show;$('#burger')?.setAttribute('aria-expanded',String(show))};
 $('#shade').onclick=()=>menu(false);
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-go]');if(btn)route(btn.dataset.go,btn.dataset.detail||'');if(e.target.closest('#aside a,.logo'))menu(false)});
@@ -15328,20 +17235,24 @@ function status(){
  const link=$('[data-key="memo"]'),reviews=Memo.due().length;
  link.querySelector('.note-badge')?.remove();
  if(reviews)link.insertAdjacentHTML('beforeend','<span class="note-badge">'+reviews+'</span>');
- const done=Object.values(get('lessons',{})).filter(v=>v?.passed).length;const box=$('#header-count');if(box)box.textContent=done+' из '+lessons.length+' уроков'}
+ const done=Object.values(get('lessons',{})).filter(v=>v?.passed).length;const box=$('#header-count');if(box)box.textContent=guided?Career.summary().won+' из 12 заявок':done+' из '+lessons.length+' уроков'}
 window.addEventListener('mlprogress',status);
 window.renderRoute=()=>{
+ Career.leave();
  if(active==='journal')Journal.release();
  if(active==='english'&&window.speechSynthesis)window.speechSynthesis.cancel();
  if(window.stopLabMotion)window.stopLabMotion();
  if($('#overlay').open)$('#overlay').close();
  let [page,detail='']=location.hash.slice(1).split('/');try{detail=decodeURIComponent(detail)}catch{detail=''}
- const aliases={practice:'workshop',glossary:'library',simulator:'hydraulics'};page=aliases[page]||page;if(!Object.hasOwn(pages,page))page='dashboard';
- studyTime.enter(page);
+ const aliases={practice:'workshop',glossary:'library',simulator:'hydraulics'};page=aliases[page]||page;if(!Object.hasOwn(pages,page))page=guided?'career':'dashboard';
+ if(page==='career'&&!guided)mode(true,true);
+ if(page==='dashboard'&&guided)mode(false,true);
+ // The career lobby is navigation. Only time spent solving a task is study time.
+ studyTime.enter(page==='career'&&!['job','challenge','review'].includes(detail)?'':page);
  active=page;const [label,,title,desc]=pages[page];
  document.title=label+' · Механик.лаб';
  document.querySelectorAll('.nav-link').forEach(a=>{a.classList.toggle('active',a.dataset.key===page);if(a.dataset.key===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- $('#header').innerHTML=`<div class="crumb"><button id="burger" class="icon-btn" aria-label="Открыть меню" aria-expanded="false">${icon('menu')}</button><a aria-label="На главную" href="#dashboard">${icon('home',17)}</a><i>/</i><span>${label}</span></div><div class="head-right"><button id="memo-open" title="Создать карточку для повторения" aria-label="Создать карточку для повторения">${icon('bookmark',18)}<span>Запомнить</span></button><button class="search-open" aria-label="Поиск по журналу и учебнику">${icon('search',18)}<span>Поиск без интернета</span><kbd>Ctrl K</kbd></button><button class="user-chip" data-go="progress" aria-label="Мои результаты"><div><strong>Ученик механика</strong><small id="header-count"></small></div><span class="avatar">М</span></button></div>`;
+ $('#header').innerHTML=`<div class="crumb"><button id="burger" class="icon-btn" aria-label="Открыть меню" aria-expanded="false">${icon('menu')}</button><a aria-label="На главную" href="${guided?'#career':'#dashboard'}">${icon('home',17)}</a><i>/</i><span>${label}</span></div><div class="head-right"><button id="memo-open" title="Создать карточку для повторения" aria-label="Создать карточку для повторения">${icon('bookmark',18)}<span>Запомнить</span></button><button class="search-open" aria-label="Поиск по журналу и учебнику">${icon('search',18)}<span>Поиск без интернета</span><kbd>Ctrl K</kbd></button><button class="user-chip" data-go="progress" aria-label="Мои результаты"><div><strong>${guided?'Моя карьера':'Ученик механика'}</strong><small id="header-count"></small></div><span class="avatar">М</span></button></div>`;
  $('#memo-open').onclick=()=>{
   const selection=String(window.getSelection()).trim().slice(0,2400);
   const l=page==='course'&&lessons.find(item=>item.id===detail);
@@ -15351,11 +17262,16 @@ window.renderRoute=()=>{
  $('#burger').onclick=()=>menu(true);$('.search-open').onclick=search;status();menu(false);
  $('#heading').innerHTML='<h1>'+title+'</h1><p>'+desc+'</p>';
  const root=document.createElement('div');root.id='root';$('#root').replaceWith(root);
- const renders={dashboard,damage:Damage.render,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
- window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);
+ $('#cr-return')?.remove();
+ $('#heading').hidden=page==='career';
+ if(guided&&page!=='career'){
+   $('#heading').insertAdjacentHTML('beforebegin','<a id="cr-return" href="#career">'+icon('back',16)+' К карьере</a>');
+ }
+ const renders={career:Career.render,dashboard,damage:Damage.render,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
+ window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);Career.guidance();
 };
 window.addEventListener('hashchange',window.renderRoute);
-setInterval(()=>{status();if(active==='dashboard'){const a=document.querySelector('.study-strip a[href="#memo/review"]'),n=Memo.due().length;if(a&&n){a.innerHTML=icon('bookmark',17)+' Повторить · '+n;a.classList.add('due')}}},30000);
+setInterval(()=>{status();if(active==='career')Career.refresh();if(active==='dashboard'){const a=document.querySelector('.study-strip a[href="#memo/review"]'),n=Memo.due().length;if(a&&n){a.innerHTML=icon('bookmark',17)+' Повторить · '+n;a.classList.add('due')}}},30000);
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.code==='KeyK'||e.key.toLowerCase()==='k')){e.preventDefault();search()}if(e.key==='Escape')menu(false)});
 window.renderRoute();
 })();

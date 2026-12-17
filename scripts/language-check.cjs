@@ -7,6 +7,7 @@ const {open} = require('./browser.cjs');
 async function main() {
   const {page, browser, errors} = await open('index.html');
   try {
+    await page.click('#cr-free');
     await page.click('[data-key="atlas"]');
     await page.waitForSelector('.at-grid');
     await page.evaluate(async () => {

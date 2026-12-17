@@ -39,7 +39,8 @@ async function main(){
   const click=s=>p.locator(s).first().click();
   const go=async(h,s)=>{await p.evaluate(v=>Lab.route(...v.split('/')),h);await show(s)};
   const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url());
-  await click('.shift-strip a[href="#shift"]');
+  await click('#burger');
+  await click('.nav-link[data-key="shift"]');
   await click('.sh-theme');
   assert.ok(await p.evaluate(()=>document.documentElement.classList.contains('sh-night')));
   await click('#sh-search');

@@ -17,6 +17,9 @@
   }
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const paths={
+    lock:'M5 10H19V21H5Z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+    levels:'M4 4h6v6H4Z M14 4h6v6h-6Z M4 14h6v6H4Z M14 14h6v6h-6Z',
+    case:'M3 7h18v14H3Z M9 7V4h6v3 M3 12h18 M10 11h4v3h-4Z',
     journal:'M5 3H20V21H5Z M3 7H7 M3 12H7 M3 17H7 M10 8H16 M10 12H16 M10 16H14',
     camera:'M3 7H7L9 4H15L17 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 0 1 16 13Z',
     guide:'M4 4H20V16H10L5 21V16H4Z M9 8A3 2 0 1 1 12 10V11 M12 13V13.1',

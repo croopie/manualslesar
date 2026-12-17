@@ -2,7 +2,8 @@
 'use strict';
 const {esc,icon,modal,route,get}=Lab;
 const pages={
- dashboard:['Моя мастерская','home','С чего начнём сегодня?','Учимся понимать грузовики и строительную технику шаг за шагом.'],
+ career:['Карьера','flag','Карьера механика',''],
+ dashboard:['Свободный режим','levels','С чего начнём сегодня?','Учимся понимать грузовики и строительную технику шаг за шагом.'],
  shift:['Моя смена','clock','Моя смена','Быстрый доступ к подсказкам, записям и технике.'],
  journal:['Бортовой журнал','journal','Бортовой журнал','Запишите неисправность, приложите фото и вернитесь к разбору после смены.'],
  guide:['По симптомам','guide','Поиск по симптомам','Короткие подсказки для мастерской. Нормы и порядок работ уточняйте в документации вашей машины.'],
@@ -21,8 +22,39 @@ const pages={
  progress:['Мой прогресс','progress','Мой прогресс','Здесь отдельно видны учебные результаты и наблюдения за работой с наставником.']
 };
 const $=s=>document.querySelector(s);
-const links=Object.entries(pages).map(([key,[name,ic]])=>(['memo','coach'].includes(key)?'<div class="rail-rule"></div>':'')+'<a class="nav-link" data-key="'+key+'" href="#'+key+'">'+icon(ic,19)+name+'</a>').join('');
-$('#aside').innerHTML='<button class="logo" data-go="dashboard"><span class="logo-mark">'+icon('wrench',24)+'</span><span>механик<b>.</b>лаб</span></button><div class="nav-label">Мастерская</div><nav>'+links+'</nav><div class="side-foot"><div class="side-note"><strong>'+icon('download',16)+' Копия на ПК</strong><p>Сохраняйте результаты, чтобы перенести их в новую версию.</p><a href="#progress/backup">Управлять копиями ↗</a></div><div class="version">Учебная мастерская · 3.4</div></div>';
+const hints={
+ career:'По одной заявке с наставником',shift:'Быстрый поиск у машины',journal:'Записи и фото поломок',guide:'С чего начать проверку',
+ coach:'Слабые места и повторы',course:'Теория и проверка знаний',garage:'Найти узел на машине',damage:'Узнать повреждение',
+ atlas:'Как выглядит деталь',english:'Слова и простые просьбы',a2:'Времена, фразы и связки',math:'Счёт и чтение шкал',
+ workshop:'Проверить причину отказа',hydraulics:'Опыты на стенде',library:'Книги и документация',memo:'Повторить по памяти',progress:'Результаты и копии'
+};
+let guided=true;
+try{guided=localStorage.getItem('mechanic-mode')!=='free'}catch{}
+const link=key=>{
+ const [name,ic]=pages[key],attrs=key==='career'?' id="cr-guided"':key==='dashboard'?' id="cr-free"':'';
+ return `<a class="nav-link" data-key="${key}" title="${hints[key]||'Все разделы и занятия'}" href="#${key}"${attrs}>${icon(ic,19)}<span>${name}<small>${hints[key]||'Все разделы и занятия'}</small></span></a>`;
+};
+const groups=[['Разобраться в устройстве',['course','garage','atlas','library']],['Отработать навык',['math','hydraulics','damage','workshop']],['Объяснить и запомнить',['english','a2','memo','coach']]];
+const aside=$('#aside');
+aside.innerHTML=`<button class="logo"><span class="logo-mark">${icon('wrench',24)}</span><span>механик<b>.</b>лаб</span></button>
+<nav aria-label="Мастерская">
+ ${link('career')}${link('progress')}
+ <div class="nav-label">На работе</div>${link('shift')}${link('journal')}
+ <div class="rail-rule"></div>${link('dashboard')}
+ <div id="cr-library">${link('guide')}${groups.map(([name,keys])=>'<div class="nav-label">'+name+'</div>'+keys.map(link).join('')).join('')}</div>
+</nav><div class="side-foot"><a class="cr-copy" href="#progress/backup">${icon('download',16)} Копия на ПК</a><div class="version">Учебная мастерская · 3.5</div></div>`;
+function mode(value,remember=false){
+ guided=value;
+ if(remember)try{localStorage.setItem('mechanic-mode',guided?'guided':'free')}catch{}
+ aside.classList.toggle('cr-compact',guided);
+ $('#cr-library').hidden=guided;
+ $('.logo').dataset.go=guided?'career':'dashboard';
+}
+mode(guided);
+for(const key of ['career','dashboard'])aside.querySelector('[data-key="'+key+'"]').onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();mode(key==='career',true);route(key);
+};
 const menu=show=>{$('#aside').classList.toggle('open',show);$('#shade').hidden=!show;$('#burger')?.setAttribute('aria-expanded',String(show))};
 $('#shade').onclick=()=>menu(false);
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-go]');if(btn)route(btn.dataset.go,btn.dataset.detail||'');if(e.target.closest('#aside a,.logo'))menu(false)});
@@ -70,20 +102,24 @@ function status(){
  const link=$('[data-key="memo"]'),reviews=Memo.due().length;
  link.querySelector('.note-badge')?.remove();
  if(reviews)link.insertAdjacentHTML('beforeend','<span class="note-badge">'+reviews+'</span>');
- const done=Object.values(get('lessons',{})).filter(v=>v?.passed).length;const box=$('#header-count');if(box)box.textContent=done+' из '+lessons.length+' уроков'}
+ const done=Object.values(get('lessons',{})).filter(v=>v?.passed).length;const box=$('#header-count');if(box)box.textContent=guided?Career.summary().won+' из 12 заявок':done+' из '+lessons.length+' уроков'}
 window.addEventListener('mlprogress',status);
 window.renderRoute=()=>{
+ Career.leave();
  if(active==='journal')Journal.release();
  if(active==='english'&&window.speechSynthesis)window.speechSynthesis.cancel();
  if(window.stopLabMotion)window.stopLabMotion();
  if($('#overlay').open)$('#overlay').close();
  let [page,detail='']=location.hash.slice(1).split('/');try{detail=decodeURIComponent(detail)}catch{detail=''}
- const aliases={practice:'workshop',glossary:'library',simulator:'hydraulics'};page=aliases[page]||page;if(!Object.hasOwn(pages,page))page='dashboard';
- studyTime.enter(page);
+ const aliases={practice:'workshop',glossary:'library',simulator:'hydraulics'};page=aliases[page]||page;if(!Object.hasOwn(pages,page))page=guided?'career':'dashboard';
+ if(page==='career'&&!guided)mode(true,true);
+ if(page==='dashboard'&&guided)mode(false,true);
+ // The career lobby is navigation. Only time spent solving a task is study time.
+ studyTime.enter(page==='career'&&!['job','challenge','review'].includes(detail)?'':page);
  active=page;const [label,,title,desc]=pages[page];
  document.title=label+' · Механик.лаб';
  document.querySelectorAll('.nav-link').forEach(a=>{a.classList.toggle('active',a.dataset.key===page);if(a.dataset.key===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- $('#header').innerHTML=`<div class="crumb"><button id="burger" class="icon-btn" aria-label="Открыть меню" aria-expanded="false">${icon('menu')}</button><a aria-label="На главную" href="#dashboard">${icon('home',17)}</a><i>/</i><span>${label}</span></div><div class="head-right"><button id="memo-open" title="Создать карточку для повторения" aria-label="Создать карточку для повторения">${icon('bookmark',18)}<span>Запомнить</span></button><button class="search-open" aria-label="Поиск по журналу и учебнику">${icon('search',18)}<span>Поиск без интернета</span><kbd>Ctrl K</kbd></button><button class="user-chip" data-go="progress" aria-label="Мои результаты"><div><strong>Ученик механика</strong><small id="header-count"></small></div><span class="avatar">М</span></button></div>`;
+ $('#header').innerHTML=`<div class="crumb"><button id="burger" class="icon-btn" aria-label="Открыть меню" aria-expanded="false">${icon('menu')}</button><a aria-label="На главную" href="${guided?'#career':'#dashboard'}">${icon('home',17)}</a><i>/</i><span>${label}</span></div><div class="head-right"><button id="memo-open" title="Создать карточку для повторения" aria-label="Создать карточку для повторения">${icon('bookmark',18)}<span>Запомнить</span></button><button class="search-open" aria-label="Поиск по журналу и учебнику">${icon('search',18)}<span>Поиск без интернета</span><kbd>Ctrl K</kbd></button><button class="user-chip" data-go="progress" aria-label="Мои результаты"><div><strong>${guided?'Моя карьера':'Ученик механика'}</strong><small id="header-count"></small></div><span class="avatar">М</span></button></div>`;
  $('#memo-open').onclick=()=>{
   const selection=String(window.getSelection()).trim().slice(0,2400);
   const l=page==='course'&&lessons.find(item=>item.id===detail);
@@ -93,11 +129,16 @@ window.renderRoute=()=>{
  $('#burger').onclick=()=>menu(true);$('.search-open').onclick=search;status();menu(false);
  $('#heading').innerHTML='<h1>'+title+'</h1><p>'+desc+'</p>';
  const root=document.createElement('div');root.id='root';$('#root').replaceWith(root);
- const renders={dashboard,damage:Damage.render,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
- window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);
+ $('#cr-return')?.remove();
+ $('#heading').hidden=page==='career';
+ if(guided&&page!=='career'){
+   $('#heading').insertAdjacentHTML('beforebegin','<a id="cr-return" href="#career">'+icon('back',16)+' К карьере</a>');
+ }
+ const renders={career:Career.render,dashboard,damage:Damage.render,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
+ window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);Career.guidance();
 };
 window.addEventListener('hashchange',window.renderRoute);
-setInterval(()=>{status();if(active==='dashboard'){const a=document.querySelector('.study-strip a[href="#memo/review"]'),n=Memo.due().length;if(a&&n){a.innerHTML=icon('bookmark',17)+' Повторить · '+n;a.classList.add('due')}}},30000);
+setInterval(()=>{status();if(active==='career')Career.refresh();if(active==='dashboard'){const a=document.querySelector('.study-strip a[href="#memo/review"]'),n=Memo.due().length;if(a&&n){a.innerHTML=icon('bookmark',17)+' Повторить · '+n;a.classList.add('due')}}},30000);
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.code==='KeyK'||e.key.toLowerCase()==='k')){e.preventDefault();search()}if(e.key==='Escape')menu(false)});
 window.renderRoute();
 })();
