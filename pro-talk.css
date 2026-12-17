@@ -40,3 +40,7 @@
  .pt-radio .pt-line{font-size:19px}
  .pt-controls .btn{min-height:43px}
 }
+.pt-scenario{display:flex;align-items:center;gap:8px;background:#eef8f6;padding:8px 13px;color:#1b655a;border-radius:10px;font-weight:600;align-self:flex-start;font-size:14px}
+.pt-feedback.pt-clarified{background:#e8f0ff;color:#28437a}
+.pt-history .pt-show{display:block;color:var(--accent);font:inherit;font-weight:600;margin-top:5px;padding:8px 0;min-height:38px}
+.pt-talk .pt-recall-btn{align-self:start}

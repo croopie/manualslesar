@@ -50,3 +50,14 @@
  .pd-finish,.pd-next{width:100%}
  .pd-figure svg{padding:3px}
 }
+.pd-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.pd-tabs button{flex:1 1 118px;min-height:44px;padding:8px;border:1px solid #dbd8ef;border-radius:10px;color:#504982;background:white;font-size:14px;font-weight:600;line-height:1.4}
+.pd-tabs button[aria-pressed=true]{background:#5140b4;border-color:#5140b4;color:white}
+.pd-tabs svg{margin-right:3px}
+.pd-tabs~section .pd-figure{margin-top:10px}
+[data-pd-leaf][hidden]{display:none}
+.pd-node.pd-hot{cursor:pointer}
+.pd-node.pd-hot circle{stroke:#614ad0;stroke-width:2.8}
+.pd-node.pd-hot:hover circle{fill:#ffecba}
+.pd-node.pd-lit circle{stroke:#3f3096;fill:#5946b9}
+.pd-node.pd-lit text{fill:#fff;font-weight:700}

@@ -64,3 +64,22 @@
  .pa-choices button{font-size:14px}
  .pa-message:not(:empty){font-size:14px}
 }
+.pa-bench h2{font-size:clamp(19px,1.5vw,23px);line-height:1.36;margin:10px 0}
+.pa-bench h2+p{font-size:15px;line-height:1.52;margin-bottom:18px}
+.pa-note+.pa-caption{margin-top:12px}
+.pa-readings{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pa-readings>div{background:#242442;color:#fff;padding:13px;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;line-height:1.25}
+.pa-readings b{font-weight:500;color:#e3e5fb;font-size:13px}
+.pa-readings strong{font-variant-numeric:tabular-nums;letter-spacing:.01em;font-size:clamp(21px,2vw,29px);display:inline-block}
+.pa-form{font-size:15px;line-height:1.42}
+.pa-form>label,.pa-form legend{display:block;font-weight:600;margin:15px 0 5px}
+.pa-form input[type=text]{font-size:16px;font-variant-numeric:tabular-nums;width:100%}
+.pa-form fieldset{border:0;min-width:0;padding:0;margin:14px 0 18px;display:flex;flex-wrap:wrap;gap:8px}
+.pa-form fieldset label{padding:12px;border:1px solid var(--line);border-radius:10px;gap:8px;display:flex;align-items:center;cursor:pointer}
+.pa-form fieldset label:has(:checked){border-color:var(--accent);color:#4731a3;background:#f2eeff}
+.pa-form input[type=radio]{width:17px;height:17px}
+.pa-form .flow-btns{flex-wrap:wrap}
+@media(max-width:450px){
+ .pa-readings>div{padding:10px 9px;font-size:13px}
+ .pa-form fieldset label{width:100%}
+}

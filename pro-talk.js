@@ -3,16 +3,20 @@
 const {esc,icon}=Lab;
 // Full replies only. Matching fragments could accept the opposite meaning.
 function normalize(text){
- return text.toLowerCase().replace(/[’‘]/g,"'").replace(/(\d)[.,](\d)/g,'$1 point $2')
+ return text.toLowerCase().replace(/(\d)\s*°\s*c\b/g,'$1 degrees celsius')
+   .replace(/([a-z])[-‑]([a-z])/g,'$1 $2').replace(/[’‘]/g,"'")
+   .replace(/(^|\s)[.,](?=\d)/g,(_,space)=>space+'0.')
+   .replace(/(\d)[.,](\d+)/g,(_,whole,fraction)=>whole+' point '+fraction.replace(/0+$/,'').padEnd(1,'0'))
    .replace(/\b(i'm|we're|they're|it's|he's|she's|that's|there's|i'll|we'll|i've|we've)\b/g,
      w=>w.replace(/'(m|re|s|ll|ve)$/,(all,s)=>' '+({m:'am',re:'are',s:'is',ll:'will',ve:'have'})[s]))
    .replace(/\b(can't|can not)\b/g,'cannot').replace(/\bwon't\b/g,'will not')
    .replace(/\b(is|was|are|were|do|does|did|have|has)n't\b/g,'$1 not')
    .replace(/[.?!,;:“”"]/g,' ').replace(/\s+/g,' ').trim()
-   .replace(/^(?:yes |no )?please /,'').replace(/ please$/,'');
+   .replace(/^please /,'').replace(/ please$/,'');
 }
 const turn=(line,ru,goal,sample,alternative,tip)=>({line,ru,goal,sample,tip,
  accepts:text=>{
+   if(typeof text!=='string'||text.length>160)return false;
    const a=normalize(text);
    return a===normalize(sample)||alternative.test(a);
  }});
@@ -129,6 +133,226 @@ dialogue('handover','Сдать смену без догадок','В смену
   'I will stop work if the warning returns.',/^(?:(?:i|we) will stop(?: work| working| the machine)? if (?:the (?:warning|alarm)|it) (?:returns|comes back)|if (?:the (?:warning|alarm)|it) (?:returns|comes back) (?:we|i) will stop(?: work| working| the machine)?)$/,
   'Для решения подойдёт I will stop work. После if поставь настоящее время — the warning returns.'));
 
+
+// Radio drills use exact readbacks. Unit conversions and rounded numbers are
+// deliberately not accepted. The colleague needs the original reading.
+const unitNames={
+ s:['seconds','с',/(?:seconds?|sec|s)/],mm:['millimetres','мм',/(?:mm|millimet(?:er|re)s)/],
+ C:['degrees Celsius','°C',/(?:degrees? celsius|celsius|degrees? c|c)/],
+ kPa:['kilopascals','кПа',/(?:kpa|kilopascals?)/],
+ rpm:['revolutions per minute','об/мин',/(?:rpm|rev\/min|revolutions per minute|revs per minute)/],
+ bar:['bar','бар',/bars?/],
+ L:['litres','л',/(?:l|lit(?:er|re)s)/],
+ euro:['euros','€',/(?:eur|euros?|€)/],
+ min:['minutes','мин',/(?:min|mins|minutes?)/],
+ clamps:['clamps','хомутов',/(?:hose )?clamps/]
+};
+const ones='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const tens='zero ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+function say(n){
+ if(n<20)return ones[n];
+ if(n<100)return tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'');
+ const base=n>=1000?1000:100;
+ return say(Math.floor(n/base))+(base===1000?' thousand':' hundred')+(n%base?' '+say(n%base):'');
+}
+const words=n=>{
+ const [a,b]=String(n).split('.');
+ return say(+a)+(b?' point '+b.split('').map(v=>ones[+v]).join(' '):'');
+};
+function reading([name,ru,unit],number,second,correction=false){
+ const [u,r,unitPattern]=unitNames[unit],spoken=words(number);
+ const digits=String(number).split('').map(v=>v==='.'?'point':ones[+v]).join(' ');
+ const numeric=String(number).replace('.',' point ');
+ const variants=[numeric,spoken,digits,spoken.replace(/hundred /g,'hundred and ')];
+ const answer=new RegExp('^(?:'+variants.join('|')+') ?(?:'+unitPattern.source+')$');
+ const subject=normalize(name),prefixes=['it was ','it is ','i heard ','you said ','the reading was ','the reading is ','that is ','confirmed ',
+   subject+' was ',subject+' is ','the '+subject+' was ','the '+subject+' is '];
+ const sample=spoken[0].toUpperCase()+spoken.slice(1)+' '+u+'.';
+ const start=correction?'Correction. ':second?'Next. ':'';
+ const line=start+name+' — '+spoken+' '+u+'. Read that back.';
+ const reply=turn(line,(correction?'Поправка. ':'')+ru+' — '+String(number).replace('.',',')+' '+r+'. Повтори.',
+   (correction?'Передай исправленное значение. ':'Повтори показание с единицей. ')+
+   'Можно цифрами или словами. Если не расслышал, попроси напарника повторить по-английски.',
+   sample,answer,'Передай число и единицу из протокола. '+u+' — '+r+'.'+
+     (Number.isInteger(number)?' Для переспроса подойдёт Could you repeat that?':' Слово point отделяет дробную часть.'));
+ const bare=text=>{
+   const v=normalize(text).replace(/^(\d)[ ,](\d{3})(?=\s*(?:rpm|rev))/,'$1$2');
+   for(const p of prefixes)if(v.startsWith(p))return v.slice(p.length);
+   return v;
+ };
+ const readback=text=>typeof text==='string'&&text.length<=160&&answer.test(bare(text));
+ const clarify='I repeat. '+name+'. '+String(number).split('').map(v=>v==='.'?'point':ones[+v]).join(', ')+'. '+u+'.';
+ return {...reply,accepts:readback,clarify,explain:text=>{
+   const a=bare(text);
+   if(/\b(?:not|no|or|maybe)\b/.test(a))
+     return 'Отрицание, сомнение или два варианта не подтверждают показание. Если сомневаешься, попроси повторить. Затем назови одно число и единицу.';
+   if(/^\d+[.,]\d{3}\s*(?:rpm|rev)/i.test(text.trim()))
+     return 'Передай обороты целым числом без разделителя тысяч. Можно написать rpm после числа.';
+   if(variants.some(v=>a===v||a.startsWith(v+' ')||a.startsWith(v)&&/^[a-z€]/.test(a.slice(v.length))))
+     return 'Проверь единицу измерения. Напарник назвал '+u+' ('+r+'). Сохрани её при передаче.';
+   if(/\b(?:ninety|nineteen|thirty|thirteen|eighteen|eighty|fifteen|fifty|fourteen|forty)\b/.test(a))
+     return 'Сверь десятки. Слова на teen обозначают числа от 13 до 19, на ty — целые десятки. Запроси повтор по цифрам.';
+   return (correction?'Старое значение больше не подходит. ':'')+'Проверь каждую цифру. В дробях point означает запятую. Скажи «Could you repeat that?» и передай число вместе с единицей.';
+ }};
+}
+const clarifyRequest=/^(?:(?:(?:could|can|would|will) you (?:please )?)?(?:repeat(?: (?:that|it|the number|the reading|the value|the last part|the measurement))?|say (?:it|that|the number|the reading) again)(?: (?:more slowly|slowly|digit by digit|for me))?|say again|come again|i did not (?:hear|catch) (?:it|that))$/;
+// In the first six calls, the learner chooses what to ask first. The partner
+// gives the two records in that order. The conclusion always uses BOTH records.
+function compare(id,title,brief,labels,first,second,values,summary){
+ const opener={
+   line:'I have both figures. Which one do you need first?',
+   ru:'У меня оба значения. Какое тебе сообщить первым?',
+   goal:'Спроси полным вопросом про одно из двух значений. Напарник начнёт с него.',
+   sample:first[0],
+   tip:'В прямом вопросе вспомогательный глагол или форма be стоят перед подлежащим. Можно спросить так. '+first[0]+' Или начни с другого значения. '+second[0]
+ };
+ const which=text=>second[1].test(normalize(text))?1:0;
+ opener.modelFor=text=>which(text)?second[0]:first[0];
+ opener.accepts=text=>typeof text==='string'&&text.length<=160&&[first,second].some(([,pattern])=>pattern.test(normalize(text)));
+ const branch=(repeat,choice)=>{
+   const v=repeat?1:0,k=choice?which(choice):0;
+   return [opener,reading(labels[k],values[v][k],false),reading(labels[1-k],values[v][1-k],true),summary[v]];
+ };
+ tasks.push({id,title,brief,level:'A2',branch,turns:branch(false),style:'Выбери порядок запросов'});
+}
+compare('cycle','Секундомер у погрузчика','Сверь время подъёма стрелы на холодном и на горячем масле. Оба теста выполнены с одинаковой нагрузкой.',
+ [['Cold lift time','Время на холодном масле','s'],['Hot lift time','Время на горячем масле','s']],
+ ['What was the cold lift time?',/^(?:what was the (?:cold (?:lift time|time|reading)|(?:time|reading) (?:when (?:it|the oil) was cold|on cold oil))|how long did it take (?:when (?:it|the oil) was cold|on cold oil)|can you give me the cold (?:time|reading))$/],
+ ['What was the hot lift time?',/^(?:what was the (?:hot (?:lift time|time|reading)|(?:time|reading) (?:when (?:it|the oil) was hot|on hot oil))|how long did it take (?:when (?:it|the oil) was hot|on hot oil)|can you give me the hot (?:time|reading))$/],
+ [[5.2,8.4],[8.1,5.7]],
+ [
+ turn('When did it take longer?','Когда подъём занимал больше времени?','Сравни секунды. Через when скажи, при какой температуре масла подъём длился дольше.',
+ 'It took longer when the oil was hot.',/^(?:it took longer|the (?:lift|boom) was slower|the time was longer) when the (?:hydraulic )?oil was hot$/,
+ 'Больше секунд — дольше. Take в прошлом становится took. После when назови состояние масла в прошлом.'),
+ turn('When did it take longer?','Когда подъём занимал больше времени?','Сравни секунды. Через when скажи, при какой температуре масла подъём длился дольше.',
+ 'It took longer when the oil was cold.',/^(?:it took longer|the (?:lift|boom) was slower|the time was longer) when the (?:hydraulic )?oil was cold$/,
+ 'Больше секунд — дольше. Take в прошлом становится took. После when назови состояние масла в прошлом.')
+ ]);
+compare('hubs','Нагрев колёс','Грузовик остановлен после предупреждения. Сравни температуру левого и правого колёс по журналу. Мастер сообщил о перегреве более горячего колеса. Причина ещё неизвестна.',
+ [['Left wheel','Левое колесо','C'],['Right wheel','Правое колесо','C']],
+ ['How hot was the left wheel?',/^(?:how hot was the left wheel|what was the (?:left (?:wheel )?temperature|temperature (?:of|on) the left (?:wheel|side)|left reading))$/],
+ ['How hot was the right wheel?',/^(?:how hot was the right wheel|what was the (?:right (?:wheel )?temperature|temperature (?:of|on) the right (?:wheel|side)|right reading))$/],
+ [[46,87],[93,51]],
+ ['right','left'].map(side=>turn('Why did you stop?','Почему вы остановились?',
+ 'Объясни через because, какое колесо перегрелось. Причину нагрева пока не называй.',
+ 'We stopped because the '+side+' wheel was too hot.',new RegExp('^(?:we|i) stopped(?: the (?:machine|truck|vehicle))? because the '+side+' wheel (?:was (?:too )?hot|overheated|was overheating|got too hot)$'),
+ 'Сначала действие в прошлом — stopped. Потом because, сторона и состояние колеса. Left — левое, right — правое.')));
+compare('fuel-drop','Перепад на фильтре','В учебном протоколе давления топлива есть вход и выход фильтра. Допустимая разность до 40 кПа включительно. При превышении вы сообщили мастеру, в остальных случаях записали результат.',
+ [['Inlet pressure','Давление на входе','kPa'],['Outlet pressure','Давление на выходе','kPa']],
+ ['What was the inlet pressure?',/^(?:what was the (?:input|inlet) pressure|what was the pressure (?:at the (?:input|inlet)|before the filter)|can you give me the inlet pressure)$/],
+ ['What was the outlet pressure?',/^(?:what was the (?:output|outlet) pressure|what was the pressure (?:at the (?:output|outlet)|after the filter)|can you give me the outlet pressure)$/],
+ [[375,325],[365,335]],
+ [
+ turn('What did the pressure drop tell you?','Что показал перепад давления?','Скажи, был ли перепад слишком большим или в норме. Добавь ваше действие через so.',
+ 'The drop was too high so we reported it.',/^the (?:pressure )?drop was (?:too high|above the limit) so (?:we|i) (?:reported it|told the (?:supervisor|foreman)|reported it to the (?:supervisor|foreman))$/,
+ 'Вычти выход из входа и сравни с 40. Drop — перепад. После so («поэтому») поставь результат. Сообщили — reported it.'),
+ turn('What did the pressure drop tell you?','Что показал перепад давления?','Скажи, был ли перепад слишком большим или в норме. Добавь ваше действие через so.',
+ 'The drop was normal so we recorded it.',/^the (?:pressure )?drop was (?:normal|within (?:the )?limits|within the limit|below the limit) so (?:we|i) (?:recorded it|logged it|wrote it down)$/,
+ 'Вычти выход из входа и сравни с 40. Drop — перепад. После so («поэтому») поставь результат. Записали — recorded it.')
+ ]);
+compare('shaft','Обороты на одном кадре','На записи стенда сравни обороты двигателя и первичного вала КПП в один момент. Напарник хочет услышать только наблюдение.',
+ [['Engine speed','Частота вращения двигателя','rpm'],['Input shaft speed','Частота вращения первичного вала','rpm']],
+ ['What was the engine speed?',/^(?:what was the engine (?:speed|rpm)|how fast was the engine (?:running|turning|spinning)|what was the speed of the engine)$/],
+ ['What was the input shaft speed?',/^(?:what was the (?:input )?shaft (?:speed|rpm)|how fast was the (?:input )?shaft (?:turning|spinning|rotating)|what was the speed of the (?:input )?shaft)$/],
+ [[1800,1500],[1650,1650]],
+ [
+ turn('Were they turning at the same speed?','Они вращались с одинаковой скоростью?','Ответь полным предложением. Если скорости разные, скажи, что вращалось быстрее.',
+ 'No, the engine was turning faster.',/^(?:no )?the engine was (?:turning|spinning|running|rotating) faster(?: than the (?:input )?shaft)?$/,
+ 'Описываем процесс тогда — was turning. Быстрее — faster. Числа говорят только о скорости.'),
+ turn('Were they turning at the same speed?','Они вращались с одинаковой скоростью?','Ответь полным предложением. Если скорости разные, скажи, что вращалось быстрее.',
+ 'Yes, they were turning at the same speed.',/^(?:yes )?(?:they|both|the engine and the (?:input )?shaft) were (?:turning|spinning|rotating) at the same speed$/,
+ 'Для двух объектов используй they were turning. С одинаковой скоростью — at the same speed.')
+ ]);
+compare('quote','Заказ с доставкой','Склад прислал две цены. В учебной смете бюджет 100 евро вместе с доставкой. Если сумма выше, нужно запросить согласование. В пределах бюджета можно подтвердить заказ.',
+ [['Part price','Цена детали','euro'],['Delivery charge','Стоимость доставки','euro']],
+ ['How much was the part?',/^(?:how much (?:was the part|did the part cost)|what was the (?:part price|price of the part|cost of the part))$/],
+ ['How much was delivery?',/^(?:how much (?:was (?:the )?(?:delivery|shipping)|did (?:delivery|shipping) cost)|what was the (?:delivery (?:charge|price|cost)|cost of delivery))$/],
+ [[85,20],[72,18]],
+ [
+ turn('Can we confirm the order?','Можно подтвердить заказ?','Сложи суммы. Назови решение и объясни причину через because.',
+ 'I will ask for approval because we are over budget.',/^(?:no )?(?:i|we) will (?:ask for|get|request) approval because (?:we are over budget|the total is (?:over budget|too high|over the budget))$/,
+ 'После will поставь действие. Запросить согласование — ask for approval. Выше бюджета — over budget.'),
+ turn('Can we confirm the order?','Можно подтвердить заказ?','Сложи суммы. Назови решение и объясни причину через because.',
+ 'I will confirm the order because we are within budget.',/^(?:yes )?(?:i|we) will confirm (?:it|the order) because (?:we are|the total is) (?:within|under) (?:the )?budget$/,
+ 'После will поставь действие. Подтвердить заказ — confirm the order. В пределах бюджета — within budget.')
+ ]);
+compare('leak-test','Два протокола утечки','Сравни объём утечки за одну минуту до и после ремонта на одном учебном режиме. Предел в карте — 0,5 л за минуту.',
+ [['Before repair','До ремонта','L'],['After repair','После ремонта','L']],
+ ['How much leaked before the repair?',/^(?:how much (?:oil )?leaked before (?:the )?repair|what was the (?:reading|leakage|volume|amount) before (?:the )?repair|how much was it before (?:the )?repair)$/],
+ ['How much leaked after the repair?',/^(?:how much (?:oil )?leaked after (?:the )?repair|what was the (?:reading|leakage|volume|amount) after (?:the )?repair|how much was it after (?:the )?repair)$/],
+ [[1.3,0.7],[1.6,0.4]],
+ [
+ turn('Is the leak within the limit now?','Утечка теперь в допуске?','Скажи, что утечка стала меньше. Через but добавь, в допуске ли она сейчас.',
+ 'The leak is smaller but it is still above the limit.',/^(?:no )?(?:the leak is smaller|the leak has decreased|it is lower|it dropped) but (?:it|the leak) is (?:still )?(?:above the limit|too high)$/,
+ 'Начни с The leak is smaller. Выше предела — above the limit. Still означает «всё ещё».'),
+ turn('Is the leak within the limit now?','Утечка теперь в допуске?','Скажи, что раньше утечка была слишком большой. Через but добавь, в допуске ли она сейчас.',
+ 'The leak was too high but it is now within the limit.',/^(?:yes )?(?:the leak|it) was (?:too high|above the limit) but (?:it|the leak) is (?:now )?(?:within|below|under) the limit(?: now)?$/,
+ 'Для прошлого используй was, для текущего состояния — is. Within the limit означает «в пределах допуска».')
+ ]);
+
+// Revised work orders practise politely querying an interrupted message and
+// replacing an out-of-date measurement. The final answers depend on the update.
+function correction(id,title,brief,opener,label,pairs,summary){
+ const branch=repeat=>{
+   const k=repeat?1:0;
+   return [opener,reading(label,pairs[k][0],false),reading(label,pairs[k][1],true,true),summary[k]];
+ };
+ tasks.push({id,title,brief,level:'A2',style:'Поправка по рации',branch,turns:branch(false)});
+}
+const requestRepeat=turn('Can you hear me? I need …','Слышишь меня? Мне нужно…',
+ 'Сигнал прервался. Попроси повторить сказанное.','Could you repeat that?',clarifyRequest,
+ 'Для вежливого переспроса используй Could you repeat that? Можно попросить сказать помедленнее — more slowly.');
+correction('clamps','Хомуты по рации','В комплекте 20 хомутов. Мастер сверяет заявку со свежей ведомостью. В конце сравни запас с последним числом.',
+ requestRepeat,['Order quantity','Количество по заявке','clamps'],[[13,30],[30,13]],[
+ turn('Do we have enough?','Нам хватает хомутов?','Назови, сколько есть и сколько нужно. Соедини через but, если не хватает, или через and, если хватает.',
+ 'We have twenty but we need thirty.',/^(?:no )?(?:we|i) have(?: got)? (?:twenty|20)(?: (?:hose )?clamps)? but we need (?:thirty|30)(?: (?:hose )?clamps)?$/,
+ 'Twenty — 20. После but повтори we и скажи, сколько нужно — we need. Учитывай поправку по рации.'),
+ turn('Do we have enough?','Нам хватает хомутов?','Назови, сколько есть и сколько нужно. Соедини через but, если не хватает, или через and, если хватает.',
+ 'We have twenty and we need thirteen.',/^(?:yes )?(?:we|i) have(?: got)? (?:twenty|20)(?: (?:hose )?clamps)? and we (?:only )?need (?:thirteen|13)(?: (?:hose )?clamps)?$/,
+ 'Twenty — 20. После and повтори we и скажи, сколько нужно — we need. Учитывай поправку по рации.')
+ ]);
+correction('downtime','Изменилось время ожидания','Бригада ждёт запчасть. При ожидании дольше получаса по условиям смены нужно сообщить диспетчеру. Иначе бригада подождёт на базе.',
+ turn('There is a delay.','Есть задержка.','Уточни, сколько времени придётся ждать.',
+ 'How long will we have to wait?',/^(?:how long (?:do we (?:need|have) to wait|will we (?:have to )?wait|is the delay|will (?:it|that) take)|how many minutes (?:do we (?:have|need) to wait|will it take))$/,
+ 'Продолжительность — how long. В вопросе поставь will перед we. Wait означает «ждать».'),
+ ['Waiting time','Время ожидания','min'],[[15,50],[50,15]],[
+ turn('What will you do if the new estimate is correct?','Как поступишь, если новый прогноз верен?',
+ 'Скажи, что сделаешь, если ожидание дольше получаса. Используй if.',
+ 'If it takes more than thirty minutes, I will call dispatch.',/^(?:if it takes (?:more than|over) (?:thirty|30) (?:minutes|min) (?:we|i) will (?:call|tell|notify) (?:dispatch|the dispatcher)|(?:we|i) will (?:call|tell|notify) (?:dispatch|the dispatcher) if it takes (?:more than|over) (?:thirty|30) (?:minutes|min))$/,
+ 'Сравни поправку с 30. В условии скажи if it takes more than… Действие — I will call dispatch.'),
+ turn('What will you do if the new estimate is correct?','Как поступишь, если новый прогноз верен?',
+ 'Скажи, что вы подождёте на базе, если ожидание меньше получаса. Используй if.',
+ 'We will wait at the depot if it takes less than thirty minutes.',/^(?:(?:we|i) will wait at (?:the )?(?:depot|base) if it takes (?:less than|under) (?:thirty|30) (?:minutes|min)|if it takes (?:less than|under) (?:thirty|30) (?:minutes|min) (?:we|i) will wait at (?:the )?(?:depot|base))$/,
+ 'Сравни поправку с 30. Для условия используй if it takes less than… На базе — at the depot.')
+ ]);
+correction('gasket','Прокладка из каталога','В учебной ведомости есть две толщины прокладки. В корзине сейчас 1,5 мм, заказ ещё не отправляли. Напарник сверит номер по каталогу. Повтори обе его реплики и сообщи, что теперь в корзине.',
+ turn('Both part numbers look similar.','Оба номера похожи.','Попроси проверить номер детали.',
+ 'Could you check the part number?',/^(?:can|could|will|would) you (?:please )?(?:check|confirm|verify|double check) (?:the |that )?part number$/,
+ 'Начни с Could you check… Номер детали — part number.'),
+ ['Gasket thickness','Толщина прокладки','mm'],[[1.5,1.8],[1.8,1.5]],[
+ turn('Have you changed the order?','Ты изменил заказ?',
+ 'Ты исправил толщину в корзине по последнему сообщению. Напиши через have changed, на какой размер.',
+ 'I have changed it to one point eight millimetres.',/^(?:yes )?(?:i|we) have changed (?:it|the order|the thickness) to (?:1|one) point (?:8|eight) ?(?:mm|millimet(?:re|er)s)$/,
+ 'Здесь важен результат. Сначала I have changed it to, затем новое значение с единицей.'),
+ turn('Have you changed the order?','Ты изменил заказ?',
+ 'По последнему сообщению толщина уже соответствует. Через have not changed сообщи, что ты ничего не менял.',
+ 'I have not changed the order.',/^(?:no )?(?:i|we) have not changed (?:anything|it|the order)$/,
+ 'Проверь поправку по рации. Для отрицания поставь not между have и changed.')
+ ]);
+correction('warning','Лампа давления масла','Двигатель безопасно остановили после сигнала. Запуск до решения мастера запрещён. Сверь два показания за один режим, первое помечено как неподтверждённое. Цифры учебные, допуска они не задают.',
+ turn('We have a reading now.','У нас есть показание.','Спроси, каким было давление масла.',
+ 'What was the oil pressure?',/^(?:what was the oil pressure|what oil pressure did (?:you|we) (?:get|see|measure)|what did the oil pressure gauge (?:show|read))$/,
+ 'Вопрос о состоянии в прошлом. Поставь was перед the oil pressure.'),
+ ['Oil pressure','Давление масла','bar'],[[2.8,0.8],[0.8,2.8]],[
+ turn('The warning is still on. Have you restarted the engine?','Сигнал ещё горит. Вы снова запустили двигатель?',
+ 'Подтверди, что вы его не запускали. Объясни через because, что сигнал ещё горит.',
+ 'We have not restarted it because the warning is still on.',/^(?:no )?(?:we|i) (?:have not restarted|did not restart) (?:it|the engine) because the (?:warning|warning light|light) is (?:still )?on$/,
+ 'О запрете запуска нужно сказать явно. We have not restarted it. После because назови состояние предупреждения.'),
+ turn('The approval is still missing. Have you restarted it?','Разрешения всё ещё нет. Вы снова его запустили?',
+ 'Скажи, что не запускали двигатель, поскольку разрешения пока нет. Используй because.',
+ 'We have not restarted the engine because we do not have approval.',/^(?:no )?(?:we|i) (?:have not restarted|did not restart) (?:it|the engine) because (?:we|i) (?:do not have|have not (?:got|received)) (?:approval|permission)(?: yet)?$/,
+ 'Новое давление само по себе не даёт разрешения. После because скажи, что у вас нет разрешения — we do not have approval.')
+ ]);
 
 // Voice is optional. Use only installed English voices, never remote synthesis
 // or speech recognition. No recorded bytes or object URLs enter the draft.
@@ -259,10 +483,20 @@ function installAudio(panel,turn,mode){
 function coach(text,turn){
  const a=normalize(text);
  if(!a)return 'Сначала напиши ответ по-английски.';
+ if(/\b(?:restart(?:ed)?|start(?:ed)?|drive|release the machine|keep working)\b/.test(a)&&
+    /\b(?:restart|restarted)\b/i.test(turn.sample)&&!/\b(?:do not|have not|did not|cannot|will not) (?:re)?start/.test(a))
+   return 'У тебя получилось сообщение о запуске или разрешении. В этой смене двигатель остановлен, разрешения на пуск нет. Явно скажи, что его не запускали.';
  if(/[а-яё]/i.test(text))return 'Попробуй ответить по-английски. Если трудно, открой подсказку ниже.';
- if(/\b(?:did|did not|will|cannot|can) (?:you )?(?:checked|saw|found|stopped|measured|called)\b/.test(a))
+ if(turn.explain)return turn.explain(text);
+ if(/\b(?:what (?:the|it)|how hot the|how much (?:the|we)|how long we|which filter you)\b/.test(a))
+   return 'В прямом вопросе поставь was, did, will или do перед тем, о ком спрашиваешь. Например, What was the reading?';
+ if(/\b(?:what|how) is\b/.test(a)&&/\bwas\b/i.test(turn.sample))
+   return 'Речь о прошлом замере. В вопросе о нём выбери was вместо is.';
+ if(/\b(?:we|i) have (?:not )?(?:change|restart|record|measure|check|stop)\b/.test(a))
+   return 'После have или have not нужен глагол в третьей форме. Например, we have changed it.';
+ if(/\b(?:did|did not|will|cannot|can) (?:you )?(?:checked|saw|found|stopped|measured|called|changed|restarted|asked|reported|recorded|waited|took)\b/.test(a))
    return 'После did, will и can глагол нужен в начальной форме. Например, did not check.';
- if(/\b(?:we was|i were|it were|the truck were)\b/.test(a))
+ if(/\b(?:we was|i were|it were|the truck were|the engine were|they was)\b/.test(a))
    return 'Проверь, о ком ты говоришь. В прошлом I was, it was и we were.';
  if(/\b(?:was|were) (?:go|drive|move|work)\b/.test(a))
    return 'Когда описываешь процесс в прошлом, после was или were нужен глагол с окончанием ing.';
@@ -278,10 +512,29 @@ function coach(text,turn){
    return 'Это уже произошло. Попробуй прошедшее время. У обычных глаголов добавь ed, для see форма особая — saw.';
  if(/you (?:do|does|did) need/.test(a))
    return 'Проверь порядок слов. В вопросе вспомогательный глагол нужен перед you.';
+ if(/\b(?:because|so|while|but|if|when|and)\b/i.test(turn.sample)&&
+    /\b(?:we|i) (?:report|record|ask|confirm|wait|call|restart|tell|stop)\b/.test(a)&&
+    /\b(?:will|reported|recorded|stopped)\b/i.test(turn.sample))
+   return 'Сверь время действия. Сделали тогда — stopped, reported. Будущее решение — will и глагол без окончания.';
+ if(/\b(?:smaller|lower|faster|hotter|left|right|approval|drop|order|takes|under budget)\b/.test(a)&&
+    /\b(?:because|so|but|if|when)\b/i.test(turn.sample)){
+   const need=turn.sample.toLowerCase().match(/\b(because|so|but|if|when)\b/)[1];
+   if(a.split(' ').includes(need))return 'Связка есть. Проверь, с каким числом и условием она связана. Сравни две последние записи в переговорах, затем сверь форму глагола.';
+ }
  if(/bar\.$/.test(turn.sample))return 'Перепроверь значение и единицу. Цифры после десятичной точки читаются по одной. Не заменяй бар на другое обозначение.';
- if(/\b(?:because|so|but|when)\b/i.test(turn.sample)){
-   const need=turn.sample.toLowerCase().match(/\b(because|so|but|when)\b/)[1];
-   if(!a.split(' ').includes(need))return 'Проверь связку. В этой реплике нужна '+need+'.';
+ if(/\b(?:because|so|but|when|if|and)\b/i.test(turn.sample)){
+   const need=turn.sample.toLowerCase().match(/\b(because|so|but|when|if|and)\b/)[1];
+   if(!a.split(' ').includes(need)){
+     const clues={
+       because:'После because («потому что») объясни причину.',
+       so:'После so («поэтому») назови результат или решение.',
+       but:'Поставь but («но») между двумя противоположными фактами.',
+       when:'После when («когда») уточни момент или условие.',
+       if:'После if («если») назови условие в настоящем времени.',
+       and:'Соедини два факта словом and («и»).'
+     };
+     return clues[need];
+   }
  }
  return 'Ответ не совпал с известными формулировками. Сверь смысл с поручением и попробуй проще. Можно открыть разбор.';
 }
@@ -289,27 +542,33 @@ function coach(text,turn){
 function render(box,i,api){
  const task=tasks[i],draft=api.draft;
  if(!task)throw RangeError('Нет такого диалога');
- const valid=draft?.id===task.id&&Array.isArray(draft.answers)&&draft.answers.length<=task.turns.length&&
-   draft.answers.every((a,k)=>typeof a==='string'&&a.length<=160&&task.turns[k].accepts(a));
+ const alternate=Number.isInteger(api.attempts)?api.attempts%2===1:!!api.repeat;
+ const route=choice=>task.branch?task.branch(alternate,choice):task.turns;
+ const candidates=draft?.id===task.id&&Array.isArray(draft.answers)&&draft.answers.length<=task.turns.length?draft.answers:[];
+ let turns=route(typeof candidates[0]==='string'?candidates[0]:'');
+ const valid=candidates===draft?.answers&&candidates.every((a,k)=>turns[k].accepts(a));
  const mode={earOnly:false};
- const answers=valid?[...draft.answers]:[];
+ const answers=valid?[...candidates]:[];
+ if(!valid)turns=route('');
  let typed=valid&&typeof draft.typed==='string'?draft.typed.slice(0,160):'';
  let dispose=()=>{},closed=false;
  const save=()=>api.save({id:task.id,answers:[...answers],typed});
  const exit=()=>{closed=true;dispose()};
  api.onExit(exit);
  const $=s=>box.querySelector(s);
- const transcript=()=>answers.map((a,k)=>`<li><span lang="en">${esc(task.turns[k].line)}</span>
+ const transcript=()=>answers.map((a,k)=>`<li><span lang="en">${esc(turns[k].line)}</span>
   <b lang="en">${esc(a)}</b></li>`).join('');
  function draw(){
    dispose();
-   const n=answers.length,t=task.turns[n],last=!t;
+   const n=answers.length,t=turns[n]&&{...turns[n]},last=!t;
    box.innerHTML=`<section class="panel pt-talk">
-     <div class="pt-caption"><span>${esc(task.level)} · Связь с бригадой</span><span>${last?'Рапорт готов':'Реплика '+(n+1)+' из '+task.turns.length}</span></div>
+     <div class="pt-caption"><span>${esc(task.level)} · Связь с бригадой</span><span>${last?'Рапорт готов':'Реплика '+(n+1)+' из '+turns.length}</span></div>
+     ${task.style?`<div class="pt-scenario">${icon('lang',16)} ${esc(task.style)}${api.repeat?' · Новые показания':''}</div>`:''}
      <p class="pt-context">${esc(task.brief)}</p>
      ${n?`<details class="pt-history" ${last?'open':''}><summary>Переговоры · ${n}</summary><ol>${transcript()}</ol></details>`:''}
      ${last?`<h2>Диалог завершён</h2>
-       <p>Все три ответа проверены по тексту. Теперь произнеси диалог без подсказок.</p>
+       <p>Теперь попробуй ответить вслух. Спрячь свои реплики, прочитай вопрос напарника и произнеси ответ. Для проверки открывай по одной строчке.</p>
+       <button type="button" class="btn pt-recall-btn" data-pt-recall>Скрыть мои ответы</button>
        <p class="pt-subtle">Запись голоса нужна только для самопроверки. Программа не оценивает произношение.</p>
        <button type="button" class="btn primary" data-pt-finish>Завершить диалог ${icon('check',16)}</button>`:`
      <div class="pt-exchange">
@@ -353,15 +612,35 @@ function render(box,i,api){
      <p class="pt-subtle">Зачёт идёт за текст. Учитываются знакомые формулировки и сокращения. Микрофон не нужен. Произношение не оценивается.</p>`}
     </section>`;
    if(last){
+     const recall=$('[data-pt-recall]'),history=$('.pt-history');
+     let practicing=false;
+     recall.onclick=()=>{
+       practicing=!practicing;
+       recall.textContent=practicing?'Показать все ответы':'Скрыть мои ответы';
+       history.open=true;
+       history.querySelectorAll('li').forEach((row,k)=>{
+         const answer=row.querySelector('b');
+         answer.hidden=practicing;
+         row.querySelector('button')?.remove();
+         if(!practicing)return;
+         const btn=document.createElement('button');
+         btn.className='pt-show';btn.type='button';
+         btn.textContent='Сверить ответ '+(k+1);
+         btn.onclick=()=>{answer.hidden=!answer.hidden;btn.textContent=(answer.hidden?'Сверить ответ ':'Скрыть ответ ')+(k+1)};
+         row.insertBefore(btn,answer);
+       });
+       history.scrollIntoView({block:'nearest'});
+     };
      $('[data-pt-finish]').onclick=()=>{
-       if(closed||answers.length!==task.turns.length)return;
-       exit();api.finish('Диалог «'+task.title+'» · 3 проверенные реплики на английском.');
+       if(closed||answers.length!==turns.length)return;
+       exit();api.finish('Диалог «'+task.title+'» · '+turns.length+' проверенные реплики на английском.');
      };
      return;
    }
    dispose=installAudio($('.pt-talk'),t,mode);
    const input=$('.pt-reply textarea'),feedback=$('.pt-feedback'),send=$('[data-pt-send]');
    input.oninput=()=>{
+     if(closed||!input.isConnected||input.disabled)return;
      typed=input.value.slice(0,160);save();
      feedback.textContent='';feedback.className='pt-feedback';
    };
@@ -378,19 +657,31 @@ function render(box,i,api){
    }
    input.form.onsubmit=e=>{
      e.preventDefault();
-     if(closed||input.disabled)return;
+     if(closed||!input.isConnected||input.disabled)return;
      const reply=input.value.trim();
+     if(t.clarify&&reply.length<=160&&clarifyRequest.test(normalize(reply))){
+       t.line=t.clarify;
+       $('.pt-line').textContent=t.line;
+       input.value=typed='';save();
+       feedback.className='pt-feedback pt-clarified';
+       feedback.textContent='Переспрос принят. Напарник диктует по одной цифре. Повтори всё число вместе с единицей.';
+       const read=$('[data-pt-play]');
+       if(!read.disabled)read.click();
+       $('.pt-radio').scrollIntoView({block:'nearest'});input.focus({preventScroll:true});return;
+     }
      if(!t.accepts(reply)||reply.length>160){
        feedback.className='pt-feedback pt-error';feedback.textContent=coach(reply,t);
        feedback.scrollIntoView({block:'nearest'});return;
      }
      answers.push(reply);typed='';save();
+     if(!n&&task.branch)turns=route(reply);
+     if(t.modelFor)t.sample=t.modelFor(reply);
      input.disabled=true;send.hidden=true;
      $('[data-pt-replay]').hidden=false;
      for(const key of ['tip','example','translate'])$('[data-pt-'+key+']').hidden=true;
      feedback.className='pt-feedback pt-ok';
      feedback.innerHTML=`<b>Принято</b><p lang="en">${esc(t.sample)}</p><p>${esc(t.tip)}</p>
-       <button class="btn primary" data-pt-next type="button">${n===task.turns.length-1?'Сверить диалог':'Ответить дальше'} ${icon('next',15)}</button>`;
+       <button class="btn primary" data-pt-next type="button">${n===turns.length-1?'Сверить диалог':'Ответить дальше'} ${icon('next',15)}</button>`;
      $('[data-pt-next]').onclick=()=>{if(closed)return;draw();$('.pt-talk').scrollIntoView({block:'start'})};
      feedback.scrollIntoView({block:'nearest'});
    };

@@ -16,7 +16,7 @@ const skills=window.practicalSkills=[
  ['Объясниться с мастером на английском','Понять просьбу на слух и уточнить незнакомую часть команды.','Назвать узел, симптом, обстоятельства и результат проверки.','Отличить I think от I checked и попросить повторить важные числа.']
 ];
 const states=['Ещё не выполнял','Наблюдал работу','Выполнил с помощью','Выполнил самостоятельно под наблюдением'];
-const validKeys=['pro','campaign','career','damage','coach','memo','exam','garage','bench','a2','times','english','math','lessons','diagnostics','atlas','hydraulics','readings','practice'];
+const validKeys=['certPractice','fieldLog','pro','campaign','career','damage','coach','memo','exam','garage','bench','a2','times','english','math','lessons','diagnostics','atlas','hydraulics','readings','practice'];
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const isInt=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
 const list=(v,ok)=>Array.isArray(v)&&v.every(ok);
@@ -28,8 +28,9 @@ function validData(d){
  if('readings'in d&&!list(d.readings,x=>readings.some(r=>r.id===x)))return false;
  for(const [key,item] of Object.entries(d.lessons||{}))if(!obj(item)||!lessons.some(l=>l.id===key)||item.passed!==undefined&&typeof item.passed!=='boolean'||item.due!==undefined&&!Number.isFinite(item.due))return false;
  for(const [key,v] of Object.entries(d.practice||{}))if(!isInt(+key,skills.length-1)||!obj(v)||!isInt(v.stage,3)||typeof v.note!=='string')return false;
- for(const [key,check] of Object.entries({pro:Pro.valid,campaign:Campaign.valid,career:Career.valid,damage:Damage.valid,coach:Coach.valid,memo:Memo.valid,exam:window.validExam,garage:window.validGarage,bench:window.validBench,a2:window.validA2}))if(key in d&&(!check||!check(d[key])))return false;
+ for(const [key,check] of Object.entries({certPractice:ShiftCheck.valid,fieldLog:ProModules.field.validLog,pro:Pro.valid,campaign:Campaign.valid,career:Career.valid,damage:Damage.valid,coach:Coach.valid,memo:Memo.valid,exam:window.validExam,garage:window.validGarage,bench:window.validBench,a2:window.validA2}))if(key in d&&(!check||!check(d[key])))return false;
  if(d.campaign&&d.career?.bays!==4)return false;
+ if(d.certPractice&&Object.keys(d.certPractice).length&&!ShiftCheck.allowed(Pro.status(d.pro||{})))return false;
  if(d.math?.series&&(!obj(d.math.series)||!Object.entries(d.math.series).every(([id,r])=>mathTopics.some(t=>t.id===id)&&list(r,v=>isInt(v,9)&&v>=7)&&r.length<=3&&new Set(r).size===r.length)))return false;
  if('times'in d&&!studyTime.valid(d.times))return false;
  const en=d.english;

@@ -41,3 +41,9 @@
  #pf-sheet p:nth-child(9),#pf-sheet p:nth-child(22),#pf-sheet p:last-child{border-top:1px solid #888;padding-top:8px;margin-top:10px}
  #pf-sheet p:last-child{font-size:12px}
 }
+.pf-again,.pf-past{padding:15px;border:1px solid var(--line);border-radius:12px;display:grid;gap:10px}
+.pf-again p,.pf-last{font-size:14px}
+.pf-history summary{color:var(--accent);line-height:1.45}
+.pf-past{display:block;margin-top:9px;background:#f6f7fd}
+.pf-past p,.pf-past div{margin:9px 0 0;white-space:pre-wrap}
+[data-pf-log][hidden],[data-pf-again-msg]:empty{display:none}

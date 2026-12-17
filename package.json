@@ -1,12 +1,12 @@
 {
   "name": "manualslesar",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "private": true,
   "description": "Автономная учебная мастерская механика",
   "scripts": {
     "build": "node scripts/manual.cjs && node scripts/field-pdf.cjs && node scripts/damage-pdf.cjs && node scripts/pack.cjs",
     "test": "node scripts/course-check.cjs && node scripts/language-check.cjs && node scripts/garage-check.cjs && node scripts/a2-check.cjs && node scripts/workshop-check.cjs && node scripts/hydro-check.cjs && node scripts/memo-check.cjs && node scripts/coach-check.cjs && node scripts/search-check.cjs --packed && node scripts/journal-db-check.cjs && node scripts/journal-check.cjs && node scripts/shift-check.cjs && node scripts/shift-english-check.cjs --packed && node scripts/repairs-check.cjs --packed && node scripts/install-check.cjs && node scripts/damage-check.cjs --packed && node scripts/trials-check.cjs --packed && node scripts/career-check.cjs --packed && node scripts/finals-check.cjs --packed && node scripts/campaign-check.cjs --packed && node scripts/campaign-stations-check.cjs --packed && node scripts/check.cjs && npm run test:pro",
-    "test:pro": "node scripts/pro-assembly-check.cjs --packed && node scripts/pro-check.cjs --packed && node scripts/pro-docs-check.cjs --packed && node scripts/pro-estimate-check.cjs --packed && node scripts/pro-field-check.cjs --packed && node scripts/pro-photo-check.cjs --packed && node scripts/pro-talk-check.cjs --packed"
+    "test:pro": "node scripts/pro-assembly-check.cjs --packed && node scripts/pro-check.cjs --packed && node scripts/pro-diagnosis-check.cjs --packed && node scripts/pro-shift-check.cjs --packed && node scripts/pro-docs-check.cjs --packed && node scripts/pro-estimate-check.cjs --packed && node scripts/pro-field-check.cjs --packed && node scripts/pro-photo-check.cjs --packed && node scripts/pro-talk-check.cjs --packed"
   },
   "devDependencies": {
     "playwright": "1.62.1"

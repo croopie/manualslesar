@@ -45,8 +45,7 @@ function render(box,i,api){
  }
  function answer(t){
    if(s.step===0){
-     const other=shuffle(shots.filter(x=>x!==t)).slice(0,2);
-     return '<h2>Что видно на снимке?</h2>'+choose([t.sign,...other.map(x=>x.sign)]);
+     return '<h2>Что видно на снимке?</h2>'+choose([t.sign,...t.alternatives]);
    }
    if(s.step===1)return '<h2>'+esc(t.target)+'</h2><p>Коснись снимка или выбери точку стрелками на клавиатуре. Метку можно перенести до проверки.</p>'+
     '<button type="button" class="btn primary" data-act="locate" '+(s.pin?'':'disabled')+'>Проверить точку</button>';
@@ -76,7 +75,7 @@ function render(box,i,api){
      const last=s.queue.shift();
      if(s.failed||s.help)s.queue.push(last);
      if(!s.queue.length){
-       api.finish('Все снимки разобраны · '+n+' из '+n+'. Ты нашёл признаки повреждений и выбрал, что проверить дальше.');
+       api.finish('Все снимки разобраны · '+n+' из '+n+'. Ты отметил нужные участки и выбрал, что проверить дальше.');
        return;
      }
      Object.assign(s,{step:0,pin:null,failed:false,help:false});
@@ -128,14 +127,21 @@ function render(box,i,api){
      const r=image.getBoundingClientRect();
      put(100*(e.clientX-r.left)/r.width,100*(e.clientY-r.top)/r.height);
    };
+   function revealPin(){
+     const frame=$('.pp-view'),[x,y]=s.pin;
+     const px=image.clientWidth*x/100,py=image.clientHeight*y/100;
+     if(px<frame.scrollLeft+15||px>frame.scrollLeft+frame.clientWidth-15)frame.scrollLeft=px-frame.clientWidth/2;
+     if(py<frame.scrollTop+15||py>frame.scrollTop+frame.clientHeight-15)frame.scrollTop=py-frame.clientHeight/2;
+   }
    image.onkeydown=e=>{
      const [x,y]=s.pin||[50,50];
      if(e.key==='Enter'||e.key===' '){
        e.preventDefault();
-       if(s.pin)act('locate');else put(x,y);
+       if(s.pin)act('locate');else{put(x,y);revealPin()}
      }else if(e.key.startsWith('Arrow')){
        e.preventDefault();
        put(x+(e.key==='ArrowLeft'?-2:e.key==='ArrowRight'?2:0),y+(e.key==='ArrowUp'?-2:e.key==='ArrowDown'?2:0));
+       revealPin();
      }
    };
  }

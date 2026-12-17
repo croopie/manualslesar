@@ -42,7 +42,7 @@ aside.innerHTML=`<button class="logo"><span class="logo-mark">${icon('wrench',24
  <div class="nav-label">На работе</div>${link('shift')}${link('journal')}
  <div class="rail-rule"></div>${link('dashboard')}
  <div id="cr-library">${link('guide')}${groups.map(([name,keys])=>'<div class="nav-label">'+name+'</div>'+keys.map(link).join('')).join('')}</div>
-</nav><div class="side-foot"><a class="cr-copy" href="#progress/backup">${icon('download',16)} Копия на ПК</a><div class="version">Учебная мастерская · 3.7</div></div>`;
+</nav><div class="side-foot"><a class="cr-copy" href="#progress/backup">${icon('download',16)} Копия на ПК</a><div class="version">Учебная мастерская · 3.8</div></div>`;
 function mode(value,remember=false){
  guided=value;
  if(remember)try{localStorage.setItem('mechanic-mode',guided?'guided':'free')}catch{}

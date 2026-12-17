@@ -20,15 +20,29 @@ async function main(){
    seen.add(hash);
  }
  assert.ok(bytes<=12*1024*1024);
+ assert.equal(count,86,'31 исходный снимок и 55 новых в версии 3.8');
+ const credits=fs.readFileSync(path.resolve(dir,'../PRO-PHOTOS.md'),'utf8');
+ const sources=new Set();
+ for(const file of ['PHOTO-CREDITS.md','PRO-PHOTOS.md']){
+   const md=fs.readFileSync(path.resolve(dir,'..',file),'utf8');
+   for(const [,url] of md.matchAll(/wiki\/File:([^>\n]+?\.jpe?g)(?=[>)])/ig)){
+     const key=decodeURIComponent(url).toLowerCase().replaceAll(' ','_');
+     assert.ok(!sources.has(key),'Повтор исходного снимка '+url);sources.add(key);
+   }
+ }
+ assert.equal(sources.size,106,'Первоначальный атлас и практикум');
+ for(const file of files.filter(name=>name.startsWith('pro-')))assert.ok(credits.includes('[images/'+file+']('),'Нет атрибуции '+file);
  const {page,browser,errors}=await open(packed?'mechanic-lab.html':'index.html');
  try{
    await page.evaluate(async ({packed,count})=>{
     if(!window.ProModules?.photo)throw Error('Photo module missing');
     const all=window.proPhotoBank.flatMap(t=>t.shots);
+    if(new Set(proPhotoBank.map(t=>t.id)).size!==17)throw Error('Нет 17 разных групп');
     for(const k of ['id','source','src','sign']){
       if(new Set(all.map(x=>x[k])).size!==count)throw Error('Duplicate or absent '+k);
     }
     for(const shot of all){
+      if(shot.alternatives.length!==2||new Set([shot.sign,...shot.alternatives]).size!==3||shot.check===shot.wrong)throw Error('Варианты '+shot.id);
       if(!shot.author||!shot.license||!shot.licenseUrl.startsWith('https://')||!shot.source.startsWith('https://commons.wikimedia.org/wiki/File:'))throw Error('Credit '+shot.id);
       if(packed!==shot.src.startsWith('data:image/jpeg;base64,'))throw Error('Offline photo '+shot.id);
       if(!shot.zones.length||shot.zones.some(([a,b,c,d])=>!(a>=0&&a<c&&c<=100&&b>=0&&b<d&&d<=100)))throw Error('Zone '+shot.id);
@@ -65,7 +79,12 @@ async function main(){
           [...root.querySelectorAll('.pp-pick')].find(b=>b.textContent!==start.sign).click();
           check(draft.failed&&draft.step===3&&hints===1,'Wrong sign');
           click('next');check(draft.queue.length===shots.length&&shots[draft.queue.at(-1)]===start,'Retry');
-          pick(current().sign);await pin(0,0);click('locate');
+          pick(current().sign);await el('.pp-image img').decode();click('zoom');
+          const key=key=>el('.pp-image').dispatchEvent(new KeyboardEvent('keydown',{key,cancelable:true}));
+          key('Enter');for(let j=0;j<23;j++)key('ArrowLeft');
+          check(draft.pin[0]===4&&draft.pin[1]===50,'Клавиатурная метка');
+          check(el('.pp-view').scrollLeft<el('.pp-view').clientWidth*.1,'Метка за кадром');
+          click('zoom');await pin(0,0);click('locate');
           check(draft.failed,'Wrong pin');click('next');
           click('hint');check(draft.help,'Hint');mount();
           check(draft.help&&!!el('.pp-tip'),'Hint resume');
@@ -77,6 +96,8 @@ async function main(){
         for(let k=0;k<shots.length;k++){
           const t=current();
           check(!won&&draft.step===0&&draft.queue.length===shots.length-k,'Early win');fit();
+          const choices=[...root.querySelectorAll('.pp-pick')].map(b=>b.textContent);
+          check(choices.length===3&&t.alternatives.every(x=>choices.includes(x)),'Чужие варианты ответа '+t.id);
           pick(t.sign);check(el('[data-act="locate"]').disabled,'Missing pin');
           const [a,b,c,d]=t.zones[0];
           click('zoom');await pin((a+c)/2,(b+d)/2);

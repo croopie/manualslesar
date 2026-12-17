@@ -167,6 +167,111 @@ const tasks=[
   fields:['Как ты назвал симптом и замер по-английски?','Как уточнил число и обозначил неизвестную причину?'],
   tip:'The arm is slow. The lift took ten seconds. We do not know why yet. Для уточнения числа спроси «Did you say ten seconds?»',
   result:'Передал симптом и замер на английском и проверил понимание.'
+ },
+ {
+  id:'pump-wear',skill:3,title:'Два торца шестерён насоса',
+  brief:'Разберись, в какой точке снятого насоса измеряли зазор и можно ли сравнить его с таблицей.',
+  material:'Разрез насоса, карта контроля и два готовых протокола замеров с разной температурой.',
+  stop:'Только документы и разрешённые учебные образцы на столе. Не вскрывай насос и не подключай манометр.',
+  steps:[
+   'Найди торец шестерни и пластину на разрезе. Покажи, чем отличается радиальный зазор.',
+   'В карте найди единицу, точки измерения и допустимые условия. Скажи, какой протокол можно использовать.',
+   'Рассчитай отклонение от ближайшей границы. Попроси другой протокол и повтори без подсказки.'
+  ],
+  criteria:['Показаны обе поверхности.','Режим замера соответствует документу.','Величина, знак и единица отклонения верны.'],
+  fields:['Какой протокол подошёл и почему?','Где граница допуска и каков запас или превышение?'],
+  tip:'Расстояние между торцом шестерни и пластиной измеряют вдоль оси. У радиального зазора другое направление.',
+  result:'Сопоставил измерение с нужным местом на чертеже и режимом проверки.'
+ },
+ {
+  id:'bearing-pair',skill:2,title:'Вкладыш и шейка коленвала',
+  brief:'Объясни мастеру, почему одного названия двигателя мало для заказа шатунного вкладыша.',
+  material:'Две карточки похожих комплектов, таблица размерных групп, разрешённая запись замера шейки.',
+  stop:'Работай с каталогом и снятыми учебными образцами. Не проворачивай двигатель и не ослабляй крепёж.',
+  steps:[
+   'Покажи в разрезе шейку, вкладыш и крышку. Найди исполнение двигателя в документе.',
+   'Сверь запись о размере шейки с применимостью обоих комплектов. Проверь комплектность.',
+   'Попроси мастера скрыть один исходный размер. Объясни, почему без него заказ нужно отложить.'
+  ],
+  criteria:['Шатунная шейка отличена от коренной.','Группа размера подтверждена источником.','Подбор остановлен при недостатке данных.'],
+  fields:['Какое различие между комплектами оказалось важным?','Какая запись нужна до заказа детали?'],
+  tip:'Размер на коробке комплекта и фактический диаметр шейки могут обозначаться по-разному. Нужна таблица конкретного исполнения.',
+  result:'Проверил применимость комплекта и распознал неполные исходные данные.'
+ },
+ {
+  id:'gear-stack',skill:0,title:'Ориентация деталей КПП',
+  brief:'Восстанови порядок деталей промежуточной шестерни по схеме и проверь направление установки.',
+  material:'Каталожный рисунок, страница сборки той же версии и карточки деталей на столе.',
+  stop:'Работай только с бумажными карточками. Не извлекай фиксаторы и не используй пресс.',
+  steps:[
+   'На разрезе задай направление взгляда. Назови боковые опоры и средство фиксации.',
+   'Выложи карточки по порядку. Покажи, откуда взял направление фаски или метки.',
+   'Пусть мастер перевернёт одну карточку. Найди ошибку и назови контроль после сборки из руководства.'
+  ],
+  criteria:['Показана исходная сторона отсчёта.','Ориентация доказана страницей сборки.','Найдено изменение и указана проверка.'],
+  fields:['Какой признак определяет сторону установки?','Что изменилось и какой контроль это выявит?'],
+  tip:'Разнесённый рисунок каталога помогает назвать детали. Сторону установки и размеры ищи в процедуре сборки.',
+  result:'Обосновал порядок сборки и нашёл ошибку в ориентации.'
+ },
+ {
+  id:'pilot-trace',skill:7,title:'Сигнал нагрузки на другой странице',
+  brief:'Проследи, как потребность рабочего органа передаётся регулятору насоса на схеме с LS.',
+  material:'Два согласованных листа схемы с LS, легенда изготовителя и указатель переходов.',
+  stop:'Используй бумажные или электронные листы. Не ищи линию на работающей машине и не отсоединяй рукава.',
+  steps:[
+   'По легенде различи напор, слив и линию сигнала нагрузки. Назови движение и позицию клапана.',
+   'От секции найди продолжение LS на соседнем листе. Сверь обе подписи перехода.',
+   'Покажи вход регулятора. Объясни, как отличить пропажу сигнала от недостатка подачи по имеющимся записям.'
+  ],
+  criteria:['Линии определены по легенде этой схемы.','Обе стороны перехода совпали.','Указаны точки сравнения и одинаковый режим.'],
+  fields:['Как дошёл от секции до регулятора?','Какие записи подтвердят или опровергнут твою версию?'],
+  tip:'LS передаёт сигнал нагрузки. Сравни давление насоса и LS в один момент по правилам изготовителя.',
+  result:'Связал фрагменты схемы и обосновал сравнение показаний.'
+ },
+ {
+  id:'two-causes',skill:10,title:'Вторая жалоба после ремонта',
+  brief:'Проверь закрытый учебный случай, в котором один ремонт устранил только часть симптомов.',
+  material:'Обезличенные протоколы до и после ремонта с двумя исходными жалобами. Вывод мастера пока скрыт.',
+  stop:'Разбирай записи за столом. Не проводи самостоятельный контрольный заезд и не принимай решение о выпуске техники.',
+  steps:[
+   'Назови оба симптома. Для каждого отдельно запиши режим возникновения и ожидаемый результат.',
+   'Сверь условия до и после. Отдели сохранившийся дефект от несовпадения условий проверки.',
+   'Попроси мастера раскрыть итог. Объясни, какую проверку пропустил бы при поспешном закрытии.'
+  ],
+  criteria:['Обе жалобы названы раздельно.','Для каждой указан сопоставимый контроль.','Оставшаяся неопределённость передана мастеру.'],
+  fields:['Что удалось подтвердить после первого ремонта?','Какая проверка ещё нужна и что она различит?'],
+  tip:'Составь две строки. В каждой укажи жалобу, режим, факт до ремонта и результат после.',
+  result:'Разобрал две жалобы и передал мастеру незакрытый вопрос.'
+ },
+ {
+  id:'quote-review',skill:2,title:'Проверка сметы перед заказом',
+  brief:'Сверь учебную смету с ведомостью деталей и предложи мастеру обоснованное исправление.',
+  material:'Две учебные сметы, обезличенный состав комплекта и тарифы с условиями возврата.',
+  stop:'Упражнение проходит на копии. Не меняй настоящий заказ, не согласовывай расходы и не отправляй сведения поставщику.',
+  steps:[
+   'Сверь применимость и состав комплекта. Найди, не посчитана ли одна позиция дважды.',
+   'Отдельно запиши стоимость работ, деталей и возвратный залог. Уточни, при каком условии его вернут.',
+   'Сравни оплату сегодня и итог после возврата. Дай мастеру проверить расчёт с изменённым условием.'
+  ],
+  criteria:['Применимость подтверждена, дублей нет.','Платёж сегодня отделён от окончательной стоимости.','Итог изменён при отказе в возврате.'],
+  fields:['Что учитывалось дважды или требовало уточнения?','Как изменится итог без возврата залога?'],
+  tip:'Залог оплачивают сейчас. Вычитать его из расходов можно после подтверждения возврата.',
+  result:'Проверил смету и объяснил риск невозврата залога.'
+ },
+ {
+  id:'radio-change',skill:11,title:'Переспрос по рации',
+  brief:'Уточни у напарника число и единицу на английском, когда он изменит одно условие.',
+  material:'Два вымышленных замера и собеседник, который может проверить смысл ответа на английском.',
+  stop:'Только учебный диалог вдали от движения. Не используй рабочий радиоканал, не передавай команды на запуск.',
+  steps:[
+   'Пусть напарник вслух назовёт узел, показание и единицу. Переспроси непонятную часть.',
+   'Повтори услышанное. Попроси собеседника поменять только число или единицу.',
+   'Сообщи прежнее и новое значение разными фразами. Убедись, что напарник понял, что изменилось.'
+  ],
+  criteria:['Неясные данные уточнены.','Новое число и единица повторены без ошибки.','Прошлое и текущее состояния различимы.'],
+  fields:['Как прозвучал твой вопрос на английском?','Какие две фразы различают старое и новое показания?'],
+  tip:'Did you say fifteen or fifty? — Ты сказал пятнадцать или пятьдесят? It was fifteen. Now it is fifty.',
+  result:'Переспросил число и передал изменение без потери единиц.'
  }
 ];
 
@@ -202,9 +307,43 @@ function report(t,skill,s){
   privacy+' '+disclaimer);
  return lines;
 }
+// Keep the accepted sheet even when the next observation is only a draft.
+const knownFields=['id','date','role','verdict','confirmed','checks',...keys];
+function recordOK(s,id){
+ if(!s||s.id!==id||Object.keys(s).length!==knownFields.length||!knownFields.every(k=>Object.hasOwn(s,k))||
+   ![1,2,3].includes(s.role)||![0,1,2].includes(s.verdict)||typeof s.confirmed!=='boolean'||
+   !Array.isArray(s.checks)||s.checks.length!==3||s.checks.some(v=>typeof v!=='boolean')||
+   !keys.every(k=>typeof s[k]==='string'&&s[k].length<=maxLen)||compact(s.fact).length<4||
+   typeof s.date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s.date)||!Number.isFinite(Date.parse(s.date))||
+   new Date(s.date).toISOString().slice(0,10)!==s.date)return false;
+ return s.verdict!==2||s.role>1&&s.confirmed&&s.checks.every(Boolean)&&keys.every(k=>compact(s[k]).length>=4);
+}
+function validLog(log){
+ return log&&typeof log==='object'&&!Array.isArray(log)&&Object.entries(log).every(([id,rows])=>
+   tasks.some(t=>t.id===id)&&Array.isArray(rows)&&rows.every(s=>recordOK(s,id)));
+}
+function same(a,b){
+ return knownFields.every(k=>k==='checks'?a.checks.every((v,i)=>b.checks[i]===v):a[k]===b[k]);
+}
+function archive(s){
+ const log=get('fieldLog',{}),rows=log[s.id]||[];
+ if(rows.some(x=>same(x,s)))return false;
+ log[s.id]=[s,...rows];set('fieldLog',log);return true;
+}
+const tag=s=>s.role===1?roles[1]:s.verdict===2?roles[s.role]+' · принято':s.verdict===1?'На повтор':roles[s.role]+' · без разбора';
+function historyView(id){
+ const rows=get('fieldLog',{})[id]||[];
+ if(!rows.length)return '<p class="muted">Здесь останутся предыдущие попытки, в том числе отправленные на повтор.</p>';
+ return `<details class="pf-history"><summary>История попыток · ${rows.length}</summary>
+ ${rows.map(row=>`<details class="pf-past"><summary>${dateText(row.date)} · ${esc(tag(row))}</summary>
+ <div>${row.checks.filter(Boolean).length} из 3 критериев</div>
+ ${keys.map((k,i)=>row[k]?`<p><strong>${['Факт','Вывод','Отзыв','Дальше'][i]}</strong> · ${esc(row[k])}</p>`:'').join('')}</details>`).join('')}</details>`;
+}
 function render(box,i,api){
  const t=tasks[i],skill=window.practicalSkills[t.skill][0];
  const d=api.draft?.id===t.id?api.draft:{};
+ // Preserve a completed sheet from version 3.7 once its owner opens it.
+ if(api.repeat&&d.verdict===2&&recordOK(d,t.id))archive(d);
  const $=q=>box.querySelector(q);
  const field=(q,n)=>`<label>${esc(q)}<textarea rows="3" maxlength="${maxLen}" name="${keys[n]}"></textarea></label>`;
  const options=(name,label,choices)=>`<label>${label}<select name="${name}">${asOptions(choices)}</select></label>`;
@@ -228,6 +367,7 @@ function render(box,i,api){
   </div>
   <form class="panel pf-card pf-form" autocomplete="off" novalidate>
    <h2>Лист наблюдения</h2>
+   <div class="pf-last">${historyView(t.id)}</div>
    <p>${privacy} Ввод сохраняется на устройстве.</p>
    <div class="pf-pair">
     <label>Дата занятия<input type="date" max="${today()}" name="date"></label>
@@ -247,6 +387,15 @@ function render(box,i,api){
     <p role="status" data-pf-status></p>
     <button type="submit" class="btn primary" disabled>Завершить практику</button>
    </div>
+   <section class="pf-again">
+    <h3>Попытка на другом примере</h3>
+    <p>Сохрани текущий лист в истории и начни чистый. Наблюдение или возврат на доработку останутся без зачёта.</p>
+    <div class="pf-actions">
+     <button type="button" class="btn" data-pf-again>Сохранить и начать новую попытку</button>
+     <button type="button" class="text-link" data-pf-log>Скачать историю TXT</button>
+    </div>
+    <p data-pf-again-msg role="status"></p>
+   </section>
    <div class="pf-diary"><h3>Дневник навыков</h3>
     <p>«${esc(skill)}»</p>
     <p>Можно записать и наблюдение. Текст добавится к прежним заметкам. Этап навыка выбери сам.</p>
@@ -271,13 +420,14 @@ function render(box,i,api){
   if(!s.date||!els.date.validity.valid||s.date>today())return 'Укажи дату занятия не позже сегодняшней.';
   if(!s.role)return 'Выбери свою роль в работе.';
   if(!diary&&s.role===1)return 'Наблюдение можно добавить в дневник. Для завершения выполни задание с наставником.';
-  if(compact(s.fact).length<4)return 'Запиши, что ты наблюдал.';
+  if(compact(s.fact).length<4||!/[а-яёa-z0-9]/i.test(s.fact))return 'Запиши, что ты наблюдал.';
   if(diary)return '';
   if(compact(s.conclusion).length<4)return 'Добавь вывод по наблюдению.';
   if(s.verdict===1)return 'Запиши замечания в дневник. Повтори задание и снова обсуди результат с наставником.';
   if(!s.checks.every(Boolean))return 'Сверь все три критерия с наставником.';
   if(compact(s.feedback).length<4)return 'Добавь замечание или отзыв наставника.';
   if(compact(s.next).length<4)return 'Запиши план на следующую смену.';
+  if(keys.some(k=>!/[а-яёa-z0-9]/i.test(s[k])))return 'Уточни записи. Нужны наблюдения, вывод, отзыв и следующий шаг.';
   if(s.verdict!==2)return 'Укажи итог после обсуждения с наставником.';
   if(!s.confirmed)return 'Подтверди факт проверки, если она состоялась.';
   return '';
@@ -288,6 +438,8 @@ function render(box,i,api){
   $('[data-pf-count]').textContent=s.checks.filter(Boolean).length+' из '+t.criteria.length;
   $('button[type=submit]').disabled=!!reason;
   $('[data-pf-message]').textContent='';
+  $('[data-pf-again-msg]').textContent='';
+  $('[data-pf-log]').hidden=!get('fieldLog',{})[t.id]?.length;
  }
  function edit(e){
   const name=e.target.name;
@@ -304,10 +456,30 @@ function render(box,i,api){
   refresh(s);
   if(missing(s))return;
   $('button[type=submit]').disabled=true;
+  archive(s);
   api.save(s);
   api.finish(t.result,true);
  };
  refresh(read());
+ $('[data-pf-log]').onclick=()=>{
+  const rows=get('fieldLog',{})[t.id]||[];
+  if(rows.length)download('practice-'+t.id+'.txt','\uFEFF'+rows.map(x=>report(t,skill,x).join('\n')).join('\n\n————\n\n'));
+ };
+ $('[data-pf-again]').onclick=()=>{
+  const s=read(),reason=missing(s,s.verdict!==2);
+  const msg=$('[data-pf-again-msg]');
+  if(reason){msg.textContent=reason;return}
+  if(s.verdict===2&&!get('fieldLog',{})[t.id]?.some(x=>same(x,s))){
+    msg.textContent='Чтобы сохранить зачёт, сначала нажми «Завершить практику».';
+    return;
+  }
+  if(!recordOK(s,t.id)){msg.textContent='Сверь дату занятия и итог.';return}
+  archive(s);
+  api.save(null);
+  window.renderRoute();
+  const note=document.querySelector('[data-pf-again-msg]');
+  if(note)note.textContent='Предыдущая попытка в истории. Можешь начать новую.';
+ };
  $('[data-pf-hint]').onclick=e=>{
   const tip=$('#pf-tip');
   tip.hidden=!tip.hidden;
@@ -359,5 +531,5 @@ function render(box,i,api){
   window.print();
  };
 }
-window.ProModules.field={tasks,render};
+window.ProModules.field={tasks,render,validLog};
 })();
