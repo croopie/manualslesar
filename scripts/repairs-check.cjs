@@ -21,7 +21,7 @@ async function main(){
  const {page,browser,errors}=await open(process.argv.includes('--packed')?'mechanic-lab.html':'index.html');
  try{
   await page.evaluate(()=>Lab.route('shift'));
-  await page.locator('.sh-repairs').click();
+  await page.locator('.sh-repairs[href="#shift/repairs"]').click();
   await page.locator('[data-rp-topic]').first().waitFor();
   assert.equal(await page.locator('[data-rp-topic]').count(),9);
   for(let i=0;i<9;i++){

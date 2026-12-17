@@ -2,16 +2,16 @@
 'use strict';
 const sections={
  guide:'Симптом',journal:'Мой журнал',workshop:'Учебная заявка',course:'Урок',library:'Справочник',
- atlas:'Атлас',english:'Английский',a2:'Шаг к A2',garage:'Гараж',math:'Математика'
+ atlas:'Атлас',damage:'Фото',english:'Английский',a2:'Шаг к A2',garage:'Гараж',math:'Математика'
 };
 const groups={
  all:['Всё',()=>true],
  symptoms:['Симптомы',r=>r[2]==='guide'||r[2]==='workshop'],
  journal:['Мои записи',r=>r[2]==='journal'],
- terms:['Справочник',r=>r[2]==='library'||r[2]==='atlas'],
+ terms:['Справочник',r=>r[2]==='library'||r[2]==='atlas'||r[2]==='damage'],
  words:['Английский',r=>r[2]==='english'||r[2]==='a2']
 };
-const suggestions=['Не заводится','Не тянет на горячую','Стрела не поднимается','Течёт масло','Буксует коробка','РВД','No power'];
+const suggestions=['Не заводится','Не тянет на горячую','Стрела не поднимается','Течёт масло','Падает давление воздуха','Буксует коробка','РВД','No power'];
 let materials;
 function lessonsIndex(){
  return materials??=[
@@ -34,6 +34,7 @@ window.openWorkshopSearch=function(query=''){
     <div role="group" aria-label="Где искать" class="ws-filters">${Object.entries(groups).map(([key,[label]])=>
       '<button class="btn" data-scope="'+key+'">'+label+' <span></span></button>').join('')}</div>
     <div class="ws-examples">${suggestions.map(s=>'<button data-preset>'+esc(s)+'</button>').join('')}</div>
+    <div class="ws-warning" role="alert" hidden></div>
     <div class="ws-refine" hidden></div>
     <div class="ws-status" role="status"></div>
     <div class="search-items"></div>
@@ -42,18 +43,29 @@ window.openWorkshopSearch=function(query=''){
  const select=s=>body.querySelector(s), input=select('.search-box'),list=select('.search-items');
  const status=select('.ws-status'),more=select('.ws-more'), filters=[...body.querySelectorAll('[data-scope]')];
  const guides=(window.fieldGuide||[]).map(findTerms.guideRow);
- const catalog=lessonsIndex();
- const advice=select('.ws-refine');
+ // Photos may be absent from a reduced offline edition. Read this collection
+ // each time the dialog opens, separately from the cached static lessons.
+ const photos=(window.damageAtlas||[]).map(p=>[
+   [p.ru,p.defect].filter(Boolean).join(' · '),[p.en,p.term].filter(Boolean).join(' · '),
+   'damage',p.id,'camera',null,[p.see,p.why,p.check].filter(Boolean).join(' '),
+   [p.ru,p.en,p.defect,p.term].filter(Boolean).join('|')
+ ]);
+ const catalog=[...lessonsIndex(),...photos];
+ const advice=select('.ws-refine'),warning=select('.ws-warning');
  let mode='all', journal=[],journalMessage='', hits=[], visible=[],limit=18;
  let previous='',lastPrompt='',choices=[];
  function refine(){
    const key=JSON.stringify([mode,input.value,previous]);
    if(key===lastPrompt)return;
    lastPrompt=key;
-   const hint=mode==='all'||mode==='symptoms'?findTerms.clarify(input.value):null;
+   const suggestion=findTerms.clarify(input.value);
+   const hint=mode==='all'||mode==='symptoms'?suggestion:null;
+   const alert=suggestion?.warning||'';
+   if(warning.textContent!==alert)warning.textContent=alert;
+   warning.hidden=!alert;
    choices=hint?.choices||[];
-   advice.hidden=!hint&&!previous;
-   advice.innerHTML=(hint?'<p>'+esc(hint.prompt)+'</p>':'')+
+   advice.hidden=!hint?.prompt&&!choices.length&&!previous;
+   advice.innerHTML=(hint?.prompt?'<p>'+esc(hint.prompt)+'</p>':'')+
      (choices.length?'<div class="ws-options" role="group" aria-label="Уточнить запрос">'+choices.map(([label],i)=>
        '<button class="btn" data-refine="'+i+'">'+esc(label)+'</button>').join('')+'</div>':'')+
      (previous?'<button class="ws-return" data-original>'+icon('back',15)+' Вернуться к «'+esc(previous)+'»</button>':'');

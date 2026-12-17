@@ -357,7 +357,7 @@
     for(const key of ['seen','errors']) state[key]=Array.isArray(state[key])?[...new Set(state[key].filter(lookup))]:[];
     const save=()=>set('atlas',state);
     root.innerHTML=`<section class="at-section"><div class="tabs">${modes.map((label,i)=>`<button data-mode="${i}">${label}</button>`).join('')}
-      <span class="muted at-progress"></span></div><div class="at-body"></div></section>`;
+      <button data-go="damage">Дефектовка по фото</button><span class="muted at-progress"></span></div><div class="at-body"></div></section>`;
     const mount=root.firstElementChild, body=mount.querySelector('.at-body');
     const buttons=mount.querySelectorAll('[data-mode]');
     let query='', category='', onlyPhoto=false, visible=parts, mode=0, queue=[], step=0, missed=[], answered=false;

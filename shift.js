@@ -101,6 +101,7 @@ function home(root,entries,draft){
    ${link('shift/tools','math','Калькуляторы','Зазор, единицы, шкалы')}
    ${link('workshop/exam','wrench','Первая проверка','Учебная заявка')}
   </div>
+  <a href="#damage" class="sh-repairs">${icon('camera',20)} Дефектовка по фото ${icon('next',17)}</a>
   <a href="#shift/repairs" class="sh-repairs">${icon('book',20)} Разобрать работу по шагам ${icon('next',17)}</a>
  </div>
  <section class="panel sh-block sh-today"><div class="jr-between"><h2>На смене</h2><a class="text-link" href="#journal">Журнал →</a></div>

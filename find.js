@@ -62,7 +62,7 @@ symptoms.temp+='|кипит антифриз|overheating';
 const guideAliases={
  'no-crank':'стартер молчит|не крутит стартер|стартер не крутит|нет прокрутки|реле щелкает стартер молчит|no crank',
  'diesel-no-start':'крутит но не схватывает|мотор крутится но не заводится|есть прокрутка нет пуска',
- 'breather-oil':'давит через сапун|кидает масло из сапуна|сапун гонит масло|давит масло из сапуна',
+ 'breather-oil':'кидает масло из сапуна|сапун гонит масло|давит масло из сапуна',
  'engine-hot':'мотор кипит|движок закипел|закипел двигатель|греется двс',
  'coolant-out':'гонит антифриз из расширительного бачка|из бачка давит антифриз|выбрасывает тосол из бачка',
  'reverse-hot':'на горячую пропадает задняя|задняя пропадает после прогрева|на горячую нет заднего хода',
@@ -168,6 +168,107 @@ const primary={
  'hydraulic-power':['hydraulic-weak','fluid'], 'drive-power':['powershift-loss','clutch-slip'],
  'drive-hot':['loader-no-drive','powershift-loss'], 'reverse-hot':['reverse-hot'], pull:['truck-pull']
 };
+// A field report often has three distinct pieces: the assembly, a change
+// and when it happened. Match them in any order, keeping ambiguous branches.
+const stopAir='При низком давлении воздуха в тормозах прекратите движение по инструкции машины. Дальнейшее движение запрещено до проверки специалистом.';
+const stopWheel='Остановите машину безопасно. Не продолжайте движение до проверки колеса и креплений специалистом.';
+const pressureChoice=[
+ ['Пневмотормоза','Не растёт давление в ресиверах тормозов'],
+ ['Наддув двигателя','Не растёт давление наддува'],
+ ['Шины','Падает давление в шине']
+];
+const reports={
+ 'brake-air':{ids:['airbrake'],courses:['l43','l44'],warning:stopAir,
+   prompt:'Какой контур указан на панели? Запишите показание и время появления сигнала. Не проверяйте тормоза в движении.'},
+ 'air-unknown':{ids:['airbrake','boost','tire-losing-air'],warning:stopAir,
+   prompt:'Где заметили изменение давления воздуха?',choices:pressureChoice},
+ 'tyre-air':{ids:['tire-losing-air'],warning:stopWheel},
+ 'boost-low':{ids:['boost','engine-weak'],courses:['l27'],prompt:'Есть запись давления наддува под нагрузкой? Сравните заданное и фактическое значения при одних оборотах.'},
+ 'pressure-unknown':{ids:['airbrake','oil-pressure','gear-pressure-alert','boost'],warning:stopAir,
+   prompt:'Для какой системы показано давление?',choices:[
+     ...pressureChoice.slice(0,2),['Моторное масло','Низкое давление масла'],['Коробка передач','Горит сигнал низкого давления в КПП']
+   ]},
+ 'drive-stops':{ids:['powershift-loss','loader-no-drive','hydraulic-fades','engine-stalls-warm'],
+   prompt:'После прогрева что именно перестаёт работать?',choices:[
+    ['Отдельные передачи','Пропали отдельные передачи под нагрузкой'],['Весь ход','Погрузчик не едет ни вперёд, ни назад'],
+    ['Все рабочие движения','После прогрева движения замедляются'],['Глохнет мотор','Прогретый двигатель внезапно глохнет']
+   ]},
+ 'slow-hot':{ids:['hydraulic-fades','boom-slow'],prompt:'Сравните время одинаковых операций до и после прогрева по журналу. Замедлился один механизм или сразу несколько?'},
+ 'boom-drops':{ids:['boom-drift'],warning:'Остановите работу. Не заходите под поднятое оборудование. О неисправности сообщите мастеру.'},
+ 'bucket-unlocked':{ids:['quick-coupler-lock','quick-lock'],warning:'Не пользуйтесь ковшом, пока специалист не подтвердит фиксацию. Люди должны оставаться вне опасной зоны.'},
+ 'cylinder-movement':{ids:['cylinder-jerk'],prompt:'Где на записи возникает рывок? Отметьте положение штока и направление хода.'},
+ 'cloudy-fluid':{ids:['oil-cloudy'],prompt:'Когда изменился вид масла? По одному цвету нельзя отличить воду от мелких пузырьков воздуха. Нужны данные о пробе.'},
+ 'wet-rod':{ids:['rod-leak'],warning:'Остановите работу и сообщите мастеру. Не ищите место утечки рукой. Даже после остановки в линии может оставаться давление.',
+   prompt:'Где появился первый след масла? Если уплотнение уже меняли, укажите дату ремонта и когда след появился снова.'},
+ 'support-drift':{ids:['outrigger-drift'],warning:'Прекратите работу. Держитесь вне зоны опор и возможного опрокидывания машины. Вызовите мастера.'},
+ 'dump-unspecified':{ids:['dump-dead','dump-stuck'],warning:'Не заходите под кузов или за него. Прекратите работу и вызовите мастера.',
+   prompt:'Как вёл себя кузов по наблюдению оператора?',choices:[
+     ['Остался внизу','Самосвал не поднимает кузов'],['Завис вверху','Самосвал не опускает кузов']
+   ]},
+ 'dump-up':{ids:['dump-dead'],warning:'Не заходите под кузов. Не повторяйте подъём для проверки.'},
+ 'dump-down':{ids:['dump-stuck'],warning:'Не заходите под поднятый кузов. Остановите работу и сообщите мастеру.'},
+ 'oil-lamp':{ids:['oil-pressure'],warning:'Если горит лампа давления масла, безопасно остановите машину и заглушите двигатель по инструкции. Не запускайте его до проверки мастером.',
+   prompt:'Зафиксируйте обороты и температуру в момент предупреждения. Один сигнал не устанавливает причину.'},
+ 'white-exhaust':{ids:['white-smoke'],prompt:'По предыдущим наблюдениям белый выхлоп исчезал после прогрева? Укажите, менялся ли уровень охлаждающей жидкости на холодной машине.'},
+ 'parking-stuck':{ids:['parking-brake-stuck'],warning:'Не трогайтесь и не пытайтесь растормозить машину самостоятельно. Сообщите мастеру.',prompt:'Какие предупреждения были на панели? Укажите, были ли сигналы низкого давления воздуха.'},
+ 'hot-wheel':{ids:['hub-hot'],warning:stopWheel+' Не трогайте горячие детали.',prompt:'В каком месте отметили нагрев? Передайте мастеру сторону, ось и данные уже выполненных замеров.'},
+ 'wheel-loose':{ids:['wheel-play','wheel-fixing'],warning:stopWheel,
+   prompt:'Что было замечено при осмотре?',choices:[
+     ['Люфт колеса','У переднего колеса обнаружили люфт'],['Ослабли гайки','Ослабло крепление колеса']
+   ]},
+ 'no-grease':{ids:['grease-blocked'],prompt:'Смазка не поступала в одну точку или сразу в несколько? Не пытайтесь продавить засор повышением давления.'},
+ 'gear-after-clutch':{ids:['amt-neutral','gear-grind','clutch-creep'],
+   prompt:'Какая коробка и что заметил водитель после замены сцепления?',choices:[
+    ['Робот остаётся в N','Роботизированная коробка остаётся в нейтрали'],
+    ['На механике хруст','Передача включается с хрустом'],
+    ['Тянет с выжатой педалью','С выжатым сцеплением машину тянет вперёд']
+   ]},
+ 'gear-debris':{ids:['gear-metal'],prompt:'Запишите пробег масла. Передайте мастеру фото частиц рядом с масштабом, если оно уже есть.'}
+};
+
+function reportFor(v){
+ const pressure=/давлен|давл |манометр|pressure/.test(v);
+ const air=/воздух|воздуш|(?:^| )air( |$)/.test(v);
+ const brake=/тормоз|пневм|ресивер|осушител|воздушн[а-я]* баллон|air brake|air tank|(?:первом|втором|1|2) контур/.test(v);
+ const intake=/наддув|надув|турбин|турбокомпресс|впуск|интеркулер|коллектор|boost|turbo/.test(v);
+ const tyre=/(?:^| )шин[аеыу]|покрышк|колес[аеоу]|tyre|tire/.test(v);
+ const change=/не (?:подним|накач|набира|нагнет|раст|кач|держ|поступ|нараст|идет|дует)|мало |низк|пропа|теря|пада|упал|нет |слаб|сдува|спускает|не хвата|нехватк|долго (?:накач|набир)|low | low$|no |wont build|not build|drops?/.test(v);
+ const truck=/фур[аеыу]|тягач|грузовик|камаз|прицеп|truck|компрессор|контур/.test(v);
+ if(/ручник|стояночн[а-я]* тормоз|энергач|parking brake/.test(v)&&/не (?:сним|отпуст|отпуск|отхо|расторм|убир)|зажат|заклин|завис|stuck/.test(v))return 'parking-stuck';
+ if((pressure||air||intake||brake||tyre||/компрессор/.test(v))&&(change||pressure&&/предупрежд|сигнал|горит ламп/.test(v))){
+   if(tyre&&!brake&&(air||pressure||/спускает|сдува|не держит шин/.test(v)))return 'tyre-air';
+   if(!brake&&(intake&&(pressure||air||/нет наддува|не дует|не качает турбин|низк[а-я]* наддув|low boost/.test(v))||
+     air&&/двигател|двс|мотор|дизел/.test(v)&&!/фильтр|топлив|солярк/.test(v)))return 'boost-low';
+   if(brake&&(air||pressure||/ресивер|пневм/.test(v))||(air&&truck&&!/фильтр|топлив|солярк/.test(v)))return 'brake-air';
+   if(/компрессор/.test(v)&&!intake&&!/кондиционер/.test(v))return 'air-unknown';
+   if(air&&!/фильтр|топлив|солярк|подсос|масл/.test(v))return 'air-unknown';
+ }
+ if(pressure&&/^((не растет|не поднимается|падает|низкое|упало|нет|пропало) давлени[ея]|давление (не растет|не поднимается|падает|низкое|упало|пропало))$/.test(v))return 'pressure-unknown';
+ const hydraulic=/гидравл|гидробак|гидросистем|гидромасл|все движен|рабочи[ех] (?:операц|движен)/.test(v);
+ const gear=transmission.test(v);
+ const warm=hot.test(v);
+ const oily=/масл|смазк/.test(v);
+ const truckBody=/самосвал|кузов/.test(v);
+ if(truckBody&&/не (?:опуск|складыв|идет вниз)|завис|остал[а-я]* вверху/.test(v))return 'dump-down';
+ if(truckBody&&/не (?:подн|идет вверх)|остал[а-я]* внизу/.test(v))return 'dump-up';
+ if(truckBody&&/не (?:сбрас|сброс|разгруж|выгруж|свалив|высып)|не могу разгруз/.test(v))return 'dump-unspecified';
+ if(gear&&/стружк|частиц[а-я]* метал|металлическ[а-я]* (?:пыл|крошк|частиц)|сколы на пробк/.test(v))return 'gear-debris';
+ if(/сцеплен/.test(v)&&/замен|менял|поменя|смены/.test(v)&&/не (?:включ|втык)|нет передач|пропа[а-я]* передач/.test(v)&&!/хруст|тянет с выжат|робот|amt|мкпп/.test(v))return 'gear-after-clutch';
+ if(!gear&&!hydraulic&&(/масленк/.test(v)||pressure&&/масл/.test(v))&&/горит|горел|загора|загор|морга|мига|красн|ламп|низк|пропа|пада/.test(v))return 'oil-lamp';
+ if(/бел[а-я]* (?:дым|выхлоп)|(?:дымит|дым|коптит|выхлоп|парит) бел/.test(v))return 'white-exhaust';
+ if(/колес|ступиц/.test(v)&&/греет|горяч|нагрев|разогрел|перегре/.test(v)&&!/двигател|гидравл|масло/.test(v))return 'hot-wheel';
+ if(/колес/.test(v)&&/болтается|люфт|гуля|шата|качается/.test(v)&&!/гайк|шпильк|обнаружили люфт/.test(v))return 'wheel-loose';
+ if(/смазк|шприц|тавотниц|масленк/.test(v)&&/не (?:идет|поступа|продавлива|проход|шприцу|пробив|принима|берет|заход|лезет)/.test(v))return 'no-grease';
+ if(/опор[а-я]*|аутригер|лапа/.test(v)&&/просе|оседа|уходит вниз|сполз|не держит|опускается сам/.test(v)&&!/прицеп|домкрат|двигател/.test(v))return 'support-drift';
+ if(/быстрос[ьъ]?ем|квик/.test(v)&&/ковш|захват|фиксатор/.test(v)&&/не (?:фикс|зап|держ|защелк|закры|вста)|отцеп|срыва|слета/.test(v))return 'bucket-unlocked';
+ if(/шток|гидроцилиндр|манжет/.test(v)&&/теч|утеч|потек|тек[ау]|протек|соплив|мокр|потеет|капает/.test(v)&&!/сальник|патруб|шланг|рукав|рвд/.test(v))return 'wet-rod';
+ if(/цилиндр|шток/.test(v)&&/дерга|рывк|рывок|скач|подерг/.test(v)&&!/сцеплен|тормоз|мотор|двигател/.test(v))return 'cylinder-movement';
+ if(/стрел/.test(v)&&/опуска|пада|сполз|проседа|ползет вниз/.test(v)&&!/не (?:опуска|падает)|крана|стрелк/.test(v))return 'boom-drops';
+ if((hydraulic||oily)&&/молоч|молок|побелел|помутн|мутн|белое масло/.test(v)&&!/мотор|двигател|щуп|крышк|антифриз/.test(v)&&!gear)return 'cloudy-fluid';
+ if(warm&&(hydraulic||/экскаватор|погрузчик|все делает|все работа|все медлен/.test(v))&&/медлен|замедл|еле |тормозят|слабее|тупит/.test(v)&&!/задн|реверс|передач/.test(v))return 'slow-hot';
+ if(/едет|ехал|еду|ходит|двигалась|передвигается/.test(v)&&/вста[еюл]|останавлив|встал|пропада[ею]т ход|переста[ею]т ехать/.test(v)&&
+    /холод|прогре|потом|через|сначала|горяч/.test(v)&&!/задн|реверс|глох|гусениц/.test(v))return 'drive-stops';
+}
 function socketSize(text){
  if(/блок|цилиндр|гбц|болт[ау]? [а-я]*двигател/.test(text))return '';
  const size=text.match(/(?:голов(?:к[ауиеой]+|очк[ауи])|socket) (?:на |под )?(\d{1,3})(?= |мм|mm|$)/)||
@@ -183,6 +284,7 @@ function fields(row){
  const high=[head,subtitle,...keys].join(' '),full=norm(detail);
  const words=parts(high);
  const info={head,subtitle,keys,high,full,words,main:new Set(words.map(stem)),body:new Set(parts(full).map(stem)),
+   report:kind==='journal'?reportFor(head+' '+norm(extra)):undefined,
    topics:new Set([head,subtitle,...keys].map(signal).filter(Boolean))};
  compiled.set(row,info);
  return info;
@@ -191,7 +293,7 @@ const weak=new Set(['горячий','холодный','нагрузк','пло
 function queryInfo(query){
  const value=norm(query),tokens=parts(value).slice(0,32);
  const topic=signal(value);
- return {value,tokens:tokens.map(w=>[w,stem(w)]),topic,size:socketSize(value),
+ return {value,tokens:tokens.map(w=>[w,stem(w)]),topic,report:reportFor(value),size:socketSize(value),
    codes:tokens.filter(w=>/\d/.test(w)),
    tracked:topic==='pull'&&/гусениц|гуск|экскаватор|бульдозер/.test(value),
    hot:hot.test(value),cold:cold.test(value)};
@@ -201,6 +303,7 @@ function queryInfo(query){
 function clarify(query){
  const q=queryInfo(query),v=q.value;
  if(!v)return null;
+ if(q.report)return reports[q.report];
  if(q.size)return {prompt:'Размер '+q.size+' мм относится к расстоянию между гранями. Отдельно проверьте квадрат привода воротка.'};
  if(v==='головка'||v==='головку')return {prompt:'Какая головка нужна?',choices:[
    ['Инструмент','Торцевая головка'],['Деталь двигателя','Головка блока цилиндров']
@@ -231,8 +334,22 @@ function clarify(query){
 }
 function rank(row,q){
  if(!q.value)return 1;
- const {head,subtitle,keys,high,full,words,main,body,topics}=fields(row);
+ const {head,subtitle,keys,high,full,words,main,body,topics,report}=fields(row);
  const v=q.value,kind=row[2],id=row[3];
+ if(q.report){
+   const group=reports[q.report];
+   if(kind==='guide'||kind==='workshop'){
+     if(kind==='guide'&&v===head)return 240;
+     const place=group.ids.indexOf(id);
+     // The general search and the symptom list use the same card IDs.
+     // With no relevant guide, let the field view offer the general search.
+     if(place>=0)return 230-30*place;
+     return 0;
+   }
+   if(kind==='course'&&group.courses?.includes(id))return 130;
+   if(q.report==='brake-air'&&kind!=='journal'&&/наддув|турбин|турбокомпрессор|интеркулер|turbo|boost/.test(high))return 0;
+   if(q.report==='boost-low'&&kind!=='journal'&&/пневмо|тормоз|ресивер|air brake/.test(high))return 0;
+ }
  if(q.size){
    if(head==='торцевая головка')return 178;
    if(head==='socket')return 158;
@@ -245,6 +362,7 @@ function rank(row,q){
  if(keys.includes(v))return 164;
  // Do not match machine EX-21 to EX-210 or fault P0087 to P0088.
  if(kind==='journal'&&q.codes.some(w=>!phrase(high,w)&&!phrase(full,w)))return 0;
+ if(kind==='journal'&&q.report&&q.report===report)return 135;
  if(kind==='guide'&&/сальник/.test(v)&&/соплив|потек|течет/.test(v)&&!/сальник/.test(high))return 0;
  if(q.topic&&['guide','journal','workshop'].includes(kind)){
    const target=kind!=='journal'&&(q.tracked?id==='travel-pull':primary[q.topic]?.includes(id));
@@ -300,6 +418,7 @@ function scored(rows,query,limit=Infinity){
    if(row[2]==='guide')points+=24;
    if(row[2]==='journal')points+=8;
    if(row[2]==='workshop')points+=4;
+   if(row[2]==='damage')points-=5;
    hits.push([row,points]);
  }
  return hits.sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([row])=>row);

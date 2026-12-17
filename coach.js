@@ -89,6 +89,8 @@ function plan(p){
   function add(x,reason){
     if(x&&!today.some(r=>r.href===x.href))today.push({title:x.title,href:x.href,reason});
   }
+  const photos=window.Damage?.summary();
+  if(photos?.due)add({title:'Дефектовка по фото',href:'#damage/review'},'Пора повторить снимки · '+photos.due+'. Снова найдите признак и выберите проверку.');
   add(gaps[0],'Вернитесь к теме с ошибкой. Объясните решение и пройдите проверку ещё раз.');
   add(due[0],'Пришло время повторить урок по памяти. Сначала ответьте без конспекта.');
   if(pending)add({title:'Повторить карточки',href:'#memo/review'},'К повторению сегодня — '+pending+'. Попробуйте вспомнить ответ до подсказки.');

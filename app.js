@@ -9,6 +9,7 @@ const pages={
  coach:['Мой план','flag','Мой план','Что повторить, какие ошибки разобрать и как проверить себя.'],
  course:['Маршрут обучения','book','Маршрут обучения','От первого дня в мастерской до поиска неисправностей. Открывайте темы по порядку или выбирайте нужную систему.'],
  garage:['Гараж','garage','Гараж','Посмотрите, где установлены узлы и как они связаны. Попробуйте найти деталь на машине.'],
+ damage:['Дефектовка','camera','Дефектовка по фото','Учитесь отличать видимые следы от предположений о причине.'],
  atlas:['Атлас деталей','atlas','Атлас деталей','Рассмотрите форму, найдите узел на машине и потренируйтесь узнавать его без подписи.'],
  english:['Английский A1','lang','Английский в мастерской','Учимся понимать просьбы, называть детали и объяснять, что случилось.'],
  a2:['Шаг к A2','lang','Шаг к A2','Собирайте фразы, выбирайте время и связывайте события в рассказ о работе.'],
@@ -21,7 +22,7 @@ const pages={
 };
 const $=s=>document.querySelector(s);
 const links=Object.entries(pages).map(([key,[name,ic]])=>(['memo','coach'].includes(key)?'<div class="rail-rule"></div>':'')+'<a class="nav-link" data-key="'+key+'" href="#'+key+'">'+icon(ic,19)+name+'</a>').join('');
-$('#aside').innerHTML='<button class="logo" data-go="dashboard"><span class="logo-mark">'+icon('wrench',24)+'</span><span>механик<b>.</b>лаб</span></button><div class="nav-label">Мастерская</div><nav>'+links+'</nav><div class="side-foot"><div class="side-note"><strong>'+icon('download',16)+' Копия на ПК</strong><p>Сохраняйте результаты, чтобы перенести их в новую версию.</p><a href="#progress/backup">Управлять копиями ↗</a></div><div class="version">Учебная мастерская · 3.3</div></div>';
+$('#aside').innerHTML='<button class="logo" data-go="dashboard"><span class="logo-mark">'+icon('wrench',24)+'</span><span>механик<b>.</b>лаб</span></button><div class="nav-label">Мастерская</div><nav>'+links+'</nav><div class="side-foot"><div class="side-note"><strong>'+icon('download',16)+' Копия на ПК</strong><p>Сохраняйте результаты, чтобы перенести их в новую версию.</p><a href="#progress/backup">Управлять копиями ↗</a></div><div class="version">Учебная мастерская · 3.4</div></div>';
 const menu=show=>{$('#aside').classList.toggle('open',show);$('#shade').hidden=!show;$('#burger')?.setAttribute('aria-expanded',String(show))};
 $('#shade').onclick=()=>menu(false);
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-go]');if(btn)route(btn.dataset.go,btn.dataset.detail||'');if(e.target.closest('#aside a,.logo'))menu(false)});
@@ -92,7 +93,7 @@ window.renderRoute=()=>{
  $('#burger').onclick=()=>menu(true);$('.search-open').onclick=search;status();menu(false);
  $('#heading').innerHTML='<h1>'+title+'</h1><p>'+desc+'</p>';
  const root=document.createElement('div');root.id='root';$('#root').replaceWith(root);
- const renders={dashboard,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
+ const renders={dashboard,damage:Damage.render,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
  window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);
 };
 window.addEventListener('hashchange',window.renderRoute);

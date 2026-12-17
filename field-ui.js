@@ -10,12 +10,15 @@ function list(root,query=''){
   <div class="tabs">${['Все',...topics].map((v,i)=>'<button class="'+(i?'':'active')+'" aria-pressed="'+!i+'" data-topic="'+i+'">'+v+'</button>').join('')}</div>
   <span class="fine muted" id="fg-count" aria-live="polite"></span>
  </section>
+ <div id="fg-warn" hidden class="jr-warning" role="status"></div>
  <div id="fg-cards"></div>
  <p class="fine muted">${safety}</p>`;
  const input=root.querySelector('#fg-query'),cards=root.querySelector('#fg-cards');
  let topic='';
  function refresh(){
   const q=input.value.trim();
+  const danger=root.querySelector('#fg-warn'),hint=findTerms.clarify(q);
+  danger.hidden=!hint?.warning;danger.textContent=hint?.warning||'';
   const hits=findTerms.symptoms(fieldGuide.filter(g=>!topic||g.group===topic),q);
   root.querySelector('#fg-count').textContent='Подсказок — '+hits.length+'. Выберите симптом и уточните условия.';
   cards.innerHTML=hits.map(g=>`<a class="panel fg-link" href="#guide/${g.id}"><div><span class="eyebrow">${esc(g.group)}</span><h3>${esc(g.title)}</h3><p>${esc(g.ask)}</p></div>${icon('next',19)}</a>`).join('')||

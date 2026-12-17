@@ -32,7 +32,10 @@ async function main(){
     let total=0;
     for(const [topic,sets] of Object.entries(proofs)){
       for(const [i,set] of [...sets,sets[0]].entries()){
-        const seed=[1,600,1400,2][i];
+        // Exercise a successful repair, another fault, missing data, then
+        // a deliberately wrong answer without coupling the two grades.
+        const seeds={transmission:[1,600,1113,3],mechanics:[2,600,1117,5],engine:[2,600,1142,5],hydraulics:[2,600,1117,5]};
+        const seed=seeds[topic][i];
         const random=Math.random;
         try{
           Math.random=()=>seed/4294967296;
@@ -82,6 +85,28 @@ async function main(){
         check(language.querySelector('details [lang=en]').textContent.length>35,'нет отчёта к случаю');
         check(!root.querySelector('#dx-exam'),'exam still open');
         check(document.documentElement.scrollWidth<=innerWidth+1,'overflow on report '+topic);
+        const note=language.querySelector('textarea');
+        note.value='I checked the readings.';
+        $('[data-control-jump]').click();
+        check(document.activeElement.id==='dx-after','control jump');
+        const readings=$('#dx-after table').innerText;
+        check($('#dx-after .dx-warning').innerText.includes('вымышлены'),'missing safety note');
+        if(i===2)check(({mechanics:/не записано/,engine:/не указана/,transmission:/отсутствует/,hydraulics:/без груза/})[topic].test(readings),'missing evidence '+topic);
+        if(i===1&&topic==='mechanics')check(['49,95','50,20','0,12'].every(x=>readings.includes(x)),'secondary issue measurements');
+        const decision=i===3?(topic==='transmission'?0:1):i;
+        $('#dx-control [name=decision][value="'+decision+'"]').click();
+        check(validExam(run())&&!run().current.control.done,'partial control');
+        $('#dx-control [name=reason][value="'+(i===3&&topic!=='transmission'?2:0)+'"]').click();
+        $('#dx-control button[type=submit]').click();
+        const completed=run();
+        check(completed.current.control.done&&validExam(completed),'control completion '+topic);
+        check(completed.control[topic].attempts===i+1&&completed.control[topic].passed===Math.min(i+1,3),'post-repair score '+topic+' '+i);
+        check(completed.attempts===r.attempts&&completed.passed===r.passed&&JSON.stringify(r.first)===JSON.stringify(completed.first),'other scores changed');
+        check(!root.querySelector('#dx-control')&&$('#dx-control-review').innerText.includes('Что дальше'),'missing control review');
+        check($('#dx-control-review').textContent.includes(i===3?'без балла':'зачтено'),'control review outcome');
+        if(i===1&&topic==='mechanics')check($('#dx-control-review').innerText.includes('0,25 мм'),'gap calculation');
+        check(note.isConnected&&note.value==='I checked the readings.','lost English report');
+        check(document.documentElement.scrollWidth<=innerWidth+1,'overflow on control review '+topic);
       }
     }
     const invalid=run();invalid.current.seen=[7];
@@ -90,13 +115,22 @@ async function main(){
     check(!validExam(badFirst),'unknown first choice');
     const badScore=run();badScore.first.engine.passed=5;
     check(!validExam(badScore),'impossible first score');
-    const legacy=run();delete legacy.current.first;delete legacy.first;
+    const badControl=run();badControl.current.control.reason=9;
+    check(!validExam(badControl),'invalid control option');
+    const badCount=run();badCount.control.engine.attempts++;
+    check(!validExam(badCount),'more controls than attempts');
+    const legacy=run();delete legacy.current.control;delete legacy.control;
+    check(validExam(legacy),'3.3 exam invalid');
+    delete legacy.current.first;delete legacy.first;
     check(validExam(legacy),'legacy result');
     return run();
   });
   assert.equal(result.attempts,16);assert.equal(result.passed,12);
   await p.reload();
   assert.equal(await p.locator('.dx-results .dx-bad').count(),1);
+  assert.equal(await p.locator('#dx-control-review').count(),1);
+  assert.equal(await p.locator('#dx-control').count(),0);
+  assert.match(await p.locator('[data-control-meter]').innerText(),/После ремонта · 12 из 16/);
   await p.click('[data-exam-start=engine]');
   await p.check('#dx-first [name=check][value="0"]');
   await p.reload();
@@ -121,6 +155,16 @@ async function main(){
   await p.click('[data-exam-skip]');
   await p.click('[data-exam-confirm]');
   assert.equal(await p.evaluate(()=>Lab.get('exam',null).attempts),17);
+  await p.check('#dx-control [name=decision][value="1"]');
+  const before=await p.locator('#dx-after table').innerText();
+  await p.reload();
+  assert.ok(await p.isChecked('#dx-control [name=decision][value="1"]'));
+  assert.equal(await p.locator('#dx-after table').innerText(),before);
+  await p.click('[data-control-skip]');
+  const copy=await p.evaluate(()=>backupTools.parseBackup(JSON.stringify(backupTools.backup())));
+  assert.deepEqual(copy.data.exam.control.engine,{attempts:5,passed:3});
+  assert.equal(copy.data.exam.current.control.decision,null);
+  assert.equal(copy.data.exam.attempts,17);
   await p.click('[data-exam-start=engine]');
   await p.click('[data-first-skip]');
   assert.ok(await p.evaluate(()=>validExam(Lab.get('exam',null))));
@@ -134,7 +178,7 @@ async function main(){
   assert.equal(await p.inputValue('#dx-number'),'1,9');
   assert.ok(await p.evaluate(()=>validExam(Lab.get('exam',null))));
   assert.deepEqual(errors,[]);
-  console.log('Проверены выбор первой проверки и обоснования в 4 темах, 12 вариантов диагноза, ошибки, пропуск, чтение таблички и старый черновик.');
+  console.log('Проверены первая проверка в 4 темах, 12 вариантов диагноза и 12 исходов после ремонта, раздельная оценка, пропуск, табличка и черновики.');
  }finally{await browser.close()}
 }
 main().catch(err=>{console.error(err);process.exitCode=1});

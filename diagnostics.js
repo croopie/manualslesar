@@ -417,6 +417,110 @@
     }
   };
   const decimal=(n,d=1)=>(n/10**d).toFixed(d).replace('.',',');
+  // A new set of readings after work by the responsible technician. The
+  // result is independent of the initial fault and stays fixed on reload.
+  const decisions=[
+    'Да, все условия учебной карты выполнены.',
+    'Нет, в протоколе есть отклонение от нормы.',
+    'Пока неизвестно, нужно запросить недостающие данные.'
+  ];
+  function buildControl(topic,pick,order){
+    const outcome=pick(0,2);
+    const select=(ok,fault,incomplete)=>[ok,fault,incomplete][outcome];
+    let task;
+    if(topic==='transmission'){
+      const before=pick(1190,1230),diff=pick(6,10),after=before-diff;
+      const err=outcome===1?pick(14,18):pick(1,6);
+      const line=decimal(pick(172,182)),branch=decimal(pick(158,169));
+      task={
+        conditions:'Прогретая КПП под прежней нагрузкой. Пакет F полностью включён. Все приборы записывали одну и ту же секунду.',
+        facts:[
+          ['Тахометры',`До F — ${before} об/мин, после F — ${after} об/мин.`],
+          ['Контроллер',`До F — ${before+1} об/мин, после F — ${after-err} об/мин. Код не повторился.`],
+          ['Давление',`Общая подача ${line} бар. `+(outcome===2?'На входе F запись отсутствует.':`На входе F — ${branch} бар.`)]
+        ],
+        reasons:[
+          select('Скольжения нет, оба канала согласуются с тахометрами, оба давления в допуске.',
+            'Сигнал после F расходится с тахометром больше чем на 10 об/мин.',
+            'Давление в общей магистрали известно, но нет показания на входе F.'),
+          'Раз код исчез, давление на входе F можно считать нормальным.',
+          'Ошибку датчика на одном валу можно считать допустимой до 30 об/мин.'
+        ],
+        why:`Между валами ${before} − ${after} = ${diff} об/мин при пределе 30. Сигнал и тахометр на одном валу сравнивают с другим пределом — 10 об/мин. До F разница 1 об/мин, после F — ${after} − ${after-err} = ${err} об/мин.`,
+        next:select('Оба давления в своих пределах. Повторного кода нет. Приложи оба источника показаний к отчёту.',
+          'Превышение остаётся даже без кода. Передай мастеру расхождение после F для проверки канала скорости. Эти данные не доказывают износ дисков.',
+          'Ветка F может терять давление даже при нормальной общей подаче. Запроси у мастера протокол на входе F для того же режима.')
+      };
+    }
+    if(topic==='mechanics'){
+      const pin=outcome===1?4995:pick(4992,4999),bore=outcome===1?5020:pick(5013,5024);
+      const shift=outcome===1?12:pick(1,5),mm=n=>decimal(n,2);
+      task={
+        conditions:'Размеры сняты при 20 °C. Во время контрольной пробы мастер стука не услышал.',
+        facts:[
+          ['Палец',`Наружный диаметр ${mm(pin)} мм.`],
+          ['Втулка',`Диаметр отверстия ${mm(bore)} мм.`],
+          ['Сдвиг втулки в проушине',outcome===2?'Показание индикатора не записано.':`${mm(shift)} мм при контрольной нагрузке.`]
+        ],
+        reasons:[
+          select('Оба диаметра, зазор и сдвиг втулки укладываются в свои пределы.',
+            'Зазор допустим, но сама втулка смещается в проушине больше чем на 0,05 мм.',
+            'Зазор можно посчитать. Данных о посадке втулки в корпусе нет.'),
+          'Раз стука нет, втулка точно сидит в корпусе плотно.',
+          'Для сдвига втулки в корпусе подходит тот же предел 0,40 мм, что и для зазора.'
+        ],
+        why:`Палец и отверстие в допуске. Зазор внутри втулки равен ${mm(bore)} − ${mm(pin)} = ${mm(bore-pin)} мм. Это меньше 0,40 мм. Снаружи проверяют, движется ли втулка в корпусе. Здесь предел всего 0,05 мм.`,
+        next:select(`Сдвиг ${mm(shift)} мм допустим. Стук не повторился. Приложи размеры и показание индикатора к отчёту.`,
+          'Сдвиг 0,12 мм больше 0,05 мм. Даже если стук исчез, передай мастеру отклонение для проверки посадки втулки и проушины.',
+          'По тишине нельзя определить сдвиг. Запроси у мастера показание индикатора для этого шарнира.')
+      };
+    }
+    if(topic==='engine'){
+      const gauge=pick(31,36),error=outcome===1?pick(4,6):pick(1,2),sensor=gauge-error;
+      task={
+        conditions:'Предупреждение больше не появлялось. Мастер записал оба показания одновременно в одной точке. Самостоятельный запуск запрещён.',
+        facts:[
+          ['Режим','1500 об/мин. '+(outcome===2?'Температура масла не указана.':`Масло прогрето до ${pick(86,94)} °C.`)],
+          ['Поверенный манометр',decimal(gauge)+' бар.'],
+          ['Штатный датчик',decimal(sensor)+' бар.']
+        ],
+        reasons:[
+          select('Режим подходит, давление по манометру в норме, показания согласуются.',
+            'Оба числа в диапазоне 2,5–4,0 бар, но приборы расходятся больше чем на 0,2 бар.',
+            'Обороты известны, а температура масла для сравнения с картой не подтверждена.'),
+          'Если предупреждения нет, можно не сравнивать приборы между собой.',
+          'При 1500 об/мин диапазон 2,5–4,0 бар подходит для любой температуры масла.'
+        ],
+        why:`Разница показаний ${decimal(gauge)} − ${decimal(sensor)} = ${decimal(error)} бар. Допускается до 0,2 бар включительно. Норма давления 2,5–4,0 бар указана для 1500 об/мин при 85–95 °C.`,
+        next:select('Условия соблюдены, давление в норме, расхождение допустимо. Приложи оба показания и режим к отчёту.',
+          'Расхождение превышает допуск, даже если лампа погасла. Передай мастеру оба показания. Чтобы обвинить сам датчик, нужно его отдельное испытание.',
+          'По оборотам нельзя узнать, прогрелось ли масло. Запроси у мастера температуру на момент замера. Не запускай двигатель для проверки.')
+      };
+    }
+    if(topic==='hydraulics'){
+      const pump=pick(390,410),bypass=pick(3,8),leak=outcome===1?pick(12,18):pick(2,8);
+      task={
+        conditions:'Стенд работал при 100 бар, 50 °C и 1500 об/мин. Наружных течей нет. По учебной карте после ремонта стрела должна подняться за 6,0 с или быстрее с прежним грузом.',
+        facts:[
+          ['Расход',`До развилки Q1 — ${decimal(pump)} л/мин. В бак через клапан Q2 — ${decimal(bypass)} л/мин.`],
+          ['Переток через поршень',`Отдельная проверка цилиндра — ${decimal(leak)} л/мин.`],
+          ['Подъём стрелы',`${decimal(pick(54,59))} с `+(outcome===2?'без груза.':'с прежним грузом.')]
+        ],
+        reasons:[
+          select('К цилиндру приходит достаточно масла, потери допустимы, время с тем же грузом в норме.',
+            'Расход на входе достаточен, но внутри цилиндра переток превышает 0,8 л/мин.',
+            'Потоки в допуске, но время подъёма с прежним грузом неизвестно.'),
+          'Раз снаружи сухо, масло внутри цилиндра через поршень не перетекает.',
+          'Время подъёма можно сравнить с нормой при любой нагрузке.'
+        ],
+        why:`До цилиндра доходит ${decimal(pump)} − ${decimal(bypass)} = ${decimal(pump-bypass)} л/мин при минимуме 37. Внутри цилиндра масло может перетекать через уплотнение даже без следов снаружи. Здесь переток ${decimal(leak)} л/мин при пределе 0,8.`,
+        next:select('Подача, сброс и переток в допуске. Нагрузка та же, время в пределах 6,0 с. Приложи результаты к отчёту.',
+          'Даже при хорошем времени подъёма потери внутри цилиндра велики. Передай мастеру протокол перетока для проверки цилиндра.',
+          'Без груза стрела может двигаться быстрее. Запроси у мастера время при той же нагрузке, что и при жалобе.')
+      };
+    }
+    return {...task,outcome,order:order(3)};
+  }
   function buildExam(topic,seed) {
     let state=seed;
     const pick=(a,b)=>{
@@ -592,7 +696,7 @@
     }
     // Keep the old random sequence intact for saved exams.
     return {...c,fault,order:order(c.checks.length),causesOrder:order(c.causes.length),actionsOrder:order(c.actions.length),
-      checkOrder:order(3),reasonOrder:order(3)};
+      checkOrder:order(3),reasonOrder:order(3),control:buildControl(topic,pick,order)};
   }
 
 
@@ -603,12 +707,33 @@
   const isScore=x=>isRecord(x)&&isIndex(x.attempts,1e9)&&isIndex(x.passed,x.attempts+1);
   const firstPassed=f=>f.check===0&&f.reason===0;
   const firstReady=r=>!r.first||r.first.stage==='done';
-  function firstMeter(data){
+  function skillMeter(scores,label){
     let attempts=0,passed=0;
-    for(const score of Object.values(data.first||{})){
+    for(const score of Object.values(scores||{})){
       attempts+=score.attempts;passed+=score.passed;
     }
-    return attempts?`<span class="dx-meter">Первая проверка · ${passed} из ${attempts}</span>`:'';
+    return attempts?`<span class="dx-meter">${label} · ${passed} из ${attempts}</span>`:'';
+  }
+  const firstMeter=data=>skillMeter(data.first,'Первая проверка');
+  const controlMeter=data=>skillMeter(data.control,'После ремонта');
+  const newControl=()=>({done:false,decision:null,reason:null});
+  const controlPassed=(task,answer)=>answer.decision===task.outcome&&answer.reason===0;
+  function validControl(data,task){
+    if('control' in data){
+      if(!isRecord(data.control))return false;
+      for(const [topic,s] of Object.entries(data.control)){
+        if(!Object.hasOwn(topics,topic)||!isScore(s)||s.attempts>(data.byTopic[topic]?.attempts||0))return false;
+      }
+    }
+    const r=data.current;
+    // Older reports gain an unanswered exercise without changing their score.
+    if(!r||!Object.hasOwn(r,'control'))return true;
+    const a=r.control;
+    if(!r.closed||!isRecord(a)||typeof a.done!=='boolean'||![a.decision,a.reason].every(i=>i===null||isIndex(i,3)))return false;
+    if(!a.done)return true;
+    const s=data.control?.[r.topic];
+    if(!s?.attempts||(a.decision===null)!==(a.reason===null))return false;
+    return controlPassed(task,a)?s.passed>0:s.attempts>s.passed;
   }
   function validFirst(data){
     const r=data.current,first=data.first;
@@ -648,12 +773,12 @@
     }
     if(n!==data.attempts||p!==data.passed)return false;
     const r=data.current;
-    if(r===null)return validFirst(data);
+    if(r===null)return validFirst(data)&&validControl(data);
     if(!isRecord(r)||!Object.hasOwn(topics,r.topic)||!isIndex(r.seed,2**32)||typeof r.closed!=='boolean')return false;
     const c=buildExam(r.topic,r.seed);
     if(!isList(r.seen,c.checks.length)||!isList(r.proof,c.checks.length)||r.proof.some(i=>!r.seen.includes(i)))return false;
     if(![r.action,r.cause].every(i=>isIndex(i,3)||i===null)||typeof r.input!=='string'||r.input.length>16)return false;
-    return validFirst(data)&&(!r.closed||!!(data.byTopic[r.topic]?.attempts&&(!grade(c,r).passed||data.byTopic[r.topic].passed>0)));
+    return validFirst(data)&&validControl(data,c.control)&&(!r.closed||!!(data.byTopic[r.topic]?.attempts&&(!grade(c,r).passed||data.byTopic[r.topic].passed>0)));
   };
   function independent(box) {
     const {get,set,esc:e,route}=Lab;
@@ -670,10 +795,11 @@
     }
     function chooseTopic(){
       return `<div class="dx-grid">${Object.entries(topics).map(([key,[area,title]])=>{
-        const t=data.byTopic[key],s=data.first?.[key];
+        const t=data.byTopic[key],s=data.first?.[key],post=data.control?.[key];
         return `<button class="panel dx-item" data-exam-start="${key}">
           <span class="dx-topic">${area}</span><strong>${title}</strong>
           ${s?'<span class="dx-small">Первая проверка · '+s.passed+' из '+s.attempts+'</span>':''}
+          ${post?'<span class="dx-small">После ремонта · '+post.passed+' из '+post.attempts+'</span>':''}
           <span class="dx-foot">${t?'Зачтено '+t.passed+' из '+t.attempts:'Новая тема'}<span>Начать →</span></span>
         </button>`;
       }).join('')}</div>`;
@@ -724,16 +850,79 @@
       f.stage='feedback';
       save();draw();
     }
+    function controlTitle(r){
+      return r.control?.done?'Разбор контроля после ремонта':r.control?'Продолжить контроль после ремонта':'Можно закрыть заявку?';
+    }
+    function controlView(c,r){
+      const task=c.control,a=r.control||newControl(),ok=controlPassed(task,a);
+      const form=`<form id="dx-control" class="panel dx-task dx-first">
+        <h2>Можно закрыть заявку?</h2>
+        <p>Выбери решение и обоснуй его по новым замерам. За оба верных ответа получишь один балл отдельно от диагноза.</p>
+        ${choices(a,'decision','Что скажешь мастеру?',decisions,[0,1,2])}
+        ${choices(a,'reason','Какие данные это подтверждают?',task.reasons,task.order)}
+        <div class="dx-actions">
+          <button type="submit" class="btn primary">Проверить решение</button>
+          <button type="button" class="btn light" data-control-skip>Не знаю · разбор без балла</button>
+        </div></form>`;
+      const review=`<section class="panel dx-task" id="dx-control-review" tabindex="-1">
+        <span class="eyebrow">После ремонта · ${ok?'зачтено':'без балла'}</span>
+        <h2>${ok?'Решение и довод верны':a.decision===null?'Как проверить результат':'Разберём решение'}</h2>
+        ${a.decision!==null&&a.decision!==task.outcome?'<p class="dx-first-error">Твоё решение — '+e(decisions[a.decision])+'</p>':''}
+        ${a.reason!==null&&a.reason!==0?'<p class="dx-first-error">Твой довод — '+e(task.reasons[a.reason])+'</p>':''}
+        <div class="dx-msg"><b>${e(decisions[task.outcome])}</b><p>${e(task.reasons[0])}</p></div>
+        <h3>Как проверить</h3><p>${e(task.why)}</p>
+        <h3>Что дальше</h3><p>${e(task.next)}</p>
+        <p class="dx-small muted">Оценка за диагностику сохранена отдельно.</p>
+        <button type="button" class="btn light" data-control-repeat>Другие показания</button>
+      </section>`;
+      return `<div class="dx-work" id="dx-after" tabindex="-1">
+        <section class="panel dx-order">
+          <span class="eyebrow">После ремонта · ${e(c.model)}</span>
+          <h2>Новый протокол мастера</h2>
+          <p>${e(task.conditions)}</p>
+          <div class="dx-table"><table><tbody>${task.facts.map(([name,value])=>`<tr><th scope="row" style="white-space:normal">${e(name)}</th><td style="white-space:normal">${e(value)}</td></tr>`).join('')}</tbody></table></div>
+          <h3>С чем сравнить</h3><p>${e(c.guide)}</p>
+          <p class="dx-warning">Работай только с учебными записями. Эти нормы вымышлены. Допуск реальной машины к работе определяет ответственный специалист.</p>
+        </section>
+        ${a.done?review:form}
+      </div>`;
+    }
+    function focusControl(selector){
+      const el=box.querySelector(selector);
+      el.focus({preventScroll:true});
+      el.scrollIntoView({block:'start'});
+    }
+    function submitControl(skip){
+      const r=data.current;
+      if(!r?.closed||r.control?.done)return;
+      const a=r.control??=newControl();
+      if(skip)a.decision=a.reason=null;
+      else if(a.decision===null||a.reason===null)return;
+      const c=buildExam(r.topic,r.seed);
+      data.control??={};
+      const score=data.control[r.topic]??={attempts:0,passed:0};
+      a.done=true;score.attempts++;
+      if(controlPassed(c.control,a))score.passed++;
+      save();
+      // Leave the learner's unsaved English report and its open sections intact.
+      box.querySelector('#dx-after').outerHTML=controlView(c,r);
+      box.querySelector('[data-control-jump]').textContent=controlTitle(r);
+      box.querySelector('[data-control-meter]').innerHTML=controlMeter(data);
+      box.querySelector('[data-control-meter]').hidden=false;
+      box.querySelector('[data-next-topics]').innerHTML=chooseTopic();
+      focusControl('#dx-control-review');
+    }
     function report(c,r) {
       const {checks,passed}=grade(c,r);
       const missed=c.required.filter(i=>!r.proof.includes(i));
       const extra=r.proof.filter(i=>!c.required.includes(i));
       const proofNames=list=>list.map(i=>e(c.checks[i][0])).join(' · ');
       return `<section class="panel dx-task">
-        <div class="eyebrow">Попытка завершена · ${Object.values(checks).filter(Boolean).length} из 4</div>
+        <div class="eyebrow">Диагноз · ${Object.values(checks).filter(Boolean).length} из 4</div>
         <h2>${passed?'Решено самостоятельно':'Разбор заявки'}</h2>
         <ul class="dx-results">${Object.entries(checks).map(([name,ok])=>`<li class="${ok?'dx-ok':'dx-bad'}">${ok?'✓':'×'} ${name}</li>`).join('')}</ul>
         ${firstSummary(r)}
+        <div class="dx-actions"><button class="btn primary" data-control-jump>${controlTitle(r)}</button></div>
         <h3>Расчёт</h3><p>${e(c.question)} · твой ответ ${e(r.input||'—')}</p><p>${e(c.calc)}</p>
         <h3>Достаточные доказательства</h3>
         <ol class="dx-facts">${c.required.map(i=>`<li><b>${e(c.checks[i][0])}</b><br>${e(c.checks[i][1])}</li>`).join('')}</ol>
@@ -748,7 +937,6 @@
         <p>${e(c.actions[c.fault])}</p><p><b>Контроль.</b> ${e(c.retest)}</p>
         ${handover.html(r.topic,c)}
         <div class="dx-actions">
-          <button class="btn primary" data-exam-start="${r.topic}">Другие показания</button>
           ${window.Memo?.open?'<button class="btn light" data-exam-card>Сохранить разбор в карточки</button>':''}
         </div>
       </section>`;
@@ -797,7 +985,8 @@
     function draw(opened){
       const r=data.current,c=r&&buildExam(r.topic,r.seed);
       box.innerHTML=`<div class="dx-bar"><button class="btn" data-training>${Lab.icon('back',16)} К тренировке</button>
-        ${firstMeter(data)}<span class="dx-meter">Заявки · ${data.passed} из ${data.attempts} сданных</span></div>`+
+        ${firstMeter(data)}<span class="dx-meter">Заявки · ${data.passed} из ${data.attempts} сданных</span>
+        <span data-control-meter ${controlMeter(data)?'':'hidden'}>${controlMeter(data)}</span></div>`+
         (r?`<div class="dx-work">
           <section class="panel dx-order"><span class="eyebrow">${topics[r.topic][0]} · ${e(c.model)}</span>
           <h2>${e(topics[r.topic][1])}</h2><p>${e(firstReady(r)?c.problem:firstSteps[r.topic].goal)}</p>
@@ -807,7 +996,7 @@
           ${r.closed?`<details><summary>Все протоколы этой заявки</summary>${c.checks.map(([name,value])=>`<p><b>${e(name)}</b><br>${e(value)}</p>`).join('')}</details>`:''}
           </section>
           ${r.closed?report(c,r):firstReady(r)?worksheet(c,r):firstForm(c,r)}
-        </div>${r.closed?'<h2>Новая заявка</h2>'+chooseTopic():''}`:
+        </div>${r.closed?controlView(c,r)+'<h2>Новая заявка</h2><div data-next-topics>'+chooseTopic()+'</div>':''}`:
         `<section class="panel dx-intro"><div><span class="eyebrow">Самостоятельная диагностика</span><h2>Заявка без подсказок</h2>
           <p>Прими одну из четырёх заявок. При повторе меняются показания, причина может совпасть. Работаем с записями мастера без ограничения времени.</p>
           <button class="btn primary" data-exam-random>Случайная заявка</button></div>
@@ -816,9 +1005,11 @@
           <li>Собери доказательства, сверь режим и пределы.</li>
           <li>Посчитай результат и сделай вывод.</li>
           <li>Обоснуй следующий шаг. Сдай ответы вместе.</li>
-          <li>Изучи разбор и попробуй другой набор показаний.</li></ol></div></section>${chooseTopic()}`);
+          <li>Сравни новые замеры после ремонта и реши, можно ли закрыть заявку.</li></ol></div></section>${chooseTopic()}`);
       if(opened!==undefined){
         box.querySelector('[data-exam-proof="'+opened+'"]').focus({preventScroll:true});
+      } else if(r?.control&&!r.control.done){
+        focusControl('#dx-after');
       } else if(r?.first?.stage==='feedback'){
         box.querySelector('[data-first-next]').focus({preventScroll:true});
         box.querySelector('.dx-first').scrollIntoView({block:'start'});
@@ -827,10 +1018,18 @@
     box.onsubmit=event=>{
       event.preventDefault();
       if(event.target.id==='dx-first')submitFirst(false);
+      else if(event.target.id==='dx-control')submitControl(false);
       else submit(false);
     };
     box.oninput=event=>{
       const r=data.current,el=event.target;
+      if(r?.closed&&el.form?.id==='dx-control'&&!r.control?.done&&['decision','reason'].includes(el.name)){
+        const a=r.control??=newControl();
+        a[el.name]=Number(el.value);
+        save();
+        box.querySelector('[data-control-jump]').textContent=controlTitle(r);
+        return;
+      }
       if(!r||r.closed)return;
       if(!firstReady(r)){
         if(r.first.stage==='pick'&&(el.name==='check'||el.name==='reason')){
@@ -856,6 +1055,9 @@
       if('training'in d)return route('workshop');
       if('examRandom'in d)return start(Lab.shuffle(Object.keys(topics))[0]);
       if('examStart'in d)return start(d.examStart);
+      if('controlJump'in d&&r?.closed)return focusControl('#dx-after');
+      if('controlRepeat'in d&&r?.control?.done)return start(r.topic);
+      if('controlSkip'in d)return submitControl(true);
       if('keepReport'in d&&r?.closed)return handover.save(r.topic,buildExam(r.topic,r.seed),box.querySelector('.dx-english textarea').value);
       if('examCard'in d&&r?.closed){
         const c=buildExam(r.topic,r.seed);
@@ -911,7 +1113,7 @@
             <li>Повтори исходную пробу после ремонта.</li></ol></div>
         </section>
         <section class="panel dx-bar dx-independent"><div><span class="eyebrow">Зачтено ${exam.passed} из ${exam.attempts} сданных</span>
-          <h2>Самостоятельная диагностика</h2><p>С чего начнёшь? Обоснуй первую проверку, затем реши заявку по протоколам.</p>${firstMeter(exam)}</div>
+          <h2>Самостоятельная диагностика</h2><p>Выбери первую проверку, поставь диагноз и проверь результат ремонта.</p>${firstMeter(exam)} ${controlMeter(exam)}</div>
           <button class="btn primary" data-start="exam">${exam.current?(exam.current.closed?'Разбор и новая заявка':'Продолжить заявку'):'Попробовать самостоятельно'} ${icon('next',16)}</button></section>
         <div class="dx-bar"><h2>Заявки в мастерскую</h2>
         <button class="btn" data-start="random">${icon('chart',17)} Случайная заявка</button></div>

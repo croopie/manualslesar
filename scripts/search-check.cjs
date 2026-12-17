@@ -3,6 +3,101 @@
 const assert=require('node:assert/strict');
 const {open}=require('./browser.cjs');
 const path=require('node:path');
+const fieldQueries=[
+ ['задняя пропадает после прогрева','reverse-hot'],
+ ['на холодную едет потом встаёт','powershift-loss'],
+ ['экскаватор после прогрева всё делает медленно','hydraulic-fades'],
+ ['опускается стрела сама по себе','boom-drift'],
+ ['ковш не держится на быстросъёме','quick-coupler-lock'],
+ ['цилиндр дергается при подъеме','cylinder-jerk'],
+ ['гидравлика стала как молоко','oil-cloudy'],
+ ['после замены манжеты снова сопливит шток','rod-leak'],
+ ['опора уходит вниз под нагрузкой','outrigger-drift'],
+ ['самосвал не сбрасывает кузов','dump-dead'],
+ ['горит масленка на холостых','oil-pressure'],
+ ['на горячую моргает давление масла','oil-pressure'],
+ ['мотор дымит белым на холодную','white-smoke'],
+ ['на тягаче не растёт давление воздуха','airbrake'],
+ ['фура не снимается с ручника','parking-brake-stuck'],
+ ['греется правое переднее колесо','hub-hot'],
+ ['колесо болтается','wheel-play'],
+ ['не идёт смазка в палец ковша','grease-blocked'],
+ ['после замены сцепления не включаются передачи','amt-neutral'],
+ ['стружка на магните кпп','gear-metal']
+];
+async function fieldChecks(p){
+ const output=await p.evaluate(pairs=>{
+   const input=document.querySelector('.ws-lookup input');
+   const first=()=>document.querySelector('.search-items button strong')?.textContent;
+   const scope=name=>document.querySelector('[data-scope="'+name+'"]').click();
+   return pairs.map(([q,id])=>{
+     input.value=q;input.dispatchEvent(new Event('input'));
+     const globalHit=first();
+     const expected=fieldGuide.find(g=>g.id===id)?.title||diagnosticCases.find(c=>c.id===id)?.title;
+     scope('symptoms');
+     const symptomHit=first(),guide=findTerms.symptoms(fieldGuide,q)[0]?.id;
+     scope('all');
+     return {q,id,expected,globalHit,symptomHit,guide};
+   });
+ },fieldQueries);
+ for(const {q,id,expected,globalHit,symptomHit,guide} of output){
+   assert.ok(expected,'Нет материала '+id);
+   assert.equal(globalHit,expected,q+' · общий поиск');
+   assert.equal(symptomHit,expected,q+' · фильтр симптомов');
+   // Only the workshop has a pneumatic pressure case. An unrelated guide
+   // would hide the field view's link to the general search.
+   assert.equal(guide,id==='airbrake'?undefined:id,q+' · По симптомам');
+ }
+ const fill=q=>p.fill('.ws-lookup input',q);
+ const title=()=>p.locator('.search-items button strong').first().innerText();
+ await fill('На тягаче не растет давление воздуха');
+ assert.match(await p.innerText('.ws-warning'),/движение запрещено/);
+ assert.doesNotMatch(await p.innerText('.search-items'),/наддув|турбин/i);
+ await fill('Падает давление воздуха');
+ for(const [name,re] of [['Пневмотормоза',/Предупреждение о давлении/],['Наддув двигателя',/Не хватает тяги/],['Шины',/давление в шине/]]){
+   await p.locator('[data-refine]').filter({hasText:name}).click();
+   assert.match(await title(),re,name);
+   if(name==='Наддув двигателя')assert.ok(await p.locator('.ws-warning').isHidden());
+   await p.locator('[data-original]').click();
+ }
+ await fill('Самосвал не сбрасывает кузов');
+ await p.locator('[data-refine]').filter({hasText:'Завис вверху'}).click();
+ assert.match(await title(),/не опускается/i);
+ await fill('После замены сцепления не включаются передачи');
+ await p.locator('[data-refine]').filter({hasText:'На механике хруст'}).click();
+ assert.match(await title(),/с хрустом/i);
+ await fill('колесо болтается');
+ await p.locator('[data-refine]').filter({hasText:'Ослабли гайки'}).click();
+ assert.match(await title(),/крепление колеса/i);
+}
+async function photoChecks(p){
+ // A lightweight build may omit the gallery. Also verify that the catalogue
+ // can be attached after the first dialog has already cached its lessons.
+ await p.evaluate(()=>{
+   const saved=window.damageAtlas,route=Lab.route;
+   if(!saved?.length)throw Error('Не загружены фотографии для дефектовки');
+   try{
+     window.damageAtlas=undefined;
+     if(openWorkshopSearch('Тормозной диск').querySelector('[data-section=damage]'))throw Error('Сохранилась предыдущая галерея');
+     window.damageAtlas=saved;
+     let to;
+     Lab.route=(...args)=>{to=args};
+     for(const item of saved)for(const q of [item.defect,item.term]){
+       to=null;
+       const panel=openWorkshopSearch(q);
+       panel.querySelector('[data-scope=terms]').click();
+       const row=[...panel.querySelectorAll('[data-section=damage]')].find(btn=>btn.textContent.includes(item.defect));
+       if(!row||!row.textContent.includes(item.en)||!row.textContent.includes(item.term))throw Error('Пропущено фото '+q);
+       row.click();
+       if(to?.[0]!=='damage'||to?.[1]!==item.id)throw Error('Неверный переход к фотографии '+q);
+     }
+     const item=saved[0],pane=openWorkshopSearch(item.ru+' '+item.defect);
+     if(!pane.querySelector('[data-section=damage]'))throw Error('Нет фото в общем поиске');
+   }finally{
+     window.damageAtlas=saved;Lab.route=route;openWorkshopSearch();
+   }
+ });
+}
 async function main(){
  const isolated=process.argv.includes('--isolated');
  const {page:p,browser,errors}=await open(process.argv.includes('--packed')?'mechanic-lab.html':'index.html');
@@ -16,6 +111,8 @@ async function main(){
    await p.locator('.ws-lookup .search-box').waitFor();
    const fill=q=>p.fill('.search-box',q);
    const hit=p.locator('.search-items button').first();
+   await fieldChecks(p);
+   await photoChecks(p);
    // Exercise the real catalogue before replacing any data with test doubles.
    for(const [q,title] of [
      ['стартер не крутит',/стартер|прокрутк/i],
@@ -140,7 +237,7 @@ async function main(){
    await p.locator('[data-scope="terms"]').click();
    assert.match(await hit.innerText(),/Коробка передач/);
    assert.deepEqual(errors,[]);
-   console.log('Проверены термины, словоформы, симптомы, опечатки, навигация, карточки, журнал и отказ хранилища.');
+   console.log('Проверены 20 полевых запросов, развилки, предупреждения, термины, опечатки, навигация, карточки, журнал и отказ хранилища.');
  } finally {await browser.close()}
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

@@ -35,3 +35,6 @@
  .ws-options{gap:6px}
  .ws-options .btn{padding:8px 10px;min-height:42px}
 }
+.ws-warning{margin:12px 0;padding:12px 14px;border:1px solid #f5c39f;border-left:4px solid #b94619;border-radius:10px;color:#732b0e;background:#fff3e8;font-size:14px;font-weight:600;line-height:1.45}
+.ws-lookup [data-section=damage] svg:first-child{color:var(--green)}
+@media(max-width:540px){.ws-warning{padding:10px 12px}}
