@@ -1,0 +1,36 @@
+.px-brief{background:#292348;color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:16px}
+.px-brief b{font-size:14px;color:#ffd36f}
+.px-brief p{font-size:clamp(16px,1.6vw,18px);font-weight:500;line-height:1.5;margin:7px 0;color:white;max-width:900px}
+.px-brief small{line-height:1.5;color:#ddd9f7}
+.px-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.px-layout .panel{padding:clamp(16px,2vw,27px)}
+.px-layout h2{font-size:21px;margin-bottom:14px;letter-spacing:-.02em}
+.px-layout p,.px-layout label{font-size:15px;line-height:1.55}
+.px-layout form label{display:block;font-weight:600;margin-bottom:7px}
+.px-layout form input{width:100%;min-height:46px;font-size:16px}
+.px-ask>div,.px-unit{display:flex;gap:9px;align-items:center}
+.px-ask input{flex:1}
+.px-unit b{flex:none}
+.px-proof input+label{margin-top:18px}
+.px-layout .px-alert:not(:empty){padding:10px 13px;background:#fff3d8;color:#744510;border-radius:10px;margin-top:10px}
+.px-count,.px-index{margin-top:16px;color:var(--muted)}
+.px-layout .px-count,.px-index summary{font-size:14px}
+.px-index p,.px-help p,.px-control p{margin:8px 0}
+.px-index summary{color:var(--accent)}
+.px-notes{display:grid;gap:10px;margin-top:12px}
+.px-record{display:flex;align-items:flex-start;gap:10px;border-radius:12px;background:#f6f7fb;padding:12px;border:1px solid var(--line);cursor:pointer}
+.px-record b{display:block;margin-bottom:3px}
+.px-record input{align-self:flex-start;height:19px;width:19px;flex:none}
+.px-record:has(:checked){border-color:var(--accent);background:#f2efff}
+.px-answer .btn,.px-answer .cr-info{margin-top:15px}
+.px-answer .cr-info{margin-left:8px}
+.px-found,.px-help{margin:0 0 14px;padding:13px 15px;border-radius:12px;background:#e9f8f0;color:#145c46;font-weight:600}
+.px-help{font-weight:400;margin:15px 0 0;background:#f4f2ff;color:var(--ink)}
+.px-answer p+p,.px-control{margin-top:14px}
+.px-answer .px-sum{font-weight:600;color:var(--accent);margin-bottom:21px}
+.px-control .fine{font-size:14px}
+@media(max-width:790px){.px-layout{grid-template-columns:1fr}.px-brief{padding:17px}.px-ask .btn{padding-inline:10px}.px-layout .panel{min-width:0}}
+.px-predict p,.px-first{margin:14px 0}
+.px-predict input{width:100%;margin-top:10px;font-size:16px}
+.px-first{border-left:3px solid #8b7ae2;color:var(--muted);padding:4px 12px}
+.px-proof[hidden],.px-predict[hidden]{display:none}

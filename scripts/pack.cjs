@@ -8,7 +8,7 @@ let app=read('index.html');
 app=app.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>');
 app=app.replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>{
  let src=read(file);
- if(file==='atlas.js'||file==='photos.js'||file==='damage-data.js')src=src.replace(/images\/[a-z-]+\.jpg/g,img=>'data:image/jpeg;base64,'+read(img,'base64'));
+ if(file==='atlas.js'||file==='photos.js'||file==='damage-data.js'||file==='pro-photo-data.js')src=src.replace(/images\/[a-z-]+\.jpg/g,img=>'data:image/jpeg;base64,'+read(img,'base64'));
  if(/<\/script/i.test(src))throw Error('Embedded closing tag: '+file);
  return '<script>\n'+src+'\n</script>';
 });

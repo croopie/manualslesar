@@ -189,7 +189,7 @@ function home(root,s){
  ${finished(s)&&!j?end(s):hero(s,j)}
  <div data-cp-memory></div>
  ${finished(s)&&!j?'':track(s,j?.chapter??n)}
- <button class="cr-info cp-map-link" data-map>${icon('levels',17)} Карта карьеры</button>`;
+ <button class="cr-info cp-map-link" data-map>${icon('levels',17)} Карта карьеры</button>${Pro.link()}`;
  root.querySelector('[data-shelf]').onclick=()=>collection();
  root.querySelector('[data-map]').onclick=()=>collection(true);
  reminders(root.querySelector('[data-cp-memory]'),s);
@@ -288,6 +288,6 @@ function end(s){
  ${label('Карьера пройдена')}<h2>Все ${index.size+12} заявок закрыты</h2>
  <p>Ты прошёл ${4+s.cleared} испытания. Проверь, что осталось в памяти, или открой коллекцию и переиграй любую заявку.</p>
  <p class="muted fine">Учебный результат не даёт допуска к работе на технике.</p>
- <div class="flow-btns"><a href="#workshop/exam" class="btn primary">Новая диагностика</a><a class="btn" href="#progress">Мои результаты</a></div></section>`;
+ <div class="flow-btns"><a href="#career/pro" class="btn primary">Перейти в практикум</a><a href="#workshop/exam" class="btn">Новая диагностика</a><a class="btn" href="#progress">Мои результаты</a></div></section>`;
 }
 })();

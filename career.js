@@ -98,7 +98,7 @@ function memory(s){
 }
 function home(root,s){
  root.dataset.reminders=due(s).length;
- root.innerHTML=intro(s)+memory(s)+kit(s);
+ root.innerHTML=intro(s)+memory(s)+kit(s)+Pro.link();
  bindKit(root);
  const start=root.querySelector('[data-cr-start]');
  if(start)start.onclick=()=>nextAction(s);
@@ -269,6 +269,7 @@ function unlocked(root,s){
 function render(root,where){
  const s=state(),at=stage(s);
  root.classList.add('cr-root');
+ if(where==='pro'||where?.startsWith('pro-'))return Pro.render(root,where);
  if(where==='job'&&at==='job')return job(root,s);
  if(where==='earned'&&s.jobs.length>s.bays*3&&!s.active)return earned(root,s);
  if(where==='challenge'&&at==='challenge')return trial(root,s);

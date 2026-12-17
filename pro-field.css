@@ -1,0 +1,43 @@
+.pf-module{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px;align-items:start;line-height:1.48;overflow-wrap:anywhere}
+.pf-left,.pf-card,.pf-diary{display:grid;gap:14px;min-width:0}
+.pf-card{padding:clamp(17px,2vw,26px);font-size:15px}
+.pf-card h2{font-size:19px;line-height:1.34;letter-spacing:-.01em}
+.pf-card h3,.pf-card legend{font-size:16px;font-weight:700}
+.pf-card ol{display:grid;gap:12px;list-style:none;counter-reset:pf-step;padding:0;margin:0}
+.pf-card li{counter-increment:pf-step;display:grid;grid-template-columns:27px 1fr;gap:10px}
+.pf-card li::before{content:counter(pf-step);display:grid;place-content:center;width:27px;height:27px;background:var(--soft);color:var(--accent);font-weight:700;border-radius:9px}
+.pf-safe,#pf-tip,.pf-save{padding:14px 16px;border-radius:12px;font-size:14px}
+.pf-safe{background:#fff4e8;color:#80410c;border-left:4px solid #db802a}
+.pf-safe strong{display:block;margin-bottom:4px}
+#pf-tip,.pf-save{background:#f3f1ff;color:#443a80}
+.pf-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pf-actions>.btn{flex:auto}
+.pf-card label{display:grid;gap:6px;font-weight:600;font-size:14px;min-width:0}
+.pf-card label.pf-check{display:flex;align-items:flex-start;gap:10px;font-weight:500;cursor:pointer;padding:9px 0}
+.pf-check+.pf-check{border-top:1px solid var(--line)}
+.pf-check input{flex:none;width:18px;height:18px;margin:1px 0 0}
+.pf-card fieldset{border:1px solid var(--line);min-width:0;margin:0;border-radius:12px;padding:10px 14px}
+.pf-card legend{padding:0 4px}
+[data-pf-count]{color:var(--accent);white-space:nowrap}
+.pf-card textarea,.pf-card select,.pf-card input[type=date]{width:100%;min-width:0;line-height:1.35;font-size:15px;font-weight:400}
+.pf-card input[type=date]{background:#fff;border:1px solid #d7d9e4;border-radius:10px;padding:10px}
+.pf-card textarea{min-height:80px;resize:vertical}
+.pf-pair{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+.pf-form>p,.pf-form fieldset p,.pf-diary p,.pf-left .pf-card:nth-child(2) p{font-size:14px;color:#575f74}
+.pf-save{display:grid;gap:13px}
+.pf-diary{border-top:1px solid var(--line);margin-top:5px;padding-top:16px;gap:9px}
+.pf-diary [role=status]:empty{display:none}
+@media(max-width:1150px){.pf-pair{grid-template-columns:1fr}}
+@media(max-width:860px){.pf-module{grid-template-columns:1fr;max-width:620px;margin:auto}.pf-card textarea,.pf-card select,.pf-card input[type=date]{font-size:16px}}
+#pf-sheet{display:none}
+@media print{
+ @page pfField{size:A4 portrait;margin:0}
+ body:has(#pf-sheet)>:not(#pf-sheet){display:none!important}
+ body:has(#pf-sheet){margin:0!important;padding:0!important;background:white!important}
+ #pf-sheet{display:block;page:pfField;color:#111;background:white;width:210mm;padding:10mm 12mm;overflow-wrap:anywhere;font:14px/1.24 Arial,sans-serif}
+ #pf-sheet h1{font-size:21px;line-height:1.15;margin:6px 0}
+ #pf-sheet p{font:inherit;white-space:pre-line;margin:5px 0}
+ #pf-sheet p:nth-child(5),#pf-sheet p:nth-child(9),#pf-sheet p:nth-child(10),#pf-sheet p:nth-child(2n+14):nth-child(-n+20){font-weight:bold;margin-top:9px}
+ #pf-sheet p:nth-child(9),#pf-sheet p:nth-child(22),#pf-sheet p:last-child{border-top:1px solid #888;padding-top:8px;margin-top:10px}
+ #pf-sheet p:last-child{font-size:12px}
+}

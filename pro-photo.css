@@ -1,0 +1,27 @@
+.pp-main{padding:clamp(12px,2vw,24px);overflow-wrap:anywhere}
+.pp-intro,.pp-note{margin:0 0 15px;line-height:1.5;color:var(--muted)}
+.pp-note{font-size:13px;margin:15px 0}
+.pp-bar,.pp-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}
+.pp-bar{margin-bottom:16px;color:#5743aa}
+.pp-body{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:clamp(15px,2.5vw,32px);align-items:start}
+.pp-view{overflow:auto;background:#1c1f2a;border-radius:12px;max-height:58vh}
+.pp-image{position:relative;width:100%}
+.pp-image[role]{cursor:crosshair;touch-action:pan-x pan-y pinch-zoom}
+.pp-image:focus-visible{outline:3px solid #ffbf33;outline-offset:-3px}
+.pp-image img{display:block;width:100%;height:auto;user-select:none;pointer-events:none}
+.pp-view.pp-zoom .pp-image{width:200%}
+.pp-pins{position:absolute;inset:0;pointer-events:none}
+.pp-mark{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #ffc239;box-shadow:0 0 0 2px #241d10, inset 0 0 0 1px #241d10}
+.pp-mark.pp-green{border-color:#47ff9e}
+.pp-mark.pp-red{border-color:#ff8072}
+.pp-tools{margin:12px 0 6px;line-height:1.45}
+.pp-source{font-size:13px;color:var(--muted)}
+.pp-source a{text-decoration:underline;color:inherit}
+.pp-right{display:grid;gap:11px}
+.pp-right h2,.pp-right p{margin:0;line-height:1.5}
+.pp-right h2{font-size:clamp(17px,2.1vw,22px);letter-spacing:-.02em}
+.pp-pick.btn{width:100%;font-size:15px;text-align:left;justify-content:start;line-height:1.4;white-space:normal;height:auto;padding:12px 14px}
+.pp-help{padding:8px;border:0;background:none;color:#5743aa;text-decoration:underline;cursor:pointer}
+.pp-tip,.pp-result{padding:10px 12px;background:#e2f5ed;color:#11654e;border-radius:9px;font-weight:600;font-size:14px}
+.pp-tip,.pp-repeat{background:#fff3d9;color:#784009}
+@media(max-width:780px){.pp-body{grid-template-columns:100%}.pp-view{max-height:45vh}.pp-tools{margin-top:8px}.pp-tools .btn{padding:6px 9px;font-size:13px}.pp-right .btn{white-space:normal}.pp-main .pp-right{gap:9px}}
