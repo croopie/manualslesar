@@ -4,6 +4,7 @@
 *.css text eol=lf
 *.jpg binary
 damage-atlas.pdf binary linguist-generated=true
+machine-guide.pdf binary linguist-generated=true
 field-guide.pdf binary linguist-generated=true
 manual.pdf binary linguist-generated=true
 manual.html -text -diff linguist-generated=true

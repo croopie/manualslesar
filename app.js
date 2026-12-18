@@ -42,7 +42,7 @@ aside.innerHTML=`<button class="logo"><span class="logo-mark">${icon('wrench',24
  <div class="nav-label">На работе</div>${link('shift')}${link('journal')}
  <div class="rail-rule"></div>${link('dashboard')}
  <div id="cr-library">${link('guide')}${groups.map(([name,keys])=>'<div class="nav-label">'+name+'</div>'+keys.map(link).join('')).join('')}</div>
-</nav><div class="side-foot"><a class="cr-copy" href="#progress/backup">${icon('download',16)} Копия на ПК</a><div class="version">Учебная мастерская · 3.8</div></div>`;
+</nav><div class="side-foot"><a class="cr-copy" href="#progress/backup">${icon('download',16)} Копия на ПК</a><div class="version">Механик.лаб · 4.0 Final</div></div>`;
 function mode(value,remember=false){
  guided=value;
  if(remember)try{localStorage.setItem('mechanic-mode',guided?'guided':'free')}catch{}
@@ -88,7 +88,7 @@ function dashboard(root){
  <a href="#journal/new">＋ Записать случай</a>
  </div><section class="home-hero"><div class="hero-copy"><div class="eyebrow">${icon('flag',16)} ${due.length?'Пора повторить':'Урок '+String(lessons.indexOf(next)+1).padStart(2,'0')+' из '+lessons.length} · ${esc(next.group)}</div><h2>${done.length||due.length?esc(next.title):'Первый день<br>в мастерской'}</h2><p>${due.length?'Попробуйте ответить на два вопроса по памяти. Объяснения откроются после проверки.':done.length?esc(next.simple):'Научитесь узнавать детали, читать показания приборов и находить причину неисправности. Начнём с безопасного осмотра машины.'}</p><div class="flow-btns"><button class="btn primary" data-go="course" data-detail="${due.length?'review-':''}${next.id}">${due.length?'Повторить урок':done.length?'Продолжить':'Начать обучение'} ${icon('next',18)}</button><a class="text-link" href="#course">Весь маршрут</a></div></div><figure class="hero-pic">${loaderDrawing()}<figcaption><strong>Wheel loader</strong> &nbsp;·&nbsp; Фронтальный погрузчик</figcaption></figure></section>
  <div class="shift-next"><a href="${esc(task.href)}"><span class="eyebrow">Следующий шаг</span><b>${esc(task.title)}</b><small>${esc(task.reason)}</small></a><a href="#coach" class="text-link">Мой план →</a></div>
- <div class="study-strip"><a href="#journal" id="shift-log">${icon('journal',17)} Бортовой журнал</a><a href="#garage">${icon('garage',17)} В гараж</a><a href="#a2">${icon('lang',17)} Времена и союзы</a><a href="#memo/review" class="${reviews?'due':''}">${icon('bookmark',17)} ${reviews?'Повторить · '+reviews:'Мои карточки'}</a><a href="#workshop/exam">${icon('flag',17)} Самостоятельная диагностика</a></div>
+ <div class="study-strip"><a href="#journal" id="shift-log">${icon('journal',17)} Бортовой журнал</a><a href="#garage/map">${icon('garage',17)} Карта узлов</a><a href="#a2">${icon('lang',17)} Времена и союзы</a><a href="#memo/review" class="${reviews?'due':''}">${icon('bookmark',17)} ${reviews?'Повторить · '+reviews:'Мои карточки'}</a><a href="#workshop/exam">${icon('flag',17)} Самостоятельная диагностика</a></div>
  ${Pro.link()}<div class="dash-title"><h2>Практика на сегодня</h2><a href="#progress">Мой прогресс ${icon('out',16)}</a></div>
  <div class="dash-cards">${card('atlas','orange','Узнать деталь','Сравните поршень и гильзу, разберите форму и назначение узла.','Открыть атлас','atlas','piston',atlasItems.length+' схем')}${card('lang','','Понять мастера','«The engine is hot.» Учитесь сообщать о проблеме и уточнять задание.','К английскому','english','',vocabulary.length+' слов и выражений')}${card('wrench','green','Найти причину','Выберите проверку, получите показания и объясните свой вывод.','Принять заявку','workshop','',diagnosticCases.reduce((n,c)=>n+c.variants.length,0)+' ситуаций')}</div>
  <div class="dash-title"><h2>Разобраться в основах</h2></div><div class="quick-links"><button class="panel" data-go="math"><span class="tile blue">${icon('math')}</span><div><h3>Математика с нуля</h3><p>От счёта предметов до формул и шкал</p></div>${icon('next',17)}</button><button class="panel" data-go="hydraulics"><span class="tile green">${icon('drop')}</span><div><h3>Стенд гидравлики</h3><p>Проверьте, как движется поршень</p></div>${icon('next',17)}</button></div>`;
@@ -139,11 +139,11 @@ window.renderRoute=()=>{
  $('#heading').innerHTML='<h1>'+title+'</h1><p>'+desc+'</p>';
  const root=document.createElement('div');root.id='root';$('#root').replaceWith(root);
  $('#cr-return')?.remove();
- $('#heading').hidden=page==='career';
+ $('#heading').hidden=page==='career'||page==='garage';
  if(guided&&page!=='career'){
    $('#heading').insertAdjacentHTML('beforebegin','<a id="cr-return" href="#career">'+icon('back',16)+' К карьере</a>');
  }
- const renders={career:Career.render,dashboard,damage:Damage.render,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:window.renderGarage,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
+ const renders={career:Career.render,dashboard,damage:Damage.render,shift:renderShift,coach:renderCoach,journal:Journal.render,guide:renderGuide,memo:Memo.render,garage:Orientation.render,a2:window.renderA2,course:renderCourse,atlas:renderAtlas,english:renderEnglish,workshop:renderWorkshop,math:renderMath,hydraulics:renderHydraulics,library:renderLibrary,progress:renderProgress};
  window.scrollTo(0,0);renders[page](root,detail||undefined);fieldTheme(page);
 };
 window.addEventListener('hashchange',window.renderRoute);

@@ -408,9 +408,124 @@ function rank(row,q){
  if(n>1&&core===1&&!strong&&score<50)return 0;
  return score/n;
 }
-function scored(rows,query,limit=Infinity){
+// A shared system has a single search entry. Bind it to the requested machine
+// only after matching, so "радиатор" doesn't list the same part a dozen times.
+const machineNames={
+ tractor:'тягач|фура|грузовик|tractor',dump:'tipper',
+ trailer:'прицеп|trailer',loader:'погрузчик|фронтальник|loader',
+ excavator:'экскаватор|excavator',grader:'грейдер|автогрейдер|grader',dozer:'бульдозер|dozer',
+ roller:'каток|катка|катке|roller',paver:'асфальтоукладчик|укладчик|paver',
+ crane:'автокран|кран|крана|кране|truck crane',miller:'фреза|фрезы|фрезе|cold planer|road mill',
+ recycler:'ресайклер|рециклер|стабилизатор грунта|recycler',
+ mixer:'миксер|бетономешалка|бетоновоз|concrete mixer|mixer truck',
+ backhoe:'экскаватор погрузчик|backhoe',telehandler:'телескопический погрузчик|телескоп|telehandler'
+};
+// Short descriptions of the observations on specific cards. Field warnings
+// and the troubleshooting guide still take precedence over these examples.
+const mapTerms={
+ turbo:'свист под нагрузкой|низкий наддув',intercooler:'интеркулер|intercooler',
+ waterpump:'помпа|подтекает помпа',radiator:'греется двигатель|перегрев двигателя под нагрузкой',
+ fan:'греется на малой скорости',alternator:'горит лампа зарядки',
+ clutch:'обороты растут скорость нет',releasebearing:'шум при выжиме сцепления',
+ inputshaft:'гул на нейтрали',prop:'вибрация после замены кардана|propeller shaft',
+ compressor:'медленно набирает воздух',dryer:'вода в ресивере',purgevalve:'шипит осушитель|почти не растет давление воздуха',
+ chamber:'шипит при торможении',bag:'пневмоподушка|подушка подвески',
+ wheelbearing:'ступичный подшипник|греется ступица|гудит ступица',caliper:'греется колесо',
+ hydpump:'гидронасос|гидравлика медленная на горячую',rodseal:'масло на штоке',
+ trackroller:'ролик гусеницы|опорный ролик|track roller',
+ rollermotor:'пропала вибрация|нет вибрации',craneoutrigger:'опора проседает|просела лапа',
+ cranewinch:'груз сам опускается',millerpick:'полоска асфальта после прохода',
+ mixerdrive:'барабан не крутится',mixerblade:'медленная выгрузка бетона',
+ telehandlerlift:'стрела сама опускается',backhoetilt:'ковш сам опрокидывается'
+};
+const maps=new WeakMap();
+function machineIndex(tree){
+ if(maps.has(tree))return maps.get(tree);
+ const roots=[
+   ['Карта узлов','От машины до детали','map','map','garage',null,'','узлы машины|дерево узлов'],
+   ['Схема тягача','Сверху, сбоку и снизу','map','truck','garage',null,'','схема грузовика|вид снизу|вид сверху|вид сбоку|тягач снизу|тягач сверху|тягач сбоку'],
+   ['Колёсные формулы','4×2, 6×2, 6×4 и 8×4','map','wheels','garage',null,'','колесная формула|ведущие оси|wheel formula'],
+   ['Спецтехника','Обзор машин','map','extra','garage']
+ ];
+ const entries=[],names=[];
+ for(const model of tree.models){
+   const row=[model.name,model.en,'map','map~'+model.id,'garage',null,'',machineNames[model.id]];
+   roots.push(row);
+   const {head,subtitle,keys}=fields(row);
+   for(const label of [head,subtitle,...keys].filter(Boolean))names.push({model,words:parts(label)});
+ }
+ names.sort((a,b)=>b.words.length-a.words.length);
+ for(const system of tree.systems){
+   const models=system.models.map(id=>tree.models.find(m=>m.id===id));
+   function add(item,path,parent,detail){
+     const row=[item.name,item.en,'map',path,'garage',null,detail,mapTerms[item.id]];
+     const links=new Map();
+     entries.push({row,models,fault:norm(item.fault),link(model){
+       if(!links.has(model))links.set(model,[item.name,item.en,'map','map~'+model.id+'~'+path,
+         'garage',null,null,null,[model.name,parent].filter(Boolean).join(' › ')]);
+       return links.get(model);
+     }});
+   }
+   add(system,system.id);
+   system.units.forEach((unit,i)=>{
+     const path=system.id+'~'+i;
+     add(unit,path,system.name,unit.description);
+     for(const part of unit.parts)add(part,path+'~'+part.id,unit.name,part.fault);
+   });
+ }
+ const index={roots,names,entries};
+ maps.set(tree,index);
+ return index;
+}
+function machineHits(index,q,query,hits){
+ const layout=String(query).toLowerCase().match(/(?:^|\s)([468])\s*[хx×]\s*([24])(?=\s|$)/);
+ if(layout){
+   const formula=layout[1]+'x'+layout[2];
+   if(['4x2','6x2','6x4','8x4'].includes(formula))
+     hits.push([['Колёсная формула '+formula.replace('x','×'),'Сравнить оси','map','wheels~'+formula,'garage'],175]);
+   return;
+ }
+ for(const row of index.roots){
+   const score=rank(row,q);
+   if(score>0)hits.push([row,score-6]);
+ }
+ // Take the longest name first ("экскаватор-погрузчик" before "экскаватор").
+ // Do not use the general stem for a vehicle alone: тяга and тягач share it.
+ const tokens=q.tokens.map(([word])=>word);
+ let target,term=q;
+ for(const {model,words} of index.names){
+   // A track roller and a brake valve are components, not vehicle names.
+   if(words.length===1&&model.id==='roller'&&/опорн|гусениц|track roller/.test(q.value))continue;
+   if(words[0]==='кран'&&/тормозн[а-я]* кран|кран тормозн/.test(q.value))continue;
+   const offset=tokens.findIndex((_,i)=>words.every((key,j)=>{
+     const w=tokens[i+j];
+     return w===key||w?.startsWith(key)&&/^(а|у|е|ом|ах|ов|ы)$/.test(w.slice(key.length))||
+       w?.length>=5&&key.length>=5&&w.slice(0,5)===key.slice(0,5)&&stem(w)===stem(key);
+   }));
+   if(offset<0)continue;
+   target=model;
+   tokens.splice(offset,words.length);
+   term=queryInfo(tokens.join(' '));
+   break;
+ }
+ const negative=term.tokens.some(([,root])=>root==='не');
+ for(const entry of index.entries){
+   // A fault can mention another machine, e.g. a paver's mat before the roller.
+   const {head,subtitle,body,main}=fields(entry.row);
+   const exact=q.value===head||q.value===subtitle||q.value===entry.fault;
+   const selected=target&&entry.models.includes(target);
+   if(!exact&&(!term.value||target&&!selected))continue;
+   const points=q.value===entry.fault?136:rank(entry.row,exact?q:term);
+   // A loose keyword match must not turn “барабан не крутится” into a
+   // suggestion whose symptom says it rotates at the normal speed.
+   if(negative&&!exact&&points<90&&!main.has('не')&&!body.has('не'))continue;
+   if(points>0)hits.push([entry.link(selected?target:entry.models[0]),points-12]);
+ }
+}
+function scored(rows,query,limit=Infinity,tree){
  const q=queryInfo(query);
- if(!q.value)return rows.slice(0,limit);
+ const index=tree&&machineIndex(tree);
+ if(!q.value)return (index?rows.concat(index.roots):rows).slice(0,limit);
  const hits=[];
  for(const row of rows){
    let points=rank(row,q);
@@ -421,6 +536,7 @@ function scored(rows,query,limit=Infinity){
    if(row[2]==='damage')points-=5;
    hits.push([row,points]);
  }
+ if(index)machineHits(index,q,query,hits);
  return hits.sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([row])=>row);
 }
 const guideRow=g=>[g.title,g.en,'guide',g.id,'wrench',null,
@@ -433,7 +549,7 @@ function match(item,query){
  return rank(books.get(item),queryInfo(query));
 }
 window.findTerms={
-  match,clarify,guideRow,journalRow,find:(rows,q,limit=35)=>scored(rows,q,limit),
+  match,clarify,guideRow,journalRow,find:(rows,q,limit=35,tree)=>scored(rows,q,limit,tree),
   records:(entries,q)=>scored(entries.map(journalRow),q).map(row=>row[8]),
   symptoms:(items,q)=>scored(items.map(guideRow),q).map(row=>row[8])
 };

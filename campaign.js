@@ -189,7 +189,7 @@ function home(root,s){
  ${finished(s)&&!j?end(s):hero(s,j)}
  <div data-cp-memory></div>
  ${finished(s)&&!j?'':track(s,j?.chapter??n)}
- <button class="cr-info cp-map-link" data-map>${icon('levels',17)} Карта карьеры</button>${Pro.link()}`;
+ <button class="cr-info cp-map-link" data-map>${icon('levels',17)} Карта карьеры</button>${Orientation.link()}${Pro.link()}`;
  root.querySelector('[data-shelf]').onclick=()=>collection();
  root.querySelector('[data-map]').onclick=()=>collection(true);
  reminders(root.querySelector('[data-cp-memory]'),s);

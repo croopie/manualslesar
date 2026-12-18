@@ -270,6 +270,7 @@ function diagram(m,state,print=false,active=-1,spin=false){
  }).join('');
  return '<svg viewBox="0 0 640 340" role="img" aria-label="'+esc(m.title)+'" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">'+m.draw(state,spin)+shapes+'</svg>';
 }
+window.garagePreview=id=>{const m=models.find(item=>item.id===id);return m?'<svg viewBox="0 0 640 340" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+m.draw(0,false)+'</svg>':''};
 window.garagePrint=models.map(m=>({id:m.id,title:m.title,svg:diagram(m,0,true),parts:m.parts.map(({ru,en,description})=>({ru,en,description}))}));
 const ids=new Set(models.flatMap(m=>m.parts.map((_,i)=>m.id+'-'+i)));
 window.validGarage=d=>!!d&&Array.isArray(d.passed)&&d.passed.every(s=>ids.has(s))&&new Set(d.passed).size===d.passed.length&&

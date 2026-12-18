@@ -2,13 +2,14 @@
 'use strict';
 const sections={
  guide:'Симптом',journal:'Мой журнал',workshop:'Учебная заявка',course:'Урок',library:'Справочник',
- atlas:'Атлас',damage:'Фото',english:'Английский',a2:'Шаг к A2',garage:'Гараж',math:'Математика'
+ atlas:'Атлас',damage:'Фото',english:'Английский',a2:'Шаг к A2',garage:'Гараж',map:'Узлы',math:'Математика'
 };
 const groups={
  all:['Всё',()=>true],
  symptoms:['Симптомы',r=>r[2]==='guide'||r[2]==='workshop'],
  journal:['Мои записи',r=>r[2]==='journal'],
  terms:['Справочник',r=>r[2]==='library'||r[2]==='atlas'||r[2]==='damage'],
+ map:['Узлы',r=>r[2]==='map'],
  words:['Английский',r=>r[2]==='english'||r[2]==='a2']
 };
 const suggestions=['Не заводится','Не тянет на горячую','Стрела не поднимается','Течёт масло','Падает давление воздуха','Буксует коробка','РВД','No power'];
@@ -26,7 +27,7 @@ function lessonsIndex(){
   ...mathTopics.map(m=>[m.title,m.group,'math',m.id,'math'])
  ];
 }
-window.openWorkshopSearch=function(query=''){
+window.openWorkshopSearch=function(query='',initialScope='all'){
  const {esc,modal,icon,route}=Lab;
  const body=modal('Поиск в мастерской',`
   <div class="ws-lookup">
@@ -52,7 +53,8 @@ window.openWorkshopSearch=function(query=''){
  ]);
  const catalog=[...lessonsIndex(),...photos];
  const advice=select('.ws-refine'),warning=select('.ws-warning');
- let mode='all', journal=[],journalMessage='', hits=[], visible=[],limit=18;
+ let mode=Object.hasOwn(groups,initialScope)?initialScope:'all';
+ let journal=[],journalMessage='', hits=[], visible=[],limit=18;
  let previous='',lastPrompt='',choices=[];
  function refine(){
    const key=JSON.stringify([mode,input.value,previous]);
@@ -78,6 +80,7 @@ window.openWorkshopSearch=function(query=''){
    filter();input.focus();
  };
  function show(){
+   input.placeholder=mode==='map'?'Радиатор самосвала, air filter, 6×4…':'РВД, погрузчик, не заводится…';
    visible=hits.filter(groups[mode][1]);
    for(const b of filters){
      const key=b.dataset.scope;
@@ -87,12 +90,15 @@ window.openWorkshopSearch=function(query=''){
    select('.ws-examples').hidden=Boolean(input.value.trim())||mode!=='all';
    refine();
    const n=visible.length,rows=visible.slice(0,limit);
-   const info=mode==='journal'?journalMessage:rows.some(r=>['workshop','guide','journal'].includes(r[2]))?
+   const info=mode==='journal'?journalMessage:mode==='map'&&n?
+     'Добавьте название машины, например «радиатор самосвала». Совпадение по симптому не подтверждает поломку.':
+     rows.some(r=>['workshop','guide','journal'].includes(r[2])||r[2]==='map'&&r[8])?
      'Совпадение по описанию не подтверждает причину. Сверьте условия и требования безопасности.':'';
    status.textContent=info||(!n?'Совпадений нет. Попробуйте короткое название или другой раздел.':'');
    list.innerHTML=rows.map(([name,desc,kind,,ic,,,,entry],i)=>{
      const details=kind==='journal'?[entry.date,desc,entry.conditions].filter(Boolean).join(' · '):
-       kind==='guide'?[entry.group,desc].filter(Boolean).join(' · '):desc;
+       kind==='guide'?[entry.group,desc].filter(Boolean).join(' · '):
+       kind==='map'?[desc,entry].filter(Boolean).join(' · '):desc;
      return '<button data-hit="'+i+'" data-section="'+kind+'">'+icon(ic,18)+'<span><strong>'+esc(name||desc||'Запись')+'</strong><small>'+esc(sections[kind])+
        (details?' · '+esc(details):'')+'</small></span>'+icon('next',16)+'</button>';
    }).join('');
@@ -102,13 +108,13 @@ window.openWorkshopSearch=function(query=''){
  function filter(){
    limit=18;
    const q=input.value.trim();
-   hits=findTerms.find([...guides,...journal,...catalog],q,Infinity);
+   hits=findTerms.find([...guides,...journal,...catalog],q,Infinity,window.Orientation);
    show();
  }
  function selectHit(index){
    const row=visible[index];if(!row)return;
    const [,,kind,id,,word]=row;
-   if(!word){route(kind,id);return}
+   if(!word){route(kind==='map'?'garage':kind,id);return}
    body.innerHTML='<div class="learn-box"><strong>'+esc(word.en)+' — '+esc(word.ru)+'</strong><p>'+esc(word.example)+'</p><p>'+esc(word.translation)+'</p><div class="flow-btns"><button class="btn light" id="remember-word">В карточки</button><button class="btn" id="findagain">К результатам</button><button class="btn primary" data-go="english" data-detail="dictionary">Весь словарь</button></div></div>';
    select('#remember-word').onclick=()=>window.Memo.open({question:word.ru+' — как сказать это по-английски?',answer:word.en+' · '+word.example+' '+word.translation,context:'Английский',source:'#english/dictionary'});
    select('#findagain').onclick=()=>window.openWorkshopSearch(input.value);

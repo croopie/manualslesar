@@ -98,7 +98,7 @@ function memory(s){
 }
 function home(root,s){
  root.dataset.reminders=due(s).length;
- root.innerHTML=intro(s)+memory(s)+kit(s)+Pro.link();
+ root.innerHTML=intro(s)+memory(s)+kit(s)+Orientation.link()+Pro.link();
  bindKit(root);
  const start=root.querySelector('[data-cr-start]');
  if(start)start.onclick=()=>nextAction(s);
